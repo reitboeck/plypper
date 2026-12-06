@@ -1,0 +1,32 @@
+factories|A/{C/U}{C/U}{C/U}{C/PUSHBUTTON}{C/PUSHBUTTON}
+defaults|A/{N/4}{N/8}{C/&Go}{L/F}{L/F}{L/F}{C/W/N,N/W,W+/N,W+/N}{C/3C3E}{C/}{C/U}{C/U}{C/U}
+before display|A/{C/202020202020}{C/070707070707}
+bare constructor|A/{C/}{N/-2049}{N/-2049}{N/0}
+display|A/{N/0}{N/0}{A/{C/3C476F3E2020}{C/070F07070707}}
+hit map|A/{N/0}{N/-2049}{N/-2049}{N/-2049}{N/0}{N/0}
+select without focus|A/{L/F}{L/F}{A/{C/3C476F3E2020}{C/070F07070707}}
+focus|A/{L/T}{L/F}{A/{C/3C476F3E}{C/700F7070}}
+first focus|A/{L/T}{L/F}{A/{C/3C476F3E2020}{C/700F70700707}}
+repeat focus|L/T
+state|A/{L/T}{L/T}{A/{C/3C476F3E}{C/0F0F0F0F}}
+first select|A/{L/F}{L/T}{A/{C/3C476F3E2020}{C/700F70700707}}
+state|A/{L/T}{L/T}{A/{C/3C476F3E}{C/0F0F0F0F}}
+second select|A/{L/F}{L/T}{A/{C/3C476F3E2020}{C/700F70700707}}
+state|A/{L/T}{L/T}{A/{C/3C476F3E}{C/0F0F0F0F}}
+key release selection|A/{L/F}{N/121}{N/0}
+focus|A/{L/F}{L/F}{A/{C/3C476F3E}{C/700F7070}}
+loss of focus|A/{L/F}{L/F}{A/{C/3C476F3E2020}{C/070F07070707}}
+repeat loss|L/F
+focus|A/{L/T}{L/F}{A/{C/3C476F3E}{C/700F7070}}
+state|A/{L/T}{L/T}{A/{C/3C476F3E}{C/0F0F0F0F}}
+state|A/{L/T}{L/T}{A/{C/3C476F3E}{C/0F0F0F0F}}
+focus|A/{L/F}{L/F}{A/{C/3C476F3E}{C/700F7070}}
+read with standalone control|A/{L/F}{L/F}{L/F}{L/F}{N/1}{N/7}
+focus|A/{L/T}{L/F}{A/{C/3C476F3E}{C/700F7070}}
+state|A/{L/T}{L/T}{A/{C/3C476F3E}{C/0F0F0F0F}}
+mouse selection|A/{L/F}{N/121}{N/0}
+focus|A/{L/F}{L/F}{A/{C/3C476F3E}{C/700F7070}}
+box style|A/{N/9}{N/12}{A/{N/3}{N/4}}{C/Go away}{A/{C/202020202020}{C/070707070707}}{A/{C/5B7B7B7B7B5D}{C/747474747474}}{A/{C/2D457869747D}{C/74740A747474}}
+box hit map|A/{N/0}{N/0}{N/0}{N/-2049}{N/-2049}{N/-2049}{N/-2049}{N/-2049}{N/-2049}{N/-2049}
+box bottom and right|A/{A/{C/2B3E3E3E3E3C}{C/747474747474}}{N/-2049}{N/0}{N/0}
+system colors|C/N+/W,W+/B,R/W,G+/N

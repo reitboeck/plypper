@@ -1,0 +1,27 @@
+factories|A/{C/U}{C/U}{C/U}{C/CHECKBOX}{C/CHECKBOX}
+defaults|A/{N/4}{N/8}{C/A&bc}{N/4}{N/12}{L/F}{L/F}{L/F}{C/W/N,W+/N,W/N,W+/N}{C/5BFB205D}{C/}{C/U}{C/U}{C/U}
+before display|A/{C/2020202020202020}{C/0707070707070707}
+bare constructor|A/{C/}{N/7}{N/12}{N/-2049}{N/0}
+display|A/{N/0}{N/0}{A/{C/5B205D2041626320}{C/07070707070F0707}}
+hit map|A/{N/0}{N/-2049}{N/-2049}{N/0}{N/-1025}{N/-1025}{N/0}{N/0}
+state|A/{L/F}{L/T}{A/{C/5BFB5D}{C/070707}}
+toggle without focus|A/{L/T}{L/F}{A/{C/5BFB5D2041626320}{C/07070707070F0707}}
+unchanged selection|A/{L/T}{L/F}
+focus|A/{L/T}{L/T}{A/{C/5BFB5D}{C/070F07}}
+first focus|A/{L/T}{L/T}{A/{C/5BFB5D2041626320}{C/070F07070F0F0F07}}
+repeat focus|L/T
+state|A/{L/T}{L/F}{A/{C/5B205D}{C/070F07}}
+toggle with focus|A/{L/F}{L/T}{A/{C/5B205D2041626320}{C/070F07070F0F0F07}}
+state|A/{L/T}{L/T}{A/{C/5BFB5D}{C/070F07}}
+explicit selection|A/{L/T}{L/T}
+focus|A/{L/F}{L/T}{A/{C/5BFB5D}{C/070F07}}
+loss of focus|A/{L/F}{L/T}{A/{C/5BFB5D2041626320}{C/07070707070F0707}}
+repeat loss|L/F
+caption position after moving body|A/{N/4}{N/12}
+position and style|A/{A/{N/1}{N/2}}{C/Changed}{N/6}{N/9}{N/5}{N/3}{A/{C/3C583E}{C/027402}}{A/{C/4D6F766564}{C/0A74747474}}{N/-1025}{N/0}{N/-2049}{N/0}
+state|A/{L/F}{L/F}{A/{C/3C2E3E}{C/027402}}
+focus|A/{L/T}{L/F}{A/{C/3C2E3E}{C/021F02}}
+state|A/{L/T}{L/T}{A/{C/3C583E}{C/021F02}}
+focus|A/{L/F}{L/T}{A/{C/3C583E}{C/021F02}}
+read with standalone control|A/{L/T}{L/T}{L/F}{L/T}{N/1}
+system colors|C/N+/W,W+/B,R/W,G+/N

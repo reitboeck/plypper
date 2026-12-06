@@ -123,3 +123,38 @@ class ClipperMouseTests(unittest.TestCase):
             program = link(compile_module(source, (), [], ()), BUILTIN_NAMES)
         runtime = Runtime(program, terminal)
         self.assertEqual(runtime.invoke("MAIN", []), ["zyc", 7, False])
+
+    def test_read_transfers_pointer_focus_between_standalone_buttons(self):
+        terminal = Terminal()
+        terminal.injected_keys.extend((
+            GraphicsPointer(12 * 8, 4 * 8, 1, received_at=1.0),
+            GraphicsPointer(12 * 8, 4 * 8, 0, received_at=1.1),
+            GraphicsPointer(9 * 8, 6 * 8, 1, received_at=1.3),
+            GraphicsPointer(9 * 8, 6 * 8, 0, received_at=1.4),
+            ("esc", 27),
+        ))
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "main.prg"
+            source.write_text(
+                'FUNCTION Main()\n'
+                'LOCAL GetList := {}, lChecked := .F., lPushed := .F., nActions := 0, lPressedDuringAction := .F.\n'
+                'LOCAL oCheck := CheckBox(4,8,"&Check"), oPush := PushButton(6,8,"&Go")\n'
+                'LOCAL oFirst := GetNew(4,8,{|v| IIf(v == NIL,lChecked,lChecked := v)},"lChecked")\n'
+                'LOCAL oSecond := GetNew(6,8,{|v| IIf(v == NIL,lPushed,lPushed := v)},"lPushed")\n'
+                'oFirst:Control := oCheck\n'
+                'oSecond:Control := oPush\n'
+                'oFirst:Reader := {|g,a,m,s| GUIReader(g,a,m,s)}\n'
+                'oSecond:Reader := {|g,a,m,s| GUIReader(g,a,m,s)}\n'
+                'oPush:SBlock := {|| nActions++, lPressedDuringAction := oPush:Buffer}\n'
+                'AAdd(GetList,oFirst)\n'
+                'AAdd(GetList,oSecond)\n'
+                'oCheck:Display()\n'
+                'oPush:Display()\n'
+                'SET EVENTMASK TO 134\n'
+                'READ SAVE\n'
+                'RETURN {lChecked,nActions,lPressedDuringAction,oPush:Buffer,oPush:HasFocus}\n',
+                encoding="ascii",
+            )
+            program = link(compile_module(source, (), [], ()), BUILTIN_NAMES)
+        runtime = Runtime(program, terminal)
+        self.assertEqual(runtime.invoke("MAIN", []), [True, 1, True, False, False])

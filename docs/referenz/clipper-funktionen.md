@@ -189,6 +189,8 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `TBAPPLYKEY(oGet, oBrowse, aGetList, nKey [, oMenu [, aMessage]])` | Applies GET exit keys and caption shortcuts around a TBrowse. [Case 270](../../referenz/dos/fall270/README.md) |
 | `TBMOUSE(oBrowse, nRow, nColumn)` | Processes a mouse click in a visible TBrowse cell and reports whether it handled the click. [Case 276](../../referenz/dos/fall276/README.md) |
 | `GUIREADER(oGet [, aGetList [, oMenu [, aMessage]]])` | Runs the keyboard reader for a GUI GET with its validation blocks. [Case 271](../../referenz/dos/fall271/README.md) |
+| `CHECKBOX(nRow, nColumn [, cCaption])` | Creates a text-mode check box with separate body and caption coordinates, a logical buffer, and focus and state callbacks. [Case 283](../../referenz/dos/fall283/README.md) · [CA-Clipper 5.3 reference](https://harbour.github.io/doc/clc53.html) |
+| `PUSHBUTTON(nRow, nColumn [, cCaption])` | Creates a text-mode push button with one-line or three-line styling. `Select()` invokes the state callback while the focused button is pressed. [Case 284](../../referenz/dos/fall284/README.md) |
 | `TBREADER(oGet [, aGetList [, oMenu [, aMessage]]])` | Runs the keyboard reader for a TBrowse GET and delegates unhandled keys to the GET system. [Case 272](../../referenz/dos/fall272/README.md) |
 | `SHOWGETMSG(oGet, aMessage)` | Shows the GET or control message centered in the text status row. [Case 263](../../referenz/dos/fall263/README.md) |
 | `ERASEGETMSG(oGet, aMessage)` | Restores the status row saved by the active READ. Also exported as `ERASEGETMS()`. [Case 264](../../referenz/dos/fall264/README.md) |

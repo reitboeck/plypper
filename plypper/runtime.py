@@ -37,7 +37,7 @@ from .file_io import (
 )
 from .forms import (GE_ENTER, GE_ESCAPE, GE_MOUSEHIT, GE_NOEXIT, GE_SHORTCUT, GE_WHEN, GET_KEY_EXITS, GET_KEY_METHODS,
                     TBROWSE_GET_EXIT_KEYS, Form, Get, GetBinding)
-from .get_controls import CAPTION_SHORTCUTS, ControlHandle, GetControl, RadioButton, caption_shortcut
+from .get_controls import CAPTION_SHORTCUTS, ControlHandle, GetControl, RadioButton, button_control, caption_shortcut
 from .flipper import BIOS_MODE, FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper, GraphicsScreen
 from .memo import MemoText, character_value
 from .memoedit import memoedit
@@ -3482,6 +3482,8 @@ BUILTINS = {
     "__KILLREAD": lambda vm, *_: vm.form.request_read_stop(),
     "RADIOBUTTO": lambda vm, row, col, caption, value=None, *_: RadioButton(int(row), int(col), caption, value),
     "RADIOBUTTON": lambda vm, row, col, caption, value=None, *_: RadioButton(int(row), int(col), caption, value),
+    "CHECKBOX": lambda vm, *args: button_control(vm, *args, kind="CHECKBOX"),
+    "PUSHBUTTON": lambda vm, *args: button_control(vm, *args, kind="PUSHBUTTON"),
     "_PLYPPER_SET_FUNCTION": Runtime.set_function_key,
     "_PLYPPER_MEMO_BLOCK": lambda vm, size: vm.work_areas.set_memo_block(size),
     **OOP_FUNCTIONS,

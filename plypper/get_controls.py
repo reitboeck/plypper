@@ -6,7 +6,7 @@ from .browse import TBrowse
 from .choice import letter_selection
 from .clipper_mouse import HTCAPTION, HTCLIENT, HTNOWHERE
 from .numeric import NUMERIC_TYPES
-from .terminal import ALT_LETTER_SCANS, KEY_CODES, color_attribute
+from .terminal import ALT_LETTER_SCANS, DEFAULT_COLORS, KEY_CODES, color_attribute, color_text
 
 
 @dataclass(frozen=True)
@@ -145,12 +145,14 @@ class ControlHandle:
                 return 0
         return code
 
-    def activate_pushbutton(self, screen):
+    def activate_pushbutton(self, screen, *, await_release=None):
         if not self.focused:
             return
         self.selection = True
         self.send("DISPLAY", (), screen)
         try:
+            if await_release is not None:
+                await_release()
             self.run_state_block()
         finally:
             self.selection = False
@@ -181,6 +183,175 @@ class ControlHandle:
             self.selection = position
             self.send("DISPLAY", (), screen)
         return code
+
+
+BUTTON_PROPERTIES = {
+    "ROW": "row", "COL": "col", "CAPTION": "caption", "CARGO": "cargo", "COLORSPEC": "colors",
+    "STYLE": "style", "FBLOCK": "focus", "SBLOCK": "state", "CAPROW": "cap_row", "CAPCOL": "cap_col",
+}
+
+
+class ButtonControl(ControlHandle):
+    """A text-mode CheckBox or PushButton constructed independently of a GET."""
+
+    def __init__(self, vm, kind, row, col, caption):
+        self.vm = vm
+        self.kind = kind
+        self.choices = ()
+        self.row, self.col = row, col
+        self.caption = caption
+        self.cargo = self.focus = self.state = None
+        self.message = ""
+        self.focused = self.selection = False
+        if self.kind == "CHECKBOX":
+            self.cap_row, self.cap_col = row, col + 4
+            self.style = "[√ ]"
+        else:
+            self.style = "<>"
+        palette = vm.terminal.colors
+        if tuple(palette) == DEFAULT_COLORS:
+            colors = (7, 15, 7, 15) if self.kind == "CHECKBOX" else (7, 112, 15, 15)
+        else:
+            colors = tuple(palette[index] for index in (4, 1, 0, 3))
+        self.colors = ",".join(map(color_text, colors))
+
+    def get(self, name):
+        if name in BUTTON_PROPERTIES:
+            attribute = BUTTON_PROPERTIES[name]
+            if not hasattr(self, attribute):
+                raise KeyError(name)
+            return getattr(self, attribute)
+        return super().get(name)
+
+    def set(self, name, value):
+        if name == "MESSAGE":
+            super().set(name, value)
+            return
+        attribute = BUTTON_PROPERTIES[name]
+        if not hasattr(self, attribute):
+            raise KeyError(name)
+        if name in ("ROW", "COL", "CAPROW", "CAPCOL"):
+            if type(value) not in NUMERIC_TYPES:
+                return
+            value = int(value)
+        elif name == "STYLE":
+            lengths = (4,) if self.kind == "CHECKBOX" else (2, 8)
+            if not isinstance(value, str) or len(value) not in lengths:
+                return
+        elif name == "COLORSPEC":
+            if not isinstance(value, str) or len(value.split(",")) != 4:
+                return
+        elif name == "CAPTION" and not isinstance(value, str):
+            return
+        setattr(self, attribute, value)
+
+    def send(self, name, args, screen):
+        if name == "DISPLAY":
+            self.display(screen)
+        elif name == "SELECT":
+            self.select(args[0] if args else None, screen)
+        elif name in ("SETFOCUS", "KILLFOCUS"):
+            focused = name == "SETFOCUS"
+            if self.focused != focused:
+                self.focused = focused
+                if focused:
+                    self.display(screen)
+                self.evaluate_block(self.focus)
+                if not focused:
+                    self.display(screen)
+        else:
+            return super().send(name, args, screen)
+        return self
+
+    def select(self, key, screen):
+        if self.kind == "CHECKBOX":
+            selected = key if type(key) is bool else not self.selection
+            if selected != self.selection:
+                self.selection = selected
+                self.display(screen)
+                self.run_state_block()
+        else:
+            release = None
+            if type(key) in NUMERIC_TYPES:
+                release = lambda: self.wait_for_release(int(key))
+            self.activate_pushbutton(screen, await_release=release)
+
+    def apply_key(self, code, screen):
+        if self.kind == "PUSHBUTTON" and code == 32:
+            self.select(code, screen)
+            return code
+        return super().apply_key(code, screen)
+
+    def select_hit(self, hit, screen):
+        if self.kind == "PUSHBUTTON" and hit == HTCLIENT:
+            self.select(hit, screen)
+        else:
+            super().select_hit(hit, screen)
+
+    def wait_for_release(self, key):
+        while self.vm.inkey(0) == key:
+            pass
+
+    def run_state_block(self):
+        self.evaluate_block(self.state)
+
+    def evaluate_block(self, block):
+        if self.vm.valtype(block) == "B":
+            self.vm.eval(block)
+
+    def hit_test(self, row, col):
+        length = len(self.caption.replace("&", "", 1))
+        if self.kind == "CHECKBOX":
+            if row == self.row and self.col <= col < self.col + 3:
+                return HTCLIENT
+            if row == self.cap_row and self.cap_col <= col < self.cap_col + length:
+                return HTCAPTION
+        else:
+            bottom = self.row + (2 if len(self.style) == 8 else 0)
+            if self.row <= row <= bottom and self.col <= col < self.col + length + 2:
+                return HTCLIENT
+        return HTNOWHERE
+
+    def display(self, screen):
+        cursor = screen.row, screen.col
+        before, _, after = self.caption.partition("&")
+        caption = before + after
+        normal, focused, accent, shortcut = map(color_attribute, self.colors.split(","))
+        color = focused if self.focused else normal
+        try:
+            if self.kind == "CHECKBOX":
+                mark = self.style[1 if self.selection else 2]
+                paint_button_text(screen, self.row, self.col, self.style[0], accent)
+                paint_button_text(screen, self.row, self.col + 1, mark, color)
+                paint_button_text(screen, self.row, self.col + 2, self.style[3], accent)
+                row, col = self.cap_row, self.cap_col
+                paint_button_text(screen, row, col, caption, color)
+            else:
+                color = accent if self.selection else color
+                row, col = self.row, self.col + 1
+                if len(self.style) == 8:
+                    screen.box_rectangle(row, self.col, row + 2, col + len(caption), self.style, None, color)
+                    row += 1
+                    paint_button_text(screen, row, col, caption, color)
+                else:
+                    paint_button_text(screen, row, self.col, self.style[0] + caption + self.style[1], color)
+            if after:
+                paint_button_text(screen, row, col + len(before), after[0], shortcut)
+        finally:
+            screen.cursor(*cursor)
+
+
+def paint_button_text(screen, row, col, text, color):
+    if col < 0:
+        text, col = text[-col:], 0
+    if text and 0 <= row < screen.row_count and col < screen.column_count:
+        screen.write(row, col, text, color)
+
+
+def button_control(vm, row=None, col=None, caption=None, *_, kind):
+    if type(row) in NUMERIC_TYPES and type(col) in NUMERIC_TYPES:
+        return ButtonControl(vm, kind, int(row), int(col), caption if isinstance(caption, str) else "")
+    return None
 
 
 class GetControl:
