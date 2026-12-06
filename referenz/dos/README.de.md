@@ -226,6 +226,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 262 · CLIPPER · Benutzerdefinierte Reader für Text-GETs](fall262/README.de.md)
 - [Fall 263 · CLIPPER · GET-Statusmeldungen anzeigen](fall263/README.de.md)
 - [Fall 264 · CLIPPER · Statuszeilen in eigenen GET-Readern wiederherstellen](fall264/README.de.md)
+- [Fall 265 · CLIPPER · READ-Zustand mit ReadStats()](fall265/README.de.md)
+- [Fall 266 · CLIPPER · READ-Format setzen und READ abbrechen](fall266/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

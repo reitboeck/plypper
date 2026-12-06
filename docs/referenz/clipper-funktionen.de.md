@@ -165,6 +165,9 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `READVAR([cName])`, `GETACTIVE([oGet])` | Geben den Namen der GET- oder MENU-Variablen bzw. das aktive GET zurück. Ein optionaler Wert ändert den jeweiligen Zustand. [DOS-Vergleich](../../referenz/dos/fall255/README.de.md) |
 | `READUPDATED([lGeändert])`, `UPDATED()` | Melden den Änderungsstatus des READ. `READUPDATED()` kann ihn auch setzen. [DOS-Vergleich](../../referenz/dos/fall255/README.de.md) |
 | `READFORMAT([bFormat])`, `READMODAL(aGetList [, nStart])` | Lesen oder setzen den Formatblock bzw. bearbeiten die angegebene GetList und liefern den Änderungsstatus. [DOS-Vergleich](../../referenz/dos/fall256/README.de.md) |
+| `READSTATS(nEintrag [, xNeuerWert])` | Liest oder setzt einen GET-Systemeintrag und liefert seinen bisherigen Wert. [Fall 265](../../referenz/dos/fall265/README.de.md) |
+| `__SETFORMAT([bFormat])` | Setzt oder entfernt den Formatblock. Auch als `__SETFORMA()` exportiert. [Fall 266](../../referenz/dos/fall266/README.de.md) |
+| `__KILLREAD()` | Fordert den Abbruch des laufenden READ an. [Fall 266](../../referenz/dos/fall266/README.de.md) |
 | `GETNEW([nZeile [, nSpalte [, bBindung [, cName [, cPicture [, cFarben]]]]]])` | Erzeugt ein Text-GET. Der Bindungsblock wird beim Zugriff ausgewertet. [DOS-Vergleich](../../referenz/dos/fall257/README.de.md) |
 | `GETPREVALIDATE(oGet [, aMeldung])`, `GETPOSTVALIDATE(oGet [, aMeldung])` | Führen `WHEN` bzw. `VALID` für ein Text-GET direkt aus und berücksichtigen dessen Exitstatus. [DOS-Vergleich](../../referenz/dos/fall258/README.de.md) |
 | `GETAPPLYKEY(oGet, nTaste)` | Verarbeitet einen Tastencode für ein Text-GET und aktualisiert Bearbeitungspuffer, Cursor oder Exitstatus. [DOS-Vergleich](../../referenz/dos/fall259/README.de.md) |

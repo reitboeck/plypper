@@ -1,0 +1,29 @@
+initial|A/{L/F}{U/}{U/}{U/}{U/}{U/}{U/}{U/}{U/}{U/}{U/}{U/}{U/}{U/}{U/}
+invalid index|ERROR/BASE/1068/array access/1
+zero index|ERROR/BASE/1132/array access/2
+past end|ERROR/BASE/1132/array access/2
+explicit NIL value|A/{U/}{N/1}{U/}
+fractional index|L/F
+update accessor|A/{L/F}{L/T}{L/T}{L/F}
+format accessor|A/{U/}{N/5}{C/B}
+kill accessor|A/{U/}{L/T}{L/T}{L/F}
+read variable|A/{C/Outside}{U/}{U/}{C/Outside}{C/raw}
+active accessor|A/{C/cSecond}{C/cSecond}{C/cFirst}
+reader entry|A/{C/cFirst}{N/2}{A/{L/F}{U/}{L/F}{L/F}{L/F}{N/2}{N/0}{O/}{C/raw}{C/MAIN}{N/29}{N/0}{N/0}{N/1}{N/20}}
+reader exit|A/{C/cFirst}{N/1}{L/F}
+reader entry|A/{C/cFirst}{N/2}{A/{L/F}{U/}{L/F}{L/T}{L/F}{N/2}{N/1}{O/}{C/raw}{C/MAIN}{N/29}{N/0}{N/0}{N/1}{N/20}}
+key callback|A/{C/MAIN}{N/29}{C/CFIRST}{C/MAIN}{N/29}
+reader exit|A/{C/cFirst}{N/2}{L/F}
+reader entry|A/{C/cSecond}{N/2}{A/{L/F}{U/}{L/F}{L/F}{L/F}{N/2}{N/1}{O/}{C/raw}{C/MAIN}{N/29}{N/0}{N/0}{N/2}{N/20}}
+reader exit|A/{C/cSecond}{N/5}{L/F}
+after read|A/{A/{L/F}{U/}{L/F}{U/}{U/}{U/}{U/}{O/}{C/raw}{U/}{U/}{U/}{U/}{U/}{U/}}{C/cFirst}{C/CSECOND}
+before nested read|A/{N/1}{N/1}{N/20}{C/raw}
+target reader|A/{C/cSecond}{N/1}{N/0}{C/U}{C/raw}
+nested read|L/F
+after nested return|A/{N/1}{N/1}{N/20}{C/raw}{C/cFirst}
+set shortcut target|N/0
+target reader|A/{C/cSecond}{N/2}{N/2}{C/C}{C/raw}
+read with shortcut|L/F
+after nested read|A/{L/F}{U/}{L/F}{U/}{U/}{U/}{U/}{O/}{C/raw}{U/}{U/}{U/}{U/}{U/}{U/}
+manual snapshot|U/
+snapshot cells|C/zzz

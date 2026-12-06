@@ -769,12 +769,14 @@ class Runtime:
         if self.inspection_steps is not None:
             raise RuntimeFault("Class(y) inspector methods cannot read keyboard input")
         if not fields:
+            self.terminal.cursor(self.terminal.row_count - 2, 0)
             return False
         insert_indicator = self.library_profile in DIO_PRG_PROFILES
         previous_format, self.format_procedure = self.format_procedure, None
-        previous_source = self.form.read_source
+        previous_source = self.form.read_procedure, self.form.read_line
         previous_message, self.form.read_message_snapshot = self.form.read_message_snapshot, None
-        self.form.read_source = (self.current_routine.split(":")[-1][:10], line)
+        self.form.read_procedure = self.current_routine.split(":")[-1][:10]
+        self.form.read_line = line
         try:
             with self.keys.input_mode(4):
                 bound = fields
@@ -807,7 +809,7 @@ class Runtime:
                     fields.clear()
             return self.form.updated
         finally:
-            self.form.read_source = previous_source
+            self.form.read_procedure, self.form.read_line = previous_source
             self.form.read_message_snapshot = previous_message
             self.format_procedure = previous_format
 
@@ -1285,13 +1287,33 @@ class Runtime:
         self.format_procedure = None
         self.clear_memory()
 
-    def set_format(self, procedure):
-        self.format_procedure = procedure
+    def set_format(self, procedure=None, *_):
+        self.format_procedure = procedure if isinstance(procedure, Block) else None
 
     def read_format(self, *values):
         previous = self.format_procedure
         if values:
             self.format_procedure = values[0]
+        return previous
+
+    def read_stats(self, index=None, *values):
+        form = self.form
+        navigation = form.navigation
+        slots = [
+            (form, "updated"), (self, "format_procedure"), (form, "read_killed"),
+            (navigation, "bumped_top"), (navigation, "bumped_bottom"),
+            (navigation, "last_exit"), (navigation, "last_position"),
+            (form, "active_get"), (navigation, "read_var_slot"),
+            (form, "read_procedure"), (form, "read_line"), (navigation, "next_get"),
+            (navigation, "hit_code"), (navigation, "position"), (form, "read_message_snapshot"),
+        ]
+        slot = self.array_get(slots, index)
+        if not isinstance(slot, tuple):
+            return slot
+        owner, attribute = slot
+        previous = getattr(owner, attribute)
+        if values:
+            setattr(owner, attribute, values[0])
         return previous
 
     def input_box(self, *args):
@@ -2163,6 +2185,7 @@ class Runtime:
                 screen.set_cursor_style(0)
             return
         self.show_get_message(value, message)
+        self.form.navigation.hit_code = 0
 
         try:
             field.send("SETFOCUS", (), screen)
@@ -3119,7 +3142,8 @@ BUILTINS = {
     "_PLYPPER_DIR": Runtime.list_directory,
     "_PLYPPER_RUN": Runtime.run_host_command,
     "GMODE": Runtime.video_mode,
-    "READKILL": lambda vm, enabled=None: vm.form.kill_read(enabled),
+    "READKILL": lambda vm, *values: vm.form.kill_read(*values),
+    "__KILLREAD": lambda vm, *_: vm.form.request_read_stop(),
     "RADIOBUTTO": lambda vm, row, col, caption, value=None, *_: RadioButton(int(row), int(col), caption, value),
     "RADIOBUTTON": lambda vm, row, col, caption, value=None, *_: RadioButton(int(row), int(col), caption, value),
     "_PLYPPER_SET_FUNCTION": Runtime.set_function_key,
@@ -3276,6 +3300,9 @@ BUILTINS = {
     "CURRENTGET": lambda vm: vm.form.active_index,
     "READMODAL": Runtime.read_modal,
     "READFORMAT": Runtime.read_format,
+    "READSTATS": Runtime.read_stats,
+    "__SETFORMAT": Runtime.set_format,
+    "__SETFORMA": Runtime.set_format,
     "READUPDATED": Runtime.read_updated,
     "READUPDATE": Runtime.read_updated,
     "READVAR": Runtime.read_var,

@@ -1,0 +1,19 @@
+initial kill|U/
+kill service|A/{U/}{L/T}{L/T}
+set-format block|C/B
+set-format nonblock|C/U
+set-format omitted|C/U
+format|A/{L/F}{C/B}
+reader context|A/{L/F}{C/U}
+inside SET KEY|A/{L/F}{U/}{L/T}
+reader stopped|A/{N/7}{L/T}{L/T}
+after killed read|A/{C/zbc}{C/xyz}{N/2}{N/7}{L/F}{L/T}{C/B}
+format|A/{L/F}{C/B}
+reader context|A/{L/F}{C/U}
+reader stopped|A/{N/5}{L/F}{L/F}
+after resumed read|A/{N/2}{L/F}{L/F}{C/B}
+ordinary WHEN|A/{L/F}{L/F}{N/2}{N/0}{C/MAIN}{N/34}{N/1}
+ordinary VALID|A/{L/F}{L/F}{N/2}{N/0}{C/MAIN}{N/34}{N/1}
+after ordinary read|A/{N/0}{L/F}{L/F}
+empty read|L/F
+empty read cursor|A/{N/23}{N/0}{L/F}

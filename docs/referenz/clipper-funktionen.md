@@ -165,6 +165,9 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `READVAR([cName])`, `GETACTIVE([oGet])` | Return the GET or MENU variable name or the active GET. An optional value changes the corresponding state. [DOS comparison](../../referenz/dos/fall255/README.md) |
 | `READUPDATED([lChanged])`, `UPDATED()` | Return the READ change flag. `READUPDATED()` can also set it. [DOS comparison](../../referenz/dos/fall255/README.md) |
 | `READFORMAT([bFormat])`, `READMODAL(aGetList [, nStart])` | Read or set the format block or edit a GetList and return the change flag. [DOS comparison](../../referenz/dos/fall256/README.md) |
+| `READSTATS(nSlot [, xNewValue])` | Reads or sets a GET system slot and returns its previous value. [Case 265](../../referenz/dos/fall265/README.md) |
+| `__SETFORMAT([bFormat])` | Sets the format block or clears it. Also exported as `__SETFORMA()`. [Case 266](../../referenz/dos/fall266/README.md) |
+| `__KILLREAD()` | Requests that the current READ stop. [Case 266](../../referenz/dos/fall266/README.md) |
 | `GETNEW([nRow [, nColumn [, bBinding [, cName [, cPicture [, cColors]]]]]])` | Creates a text GET. The binding block is evaluated on access. [DOS comparison](../../referenz/dos/fall257/README.md) |
 | `GETPREVALIDATE(oGet [, aMessage])`, `GETPOSTVALIDATE(oGet [, aMessage])` | Run `WHEN` or `VALID` directly for a text GET and honor its exit state. [DOS comparison](../../referenz/dos/fall258/README.md) |
 | `GETAPPLYKEY(oGet, nKey)` | Applies a key code to a text GET and updates its buffer, cursor, or exit state. [DOS comparison](../../referenz/dos/fall259/README.md) |

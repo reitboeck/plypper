@@ -226,6 +226,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 262 · CLIPPER · Custom text GET readers](fall262/README.md)
 - [Case 263 · CLIPPER · Showing GET status messages](fall263/README.md)
 - [Case 264 · CLIPPER · Restoring status rows in custom GET readers](fall264/README.md)
+- [Case 265 · CLIPPER · READ state through ReadStats()](fall265/README.md)
+- [Case 266 · CLIPPER · READ format and stop services](fall266/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

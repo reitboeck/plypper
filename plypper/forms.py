@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 NEXT_FIELD = ("tab", "down")
 PREVIOUS_FIELD = ("backtab", "up")
 FINISH_CONTROL_READ = frozenset(KEY_CODES[key] for key in ("pageup", "pagedown", "ctrl-end"))
-GE_NOEXIT, GE_UP, GE_DOWN, GE_TOP, GE_BOTTOM, GE_ENTER, GE_WRITE, GE_ESCAPE, GE_WHEN = range(9)
+GE_NOEXIT, GE_UP, GE_DOWN, GE_TOP, GE_BOTTOM, GE_ENTER, GE_WRITE, GE_ESCAPE, GE_WHEN, GE_SHORTCUT, GE_MOUSEHIT = range(11)
 GET_KEY_EXITS = {
     KEY_CODES["up"]: GE_UP, KEY_CODES["backtab"]: GE_UP,
     KEY_CODES["down"]: GE_DOWN, KEY_CODES["tab"]: GE_DOWN,
@@ -453,18 +453,35 @@ class Editor:
         self.reset()
 
 
+@dataclass
+class ReadNavigation:
+    bumped_top: bool | None = None
+    bumped_bottom: bool | None = None
+    last_exit: int | None = None
+    last_position: int | None = None
+    read_var_slot: object = None
+    next_get: int | None = None
+    hit_code: int | None = None
+    position: int | None = None
+
+    def record_exit(self, position, direction):
+        self.bumped_top = self.bumped_bottom = False
+        self.last_position = position
+        self.last_exit = direction
+
+
 class Form:
     def __init__(self, terminal, evaluate, dates, key_binding=None):
         self.terminal = terminal
         self.evaluate = evaluate
         self.key_binding = key_binding
         self.active_fields = None
-        self.active_index = 0
+        self.navigation = ReadNavigation()
         self.active_get = None
         self.read_name = ""
-        self.read_source = (None, None)
+        self.read_procedure = self.read_line = None
         self.read_message_snapshot = None
-        self.read_killed = False
+        self.read_killed = None
         self.dates = dates
         self.gets = []
         self.updated = False
@@ -630,6 +647,7 @@ class Form:
         stop = len(fields) if step == 1 else -1
         for position in range(start, stop, step):
             field = fields[position]
+            self.navigation.position = position + 1
             self.post_active_get(field)
             when = field.when
             if when is None:
@@ -648,13 +666,18 @@ class Form:
             screen.write(0, max(0, screen.column_count - 20), "Ins" if self.insert else "   ")
             screen.cursor(row, col)
 
+    @property
+    def active_index(self):
+        return self.navigation.position or 0
+
     def read(self, fields, *, save=False, insert_indicator=False, start=None, text_reader=None):
-        previous = self.active_fields, self.active_index, self.read_killed, self.active_get
-        self.active_fields, self.active_index = fields, 0
+        previous = self.active_fields, self.navigation, self.read_killed, self.active_get
+        self.active_fields = fields
+        self.navigation = ReadNavigation(read_var_slot=self.navigation.read_var_slot, next_get=0, hit_code=0, position=0)
         self.read_killed = False
         try:
             if text_reader is None:
-                self.read_fields(fields, save, insert_indicator, start or 0)
+                self.read_fields(fields, save, insert_indicator, start)
             else:
                 self.read_text_fields(fields, start, text_reader)
                 if not save:
@@ -662,63 +685,78 @@ class Form:
         finally:
             if self.read_killed and not save:
                 fields.clear()
-            self.active_fields, self.active_index, self.read_killed, self.active_get = previous
+            self.active_fields, self.navigation, self.read_killed, self.active_get = previous
 
-    def kill_read(self, enabled=None):
+    def kill_read(self, *values):
         previous = self.read_killed
-        if type(enabled) is bool:
-            self.read_killed = enabled
+        if values:
+            self.read_killed = values[0]
         return previous
+
+    def request_read_stop(self):
+        self.read_killed = True
 
     def clear_read(self):
         self.active_fields = None
-        self.active_index = 0
-        self.read_killed = True
+        self.navigation.position = 0
+        self.request_read_stop()
+
+    def move_text_get(self, position, direction, count):
+        state = self.navigation
+        if direction == GE_WHEN:
+            direction = state.last_exit or GE_DOWN
+        elif direction in (GE_ESCAPE, GE_WRITE):
+            return 0, direction
+        else:
+            state.record_exit(position, direction)
+        if direction in (GE_SHORTCUT, GE_MOUSEHIT):
+            return state.next_get, direction
+        if direction == GE_TOP:
+            position, direction, state.bumped_top = 1, GE_DOWN, True
+        elif direction == GE_BOTTOM:
+            position, direction, state.bumped_bottom = count, GE_UP, True
+        elif direction in (GE_DOWN, GE_ENTER):
+            position += 1
+        elif direction == GE_UP:
+            position -= 1
+        if position == 0 and not (self.exit_at_ends or state.bumped_bottom):
+            position, direction, state.bumped_top = state.last_position, GE_DOWN, True
+        elif position > count:
+            if self.exit_at_ends or state.bumped_top or direction == GE_ENTER:
+                position = 0
+            else:
+                position, direction, state.bumped_bottom = state.last_position, GE_UP, True
+        state.last_exit = direction
+        return position, direction
 
     def read_text_fields(self, fields, start, reader):
         self.updated = False
         screen = self.terminal
         cursor_style = screen.set_cursor_style(0)
-        position = 0 if start is None else start
+        position = 0 if start is None else start + 1
         direction = GE_DOWN if start is None else GE_NOEXIT
-        previous_position = -1 if start is None else start
-        at_top = at_bottom = False
+        position, direction = self.move_text_get(position, direction, len(fields))
         try:
-            while 0 <= position < len(fields) and not self.read_killed:
-                field = fields[position]
-                self.active_index = position + 1
+            while 1 <= position <= len(fields) and not self.read_killed:
+                field = fields[position - 1]
+                self.navigation.position = position
                 self.post_active_get(field)
-                field.exit_state = direction
+                if direction not in (GE_SHORTCUT, GE_MOUSEHIT):
+                    field.exit_state = direction
                 reader(field)
-                if self.active_fields is None or self.read_killed or field.exit_state in (GE_ESCAPE, GE_WRITE):
+                position = self.navigation.position
+                if self.active_fields is None or self.read_killed or not 1 <= position <= len(fields):
                     break
-                if field.exit_state == GE_WHEN:
-                    direction = direction or GE_DOWN
-                else:
-                    direction = field.exit_state
-                    previous_position = position
-                    at_top = at_bottom = False
-                if direction == GE_UP:
-                    position -= 1
-                elif direction in (GE_DOWN, GE_ENTER):
-                    position += 1
-                elif direction == GE_TOP:
-                    position, direction, at_top = 0, GE_DOWN, True
-                elif direction == GE_BOTTOM:
-                    position, direction, at_bottom = len(fields) - 1, GE_UP, True
-                if position < 0 and not (self.exit_at_ends or at_bottom):
-                    position, direction, at_top = previous_position, GE_DOWN, True
-                elif (position >= len(fields) and not (self.exit_at_ends or at_top)
-                      and direction != GE_ENTER):
-                    position, direction, at_bottom = previous_position, GE_UP, True
+                position, direction = self.move_text_get(position, fields[position - 1].exit_state, len(fields))
         finally:
             screen.cursor(screen.row_count - 2, 0)
             screen.set_cursor_style(cursor_style)
 
     def read_fields(self, fields, save, insert_indicator, start):
         self.updated = False
+        self.navigation.record_exit(0 if start is None else start + 1, GE_DOWN if start is None else GE_NOEXIT)
         has_listbox = any(isinstance(field, ListBox) for field in fields)
-        position = self.eligible_field(fields, start, 1)
+        position = self.eligible_field(fields, start or 0, 1)
         if self.active_fields is None or self.read_killed:
             return
         if position is None:
@@ -727,7 +765,7 @@ class Form:
             if not save:
                 fields.clear()
             return
-        self.active_index = position + 1
+        self.navigation.position = position + 1
         screen = self.terminal
 
         def open_editor(field):
@@ -805,6 +843,8 @@ class Form:
                 if finish:
                     break
                 step = -1 if key in PREVIOUS_FIELD else 1
+                direction = GE_UP if step == -1 else GE_ENTER if key == "enter" else GE_DOWN
+                self.navigation.record_exit(position + 1, direction)
                 previous = self.active_get, self.read_name
                 candidate = self.eligible_field(fields, position + step, step)
                 if self.active_fields is None or self.read_killed:
@@ -815,9 +855,13 @@ class Form:
                     break
                 else:
                     self.active_get, self.read_name = previous
+                    self.navigation.bumped_top = step == -1
+                    self.navigation.bumped_bottom = step == 1
+                    self.navigation.last_exit = GE_DOWN if step == -1 else GE_UP
+                    self.navigation.position = position + 1
                     if listbox:
                         continue
-                self.active_index = position + 1
+                self.navigation.position = position + 1
                 editor.close(screen)
                 editor = open_editor(fields[position])
                 editor.paint(screen)
@@ -914,7 +958,7 @@ class Form:
             self.updated = True
         previous = self.updated
         try:
-            result = self.evaluate(block, *self.read_source, self.read_name)
+            result = self.evaluate(block, self.read_procedure, self.read_line, self.read_name)
             self.paint_insert_indicator()
             if editor is not None and field.editor is editor:
                 editor.buffer = field.display_value()
