@@ -169,6 +169,7 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `GETPREVALIDATE(oGet [, aMessage])`, `GETPOSTVALIDATE(oGet [, aMessage])` | Run `WHEN` or `VALID` directly for a text GET and honor its exit state. [DOS comparison](../../referenz/dos/fall258/README.md) |
 | `GETAPPLYKEY(oGet, nKey)` | Applies a key code to a text GET and updates its buffer, cursor, or exit state. [DOS comparison](../../referenz/dos/fall259/README.md) |
 | `GETDOSETKEY(bKey, oGet)` | Executes a `SET KEY` block with the READ context. `.F.` lets normal key handling continue. [DOS comparison](../../referenz/dos/fall260/README.md) |
+| `GETREADER(oGet [, aGetList [, oMenu [, aMessage]]])` | Edits a single text GET. Custom `Get:Reader` blocks can call it to perform standard editing. [DOS comparison](../../referenz/dos/fall261/README.md) · [Custom readers](../../referenz/dos/fall262/README.md) |
 | `SETKEY(nKey [, bAction])` | Reads or changes a key binding. Passing `NIL` as the second argument clears it. |
 | `READINSERT([lEnabled])`, `READKILL([lEnabled])` | Read or modify insert mode and the read-abort flag. |
 | `ACHOICE(nTop, nLeft, nBottom, nRight, aItems [, xSelection [, cFunction, …]])` | Returns the one-based selection in a text list. With no callback, Esc returns 0. [Callback profile](../../referenz/dos/fall88/README.md) |

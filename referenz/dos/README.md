@@ -222,6 +222,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 258 · CLIPPER · Direct GET prevalidation and postvalidation](fall258/README.md)
 - [Case 259 · CLIPPER · Applying keys to a text GET](fall259/README.md)
 - [Case 260 · CLIPPER · Executing a SET KEY block for a GET](fall260/README.md)
+- [Case 261 · CLIPPER · Reading one text GET](fall261/README.md)
+- [Case 262 · CLIPPER · Custom text GET readers](fall262/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 NEXT_FIELD = ("tab", "down")
 PREVIOUS_FIELD = ("backtab", "up")
 FINISH_CONTROL_READ = frozenset(KEY_CODES[key] for key in ("pageup", "pagedown", "ctrl-end"))
-GE_NOEXIT, GE_UP, GE_DOWN, GE_TOP, GE_ENTER, GE_WRITE, GE_ESCAPE, GE_WHEN = 0, 1, 2, 3, 5, 6, 7, 8
+GE_NOEXIT, GE_UP, GE_DOWN, GE_TOP, GE_BOTTOM, GE_ENTER, GE_WRITE, GE_ESCAPE, GE_WHEN = range(9)
 GET_KEY_EXITS = {
     KEY_CODES["up"]: GE_UP, KEY_CODES["backtab"]: GE_UP,
     KEY_CODES["down"]: GE_DOWN, KEY_CODES["tab"]: GE_DOWN,
@@ -37,7 +37,7 @@ GET_KEY_METHODS = {
 CURRENT_VALUE = object()
 GET_PROPERTIES = {"ROW": "row", "COL": "col", "NAME": "name", "PICTURE": "picture", "EXITSTATE": "exit_state",
                   "TYPEOUT": "type_out", "READER": "reader", "PREBLOCK": "when", "POSTBLOCK": "valid",
-                  "SUBSCRIPT": "subscript"}
+                  "SUBSCRIPT": "subscript", "MESSAGE": "message"}
 
 
 @dataclass
@@ -74,6 +74,7 @@ class Get:
     exit_state: int | None = None
     type_out: bool = False
     reader: object = None
+    message: str | None = None
     subscript: list | None = None
     defer_value: bool = False
     owner: object = field(default=None, init=False, repr=False, compare=False)
@@ -141,7 +142,7 @@ class Get:
             raise ValueError("Unsupported GET type or PICTURE")
         if self.mask is None:
             self.editable = tuple(range(self.width))
-        if not self.editable:
+        if not self.editable and not self.defer_value:
             raise ValueError("GET requires at least one editable position")
         self.visible_width = min(self.width, self.visible_width or self.width)
         self.defer_value = False
@@ -193,7 +194,7 @@ class Get:
         if name == "BUFFER":
             return self.editor.buffer if self.editor is not None else None
         if name == "POS":
-            return self.editable[self.editor.position] + 1 if self.editor is not None else 0
+            return self.editable[self.editor.position] + 1 if self.editor is not None and self.editable else 0
         if name == "CHANGED":
             return self.editor is not None and self.editor.changed
         return getattr(self, GET_PROPERTIES[name])
@@ -223,7 +224,7 @@ class Get:
                 self.unbound_focus = self.unbound
                 if not self.unbound_focus:
                     self.open_editor().paint(terminal)
-                self.type_out = False
+                self.type_out = not self.unbound_focus and not self.editable
             return self
         elif name == "KILLFOCUS":
             if self.editor is not None:
@@ -319,7 +320,7 @@ class Editor:
 
     def paint(self, screen):
         field = self.field
-        column = field.editable[self.position]
+        column = field.editable[self.position] if field.editable else 0
         self.offset = max(0, min(self.offset, column), column - field.visible_width + 1)
         color = field.active_color if self.intensity else field.normal_color
         if not field.invisible:
@@ -336,6 +337,8 @@ class Editor:
             screen.cursor(*cursor)
 
     def word_edit(self, action):
+        if not self.field.editable:
+            return
         text = "".join(self.buffer[i] for i in self.field.editable)
         start = end = self.position
         if action.endswith("LEFT"):
@@ -367,6 +370,8 @@ class Editor:
         self.clear_on_digit = False
 
     def edit(self, key, *, insert=False):
+        if not self.field.editable:
+            return False
         last = len(self.field.editable) - 1
         clear_on_type, self.clear_on_type = self.clear_on_type, False
         if key == "left":
@@ -612,13 +617,16 @@ class Form:
         field.paint(self.terminal, position)
         fields.append(field)
 
+    def post_active_get(self, field):
+        self.active_get = getattr(field, "owner", None) or field
+        subscripts = getattr(field, "subscript", getattr(field.cell, "subscripts", ())) or ()
+        self.read_name = field.name.upper() + "".join(f"[{int(index)}]" for index in subscripts)
+
     def eligible_field(self, fields, start, step):
         stop = len(fields) if step == 1 else -1
         for position in range(start, stop, step):
             field = fields[position]
-            self.active_get = getattr(field, "owner", None) or field
-            subscripts = getattr(field, "subscript", getattr(field.cell, "subscripts", ())) or ()
-            self.read_name = field.name.upper() + "".join(f"[{int(index)}]" for index in subscripts)
+            self.post_active_get(field)
             when = field.when
             if when is None:
                 return position
@@ -636,12 +644,17 @@ class Form:
             screen.write(0, max(0, screen.column_count - 20), "Ins" if self.insert else "   ")
             screen.cursor(row, col)
 
-    def read(self, fields, *, save=False, insert_indicator=False, start=0):
+    def read(self, fields, *, save=False, insert_indicator=False, start=None, text_reader=None):
         previous = self.active_fields, self.active_index, self.read_killed, self.active_get
         self.active_fields, self.active_index = fields, 0
         self.read_killed = False
         try:
-            self.read_fields(fields, save, insert_indicator, start)
+            if text_reader is None:
+                self.read_fields(fields, save, insert_indicator, start or 0)
+            else:
+                self.read_text_fields(fields, start, text_reader)
+                if not save:
+                    fields.clear()
         finally:
             if self.read_killed and not save:
                 fields.clear()
@@ -657,6 +670,68 @@ class Form:
         self.active_fields = None
         self.active_index = 0
         self.read_killed = True
+
+    def read_text_fields(self, fields, start, reader):
+        self.updated = False
+        screen = self.terminal
+        cursor_style = screen.set_cursor_style(0)
+        position = 0 if start is None else start
+        direction = GE_DOWN if start is None else GE_NOEXIT
+        previous_position = -1 if start is None else start
+        at_top = at_bottom = False
+        try:
+            while 0 <= position < len(fields) and not self.read_killed:
+                field = fields[position]
+                self.active_index = position + 1
+                self.post_active_get(field)
+                field.exit_state = direction
+                reader(field)
+                if self.active_fields is None or self.read_killed or field.exit_state in (GE_ESCAPE, GE_WRITE):
+                    break
+                if field.exit_state == GE_WHEN:
+                    direction = direction or GE_DOWN
+                else:
+                    direction = field.exit_state
+                    previous_position = position
+                    at_top = at_bottom = False
+                if direction == GE_UP:
+                    position -= 1
+                elif direction in (GE_DOWN, GE_ENTER):
+                    position += 1
+                elif direction == GE_TOP:
+                    position, direction, at_top = 0, GE_DOWN, True
+                elif direction == GE_BOTTOM:
+                    position, direction, at_bottom = len(fields) - 1, GE_UP, True
+                if position < 0 and not (self.exit_at_ends or at_bottom):
+                    position, direction, at_top = previous_position, GE_DOWN, True
+                elif (position >= len(fields) and not (self.exit_at_ends or at_top)
+                      and direction != GE_ENTER):
+                    position, direction, at_bottom = previous_position, GE_UP, True
+        finally:
+            screen.cursor(screen.row_count - 2, 0)
+            screen.set_cursor_style(cursor_style)
+
+    def get_message_region(self, message):
+        if not isinstance(message, list) or len(message) < 5 or message[0] is not True:
+            return None
+        row, left, right, color = message[1:5]
+        if not all(type(value) in NUMERIC_TYPES for value in (row, left, right)):
+            return None
+        row, left, right = int(row), int(left), int(right)
+        if 0 <= row < self.terminal.row_count and 0 <= left <= right < self.terminal.column_count:
+            attribute = color_attribute(color.partition(",")[0]) if isinstance(color, str) and color else None
+            return row, left, right, attribute
+        return None
+
+    def display_get_message(self, field, region):
+        if region is not None and isinstance(field.message, str) and field.message.strip():
+            row, left, right, attribute = region
+            width = right - left + 1
+            message = field.message[:width]
+            padding = (width - len(message)) // 2
+            cursor = self.terminal.row, self.terminal.col
+            self.terminal.write(row, left, (" " * padding + message).ljust(width), attribute)
+            self.terminal.cursor(*cursor)
 
     def read_fields(self, fields, save, insert_indicator, start):
         self.updated = False

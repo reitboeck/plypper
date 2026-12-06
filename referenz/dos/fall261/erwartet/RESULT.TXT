@@ -1,0 +1,18 @@
+pre|A/{C/cData}{C/U}{L/F}{C/Manual}{C/U}{L/F}
+post|A/{N/1}{C/xbc}{L/T}{C/U}{L/T}
+post|A/{N/2}{C/ybc}{L/T}{C/U}{L/T}
+accepted reader|U/
+after retry|A/{C/ybc}{L/F}{C/U}{N/5}{L/T}{C/Manual}{N/2}{N/13}{N/0}
+pre|A/{C/cData}{C/U}{L/F}{C/Manual}{C/U}{L/F}
+escape reader|U/
+after escape|A/{C/ybc}{L/F}{C/U}{N/7}{L/F}{C/Manual}{N/2}{N/13}{N/0}
+pre|A/{C/cData}{C/A}{L/F}{C/Manual}{C/U}{L/F}
+rejected WHEN|U/
+after WHEN|A/{C/ybc}{L/F}{C/U}{N/8}{L/F}{C/Manual}{N/2}{N/13}{N/0}
+unchanged queue|A/{N/114}{N/114}
+pre|A/{C/cData}{C/U}{L/F}{C/Manual}{C/U}{L/F}
+bound key|A/{U/}{U/}{C/Manual}{C/zbc}{L/T}{L/T}
+key cancels reader|U/
+after key|A/{C/zbc}{L/F}{C/U}{N/7}{L/T}{C/Manual}{N/2}{N/13}{N/0}
+invalid get|ERROR/BASE/1004/PREBLOCK/13
+empty bound getter|A/{U/}{L/F}{N/5}{L/F}{N/113}{N/8}{N/10}{N/0}

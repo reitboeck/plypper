@@ -1,0 +1,35 @@
+reader entry|A/{C/cFirst}{C/CFIRST}{C/cFirst}{N/2}{N/3}{C/U}{C/A}{N/10}{L/F}
+first WHEN|A/{C/CFIRST}{C/cFirst}{L/F}{L/F}
+first VALID|A/{C/CFIRST}{C/cFirst}{L/T}{L/T}
+reader exit|A/{C/cFirst}{N/2}{L/F}{L/T}
+reader entry|A/{C/cSkip}{C/CSKIP}{C/cSkip}{N/2}{N/3}{C/U}{C/A}{N/10}{L/F}
+skip WHEN|A/{C/CSKIP}{C/cSkip}{L/F}{L/T}
+reader exit|A/{C/cSkip}{N/8}{L/F}{L/T}
+last WHEN|A/{C/CLAST}{C/cLast}{L/F}{L/T}
+last VALID|A/{C/CLAST}{C/cLast}{L/T}{L/T}
+after read|A/{C/xbc}{C/123}{C/znd}{N/3}{N/2}{N/8}{L/T}{C/CLAST}{C/U}{N/23}{N/0}{N/2}
+reader entry|A/{C/cSkip}{C/CSKIP}{C/cSkip}{N/0}{N/3}{C/U}{C/A}{N/10}{L/F}
+skip WHEN|A/{C/CSKIP}{C/cSkip}{L/F}{L/F}
+reader exit|A/{C/cSkip}{N/8}{L/F}{L/F}
+last WHEN|A/{C/CLAST}{C/cLast}{L/F}{L/F}
+modal from second|L/F
+after modal|A/{C/znd}{N/3}{N/8}{L/F}{C/CLAST}{C/U}{N/1}
+reader entry|A/{C/cFirst}{C/CFIRST}{C/cFirst}{N/0}{N/1}{C/U}{C/A}{N/10}{L/T}
+first WHEN|A/{C/CFIRST}{C/cFirst}{L/F}{L/F}
+message visible|A/{C/   tip    +}{N/71}{N/71}{N/7}
+first VALID|A/{C/CFIRST}{C/cFirst}{L/T}{L/F}
+reader exit|A/{C/cFirst}{N/5}{L/F}{L/F}
+message modal|L/F
+message after read|A/{C/          +}{N/7}{N/7}{N/7}
+last WHEN|A/{C/CLAST}{C/cLast}{L/F}{L/F}
+last VALID|A/{C/CLAST}{C/cLast}{L/T}{L/F}
+reader entry|A/{C/cFirst}{C/CFIRST}{C/cFirst}{N/2}{N/3}{C/U}{C/A}{N/10}{L/F}
+first WHEN|A/{C/CFIRST}{C/cFirst}{L/F}{L/F}
+first VALID|A/{C/CFIRST}{C/cFirst}{L/T}{L/F}
+reader exit|A/{C/cFirst}{N/2}{L/F}{L/F}
+reader entry|A/{C/cSkip}{C/CSKIP}{C/cSkip}{N/2}{N/3}{C/U}{C/A}{N/10}{L/F}
+skip WHEN|A/{C/CSKIP}{C/cSkip}{L/F}{L/F}
+reader exit|A/{C/cSkip}{N/8}{L/F}{L/F}
+last WHEN|A/{C/CLAST}{C/cLast}{L/F}{L/F}
+last VALID|A/{C/CLAST}{C/cLast}{L/T}{L/F}
+control home modal|L/F

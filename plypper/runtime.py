@@ -32,7 +32,7 @@ from .file_io import (
     DirectoryTools, FileCopies, FileHandles, FileSearch, binary_to_integer, delete_files, file_check,
     erase_file, file_exists, file_valid, integer_to_binary, move_file, rename_file, set_file_attributes, set_file_datetime, true_name,
 )
-from .forms import GET_KEY_EXITS, GET_KEY_METHODS, Form, Get, GetBinding
+from .forms import GE_ENTER, GE_NOEXIT, GET_KEY_EXITS, GET_KEY_METHODS, Form, Get, GetBinding
 from .get_controls import GetControl, RadioButton
 from .flipper import BIOS_MODE, FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper, GraphicsScreen
 from .memo import MemoText, character_value
@@ -765,7 +765,7 @@ class Runtime:
             self.form.show_range_message(f"Range: {first} - {last}")
         return False
 
-    def read_get_fields(self, fields, save=False, *, start=0, line=0):
+    def read_get_fields(self, fields, save=False, *, start=None, line=0, menu=None, message=None):
         if self.inspection_steps is not None:
             raise RuntimeFault("Class(y) inspector methods cannot read keyboard input")
         if not fields:
@@ -776,13 +776,30 @@ class Runtime:
         self.form.read_source = (self.current_routine.split(":")[-1][:10], line)
         try:
             with self.keys.input_mode(4):
+                bound = fields
                 if any(isinstance(field, ClassInstance) for field in fields):
                     bound = [field.native if isinstance(field, ClassInstance) else field for field in fields]
-                    self.form.read(bound, save=save, insert_indicator=insert_indicator, start=start)
-                    if not bound:
-                        fields.clear()
-                else:
-                    self.form.read(fields, save=save, insert_indicator=insert_indicator, start=start)
+                region = self.form.get_message_region(message)
+                text_reader = None
+                if all(isinstance(field, Get) for field in bound) and (
+                        region is not None or any(isinstance(field.reader, Block) for field in bound)):
+                    if message is None:
+                        message = [False] + [None] * 9
+                    if region is not None:
+                        row, left, right, _ = region
+                        self.terminal.clear_rectangle(row, left, row, right)
+
+                    def text_reader(field):
+                        value = field.owner or field
+                        if isinstance(field.reader, Block):
+                            self.eval(field.reader, value, fields, menu, message)
+                        else:
+                            self.get_reader(value, fields, menu, message)
+
+                self.form.read(bound, save=save, insert_indicator=insert_indicator, start=start,
+                               text_reader=text_reader)
+                if bound is not fields and not bound:
+                    fields.clear()
             return self.form.updated
         finally:
             self.form.read_source = previous_source
@@ -792,12 +809,15 @@ class Runtime:
         if isinstance(self.format_procedure, Block):
             self.eval(self.format_procedure)
 
-    def read_modal(self, fields, position=None):
+    def read_modal(self, fields, position=None, menu=None, row=None, left=None, right=None, color=None):
         caller, line, _ = self.input_site
         self.run_read_format()
         position = int(position) if type(position) in NUMERIC_TYPES else 0
-        return self.read_get_fields(fields, save=True, start=position - 1 if 1 <= position <= len(fields) else 0,
-                                    line=line if caller == self.current_routine else 0)
+        start = position - 1 if 1 <= position <= len(fields) else None
+        message = [all(type(value) in NUMERIC_TYPES for value in (row, left, right)),
+                   row, left, right, color, None, None, None, None, None]
+        return self.read_get_fields(fields, save=True, start=start,
+                                    line=line if caller == self.current_routine else 0, menu=menu, message=message)
 
     def execute(self, code, parameters, args, captured):
         locals_ = captured.copy()
@@ -2081,6 +2101,47 @@ class Runtime:
             return self.signal_error("CHANGED", 1004, [value], description="No exported method", gencode=13)
         return self.form.do_get_set_key(block, field)
 
+    def get_reader(self, value=None, fields=None, menu=None, message=None):
+        screen = self.terminal
+        field = value.native if isinstance(value, ClassInstance) else value
+        if not self.validate_get(value, message, before=True):
+            if isinstance(field, Get) and field.when is not None and not field.unbound:
+                screen.cursor(field.row, field.col + field.visible_width)
+                screen.set_cursor_style(0)
+            return
+        region = self.form.get_message_region(message)
+        if region is not None:
+            row, left, right, _ = region
+            snapshot = screen.save(row, left, row, right)
+            self.form.display_get_message(field, region)
+
+        try:
+            field.send("SETFOCUS", (), screen)
+            while field.exit_state == GE_NOEXIT and not self.form.read_killed:
+                if field.type_out:
+                    field.exit_state = GE_ENTER
+                while field.exit_state == GE_NOEXIT and not self.form.read_killed:
+                    screen.set_cursor_style(1)
+                    key = self.inkey(0)
+                    screen.set_cursor_style(0)
+                    self.get_apply_key(value, key, fields, menu, message)
+                    self.form.display_get_message(field, region)
+                if not self.validate_get(value, message, before=False):
+                    field.exit_state = GE_NOEXIT
+        finally:
+            field.send("KILLFOCUS", (), screen)
+            screen.set_cursor_style(0)
+            width = getattr(field, "visible_width", None)
+            if not field.unbound and width is not None:
+                screen.cursor(field.row, field.col + width)
+            if region is not None:
+                saved_cursor = screen.saved_cursor
+                screen.saved_cursor = screen.row, screen.col
+                try:
+                    screen.restore_screen(row, left, row, right, snapshot)
+                finally:
+                    screen.saved_cursor = saved_cursor
+
     def chr(self, number):
         if type(number) not in NUMERIC_TYPES:
             return self.signal_error("CHR", 1104, [number])
@@ -3182,6 +3243,7 @@ BUILTINS = {
     "GETAPPLYKE": Runtime.get_apply_key,
     "GETDOSETKEY": Runtime.get_do_set_key,
     "GETDOSETKE": Runtime.get_do_set_key,
+    "GETREADER": Runtime.get_reader,
     "GETFLDROW": lambda vm, field=None: vm.tools_get_field(field, "row", -1),
     "GETFLDCOL": lambda vm, field=None: vm.tools_get_field(field, "col", -1),
     "GETFLDVAR": lambda vm, field=None: vm.tools_get_field(field, "name", ""),

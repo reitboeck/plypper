@@ -222,6 +222,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 258 · CLIPPER · Direkte GET-Vor- und Nachprüfung](fall258/README.de.md)
 - [Fall 259 · CLIPPER · Tasten auf ein Text-GET anwenden](fall259/README.de.md)
 - [Fall 260 · CLIPPER · SET KEY-Block für ein GET ausführen](fall260/README.de.md)
+- [Fall 261 · CLIPPER · Ein einzelnes Text-GET lesen](fall261/README.de.md)
+- [Fall 262 · CLIPPER · Benutzerdefinierte Reader für Text-GETs](fall262/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools
