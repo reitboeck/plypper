@@ -58,6 +58,7 @@ class Get:
     type_out: bool = False
     reader: object = None
     subscript: list | None = None
+    owner: object = field(default=None, init=False, repr=False, compare=False)
     editor: "Editor | None" = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self):
@@ -396,6 +397,8 @@ class Form:
         self.key_binding = key_binding
         self.active_fields = None
         self.active_index = 0
+        self.active_get = None
+        self.read_name = ""
         self.read_killed = False
         self.dates = dates
         self.gets = []
@@ -533,7 +536,9 @@ class Form:
             normal = color_attribute(colors[0]) if colors[0].strip() else None
             active = color_attribute(colors[1]) if len(colors) > 1 and colors[1].strip() else normal
         field_col = col + int(self.delimiters)
-        field = Get(row, field_col, cell, picture, valid, when, copy(self.dates), name, normal, active)
+        subscripts = getattr(cell, "subscripts", ())
+        field = Get(row, field_col, cell, picture, valid, when, copy(self.dates), name, normal, active,
+                    subscript=[int(index) for index in subscripts] if subscripts else None)
         if not 0 < field.visible_width <= self.terminal.column_count - field_col:
             raise ValueError("GET field must fit on one screen row")
         text = field.display_value()[:field.visible_width]
@@ -552,10 +557,18 @@ class Form:
     def eligible_field(self, fields, start, step):
         stop = len(fields) if step == 1 else -1
         for position in range(start, stop, step):
-            when = fields[position].when
+            field = fields[position]
+            self.active_get = getattr(field, "owner", None) or field
+            subscripts = getattr(field, "subscript", getattr(field.cell, "subscripts", ())) or ()
+            self.read_name = field.name.upper() + "".join(f"[{int(index)}]" for index in subscripts)
+            when = field.when
             if when is None:
                 return position
-            result = self.evaluate(when)
+            previous = self.updated
+            try:
+                result = self.evaluate(when, field)
+            finally:
+                self.updated = previous
             if type(result) is not bool:
                 raise ValueError("GET WHEN must return a logical value")
             if result:
@@ -569,16 +582,16 @@ class Form:
             screen.write(0, max(0, screen.column_count - 20), "Ins" if self.insert else "   ")
             screen.cursor(row, col)
 
-    def read(self, fields, *, save=False, insert_indicator=False):
-        previous = self.active_fields, self.active_index, self.read_killed
+    def read(self, fields, *, save=False, insert_indicator=False, start=0):
+        previous = self.active_fields, self.active_index, self.read_killed, self.active_get
         self.active_fields, self.active_index = fields, 0
         self.read_killed = False
         try:
-            self.read_fields(fields, save, insert_indicator)
+            self.read_fields(fields, save, insert_indicator, start)
         finally:
             if self.read_killed and not save:
                 fields.clear()
-            self.active_fields, self.active_index, self.read_killed = previous
+            self.active_fields, self.active_index, self.read_killed, self.active_get = previous
 
     def kill_read(self, enabled=None):
         previous = self.read_killed
@@ -590,10 +603,10 @@ class Form:
         self.active_fields = None
         self.active_index = 0
 
-    def read_fields(self, fields, save, insert_indicator):
+    def read_fields(self, fields, save, insert_indicator, start):
         self.updated = False
         has_listbox = any(isinstance(field, ListBox) for field in fields)
-        position = self.eligible_field(fields, 0, 1)
+        position = self.eligible_field(fields, start, 1)
         if self.active_fields is None or self.read_killed:
             return
         if position is None:
@@ -682,6 +695,7 @@ class Form:
                 if finish:
                     break
                 step = -1 if key in PREVIOUS_FIELD else 1
+                previous = self.active_get, self.read_name
                 candidate = self.eligible_field(fields, position + step, step)
                 if self.active_fields is None or self.read_killed:
                     return
@@ -689,8 +703,10 @@ class Form:
                     position = candidate
                 elif key == "enter" or self.exit_at_ends:
                     break
-                elif listbox:
-                    continue
+                else:
+                    self.active_get, self.read_name = previous
+                    if listbox:
+                        continue
                 self.active_index = position + 1
                 editor.close(screen)
                 editor = open_editor(fields[position])
@@ -745,7 +761,11 @@ class Form:
     def check_valid(self, field):
         if field.valid is None:
             return True
-        result = self.evaluate(field.valid, field)
+        previous = self.updated
+        try:
+            result = self.evaluate(field.valid, field)
+        finally:
+            self.updated = previous
         if type(result) is not bool:
             raise ValueError("GET VALID must return a logical value")
         return result

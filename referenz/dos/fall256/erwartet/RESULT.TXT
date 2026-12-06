@@ -1,0 +1,12 @@
+initial format|A/{C/U}{C/U}{N/123}{C/N}{C/U}
+set command|A/{C/B}{C/command}
+close format|C/U
+install block|A/{C/U}{C/B}{N/0}
+when|A/{C/U}{L/F}
+valid|A/{C/U}{L/T}
+after read|A/{N/1}{C/B}{L/T}{L/T}{C/zBC}{N/1}
+when|A/{C/U}{L/F}
+valid|A/{C/U}{L/F}
+after direct read|A/{L/F}{N/2}{C/B}{L/F}{C/zBC}{N/1}
+empty modal|A/{L/F}{N/3}{C/B}{L/T}
+remove block|A/{C/B}{C/U}{N/3}

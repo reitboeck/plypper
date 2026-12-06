@@ -162,8 +162,11 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `SAVESCREEN([nOben, nLinks, nUnten, nRechts])`, `RESTSCREEN(nOben, nLinks, nUnten, nRechts, cBild)` | Sichern und restaurieren Zeichen mit VGA-Attributen. |
 | `INKEY()`, `INKEY(0 [, nMaske])`, `LASTKEY()` | Lesen den Tastencode bzw. den zuletzt gelesenen Code. `INKEY(0)` wartet auf Eingabe. Positive Wartezeiten sind offen. |
 | `NEXTKEY()` | Liest den vorgemerkten Tastencode ohne ihn zu entnehmen oder `LASTKEY()` zu ändern. [DOS-Vergleich](../../referenz/dos/fall250/README.de.md) · [DOS-Eingabe](../../referenz/dos/fall251/README.de.md) |
+| `READVAR([cName])`, `GETACTIVE([oGet])` | Geben den Namen der GET- oder MENU-Variablen bzw. das aktive GET zurück. Ein optionaler Wert ändert den jeweiligen Zustand. [DOS-Vergleich](../../referenz/dos/fall255/README.de.md) |
+| `READUPDATED([lGeändert])`, `UPDATED()` | Melden den Änderungsstatus des READ. `READUPDATED()` kann ihn auch setzen. [DOS-Vergleich](../../referenz/dos/fall255/README.de.md) |
+| `READFORMAT([bFormat])`, `READMODAL(aGetList [, nStart])` | Lesen oder setzen den Formatblock bzw. bearbeiten die angegebene GetList und liefern den Änderungsstatus. [DOS-Vergleich](../../referenz/dos/fall256/README.de.md) |
 | `SETKEY(nTaste [, bAktion])` | Liest bzw. ändert die Zuordnung eines Tastencodes. `NIL` als zweites Argument löscht sie. |
-| `READINSERT([lAktiv])`, `READKILL([lAktiv])`, `UPDATED()` | Lesen bzw. ändern Einfüge- und Abbruchzustand, oder melden eine Änderung aus dem zuletzt verarbeiteten Formular. |
+| `READINSERT([lAktiv])`, `READKILL([lAktiv])` | Lesen oder ändern den Einfüge- und Abbruchzustand. |
 | `ACHOICE(nOben, nLinks, nUnten, nRechts, aTexte [, xAuswahl [, cFunktion, …]])` | Gibt die einsbasierte Auswahl in einer Textliste zurück. Ohne Benutzerfunktion liefert Esc 0. [Callback-Profil](../../referenz/dos/fall88/README.de.md) |
 | `MEMOEDIT(cText [, nOben, nLinks, nUnten, nRechts, lEdit, …])` | Öffnet den Texteditor. Strg+W liefert den übernommenen, Esc den ursprünglichen Text. [Parameter und Callback](../../referenz/dos/fall92/README.de.md) |
 | `TBROWSEDB(nOben, nLinks, nUnten, nRechts)`, `TBCOLUMNNEW(cTitel, bWert)` | Erzeugen einen DBF-Browse und eine Spaltenbeschreibung mit einem Block zur Wertabfrage. |

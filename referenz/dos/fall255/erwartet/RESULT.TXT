@@ -1,0 +1,24 @@
+initial|A/{C/}{C/U}{L/F}{L/F}{C/U}
+manual var|A/{C/}{C/MiXeD}{C/MiXeD}{C/MiXeD}{C/MiXeD}{C/MiXeD}
+update arguments|A/{L/F}{L/T}{L/T}{L/T}{N/7}{N/7}{N/7}{U/}{U/}{L/F}
+manual active|A/{C/U}{C/cFirst}{C/MiXeD}{C/cFirst}{N/9}{C/N}{C/U}
+when first|A/{C/CFIRST}{C/cFirst}{L/F}{L/F}
+bound key|A/{C/CFIRST}{C/cFirst}{L/F}{L/F}
+valid first|A/{C/CFIRST}{C/cFirst}{L/T}{L/T}
+when skip|A/{C/CSKIP}{C/cSkip}{L/T}{L/T}
+when array|A/{C/ACHOICE[2]}{C/aChoice}{L/T}{L/T}
+valid array|A/{C/ACHOICE[2]}{C/aChoice}{L/T}{L/T}
+after saved read|A/{C/ACHOICE[2]}{C/cFirst}{L/T}{L/T}
+values|zbc|SKP|YYY|3
+outer before nested|A/{C/COUTER}{C/cOuter}{L/T}{L/T}
+inner when|A/{C/CINNER}{C/cInner}{L/F}{L/F}
+inner valid|A/{C/CINNER}{C/cInner}{L/F}{L/F}
+outer after nested|A/{C/CINNER}{C/cOuter}{L/F}{L/F}
+after nested read|A/{C/CINNER}{C/U}{L/T}{L/T}
+outer value|oUT
+modal second|A/{C/CSKIP}{C/cSkip}{L/F}{L/F}
+explicit start|A/{L/F}{N/2}
+matrix when|A/{C/AGRID[2][1]}{C/aGrid}{L/F}{L/F}
+menu key|A/{C/NMENU}{C/U}{L/F}{L/F}
+after menu|A/{C/BeforeMenu}{C/U}{L/F}{L/F}
+menu result|1

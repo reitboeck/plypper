@@ -51,13 +51,6 @@ def proc_info(vm, depth=0, *, field):
     return 0 if field else ""
 
 
-def read_var(vm, name=None):
-    old = getattr(vm, "dio_read_var", "")
-    if isinstance(name, str):
-        vm.dio_read_var = name
-    return old
-
-
 def memo_count(vm, text, width=79, tab=4, word_wrap=True):
     width = max(1, int(width))
     total = 0
@@ -88,6 +81,6 @@ DIO_RUNTIME = {
     "ISPRINTER": print_ready,
     "PCOL": lambda vm: vm.printer.col, "PROW": lambda vm: vm.printer.row,
     "PROCLINE": partial(proc_info, field=1), "PROCNAME": partial(proc_info, field=0),
-    "READVAR": read_var, "STUFF": stuff, "MLCOUNT": memo_count,
+    "STUFF": stuff, "MLCOUNT": memo_count,
     "TONE": tone,
 }

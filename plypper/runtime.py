@@ -128,6 +128,7 @@ class Cell:
 class Accessor:
     load: object
     store: object
+    subscripts: tuple = ()
 
     @property
     def value(self):
@@ -764,20 +765,34 @@ class Runtime:
             self.form.show_range_message(f"Range: {first} - {last}")
         return False
 
-    def read_get_fields(self, fields, save=False):
+    def read_get_fields(self, fields, save=False, *, start=0):
         if self.inspection_steps is not None:
             raise RuntimeFault("Class(y) inspector methods cannot read keyboard input")
+        if not fields:
+            return False
         insert_indicator = self.library_profile in DIO_PRG_PROFILES
-        with self.keys.input_mode(4):
-            if any(isinstance(field, ClassInstance) for field in fields):
-                bound = [field.native if isinstance(field, ClassInstance) else field for field in fields]
-                self.form.read(bound, save=save, insert_indicator=insert_indicator)
-                if not bound:
-                    fields.clear()
-            else:
-                self.form.read(fields, save=save, insert_indicator=insert_indicator)
-        if self.library_profile == "dioclip5":
+        previous_format, self.format_procedure = self.format_procedure, None
+        try:
+            with self.keys.input_mode(4):
+                if any(isinstance(field, ClassInstance) for field in fields):
+                    bound = [field.native if isinstance(field, ClassInstance) else field for field in fields]
+                    self.form.read(bound, save=save, insert_indicator=insert_indicator, start=start)
+                    if not bound:
+                        fields.clear()
+                else:
+                    self.form.read(fields, save=save, insert_indicator=insert_indicator, start=start)
             return self.form.updated
+        finally:
+            self.format_procedure = previous_format
+
+    def run_read_format(self):
+        if isinstance(self.format_procedure, Block):
+            self.eval(self.format_procedure)
+
+    def read_modal(self, fields, position=None):
+        self.run_read_format()
+        position = int(position) if type(position) in NUMERIC_TYPES else 0
+        return self.read_get_fields(fields, save=True, start=position - 1 if 1 <= position <= len(fields) else 0)
 
     def execute(self, code, parameters, args, captured):
         locals_ = captured.copy()
@@ -797,6 +812,7 @@ class Runtime:
             self.private.pop()
 
     def execute_frame(self, code, locals_, private, args, *, begin=0, limit=None, stack=None, last_call=None):
+        get_subscripts = []
         if last_call is None and self.library_profile in DIO_PROFILES:
             last_call = Cell()
         if stack is None:
@@ -999,15 +1015,19 @@ class Runtime:
                 case "SET_MEMBER":
                     value = stack.pop()
                     self.member_reference(stack.pop(), operands[0], locals_.get("@CLASS")).value = value
-                case "GET_INDEX":
+                case "GET_INDEX" | "REF_INDEX":
                     index = stack.pop()
                     array = stack.pop()
-                    stack.append(self.array_get(array, index))
-                case "REF_INDEX":
-                    index = stack.pop()
-                    array = stack.pop()
-                    stack.append(Accessor(lambda array=array, index=index: self.array_get(array, index),
-                                          lambda value, array=array, index=index: self.array_set(array, index, value)))
+                    if operands:
+                        if operands[0]:
+                            get_subscripts.clear()
+                        get_subscripts.append(index)
+                    if opcode == "GET_INDEX":
+                        stack.append(self.array_get(array, index))
+                    else:
+                        stack.append(Accessor(lambda array=array, index=index: self.array_get(array, index),
+                                              lambda value, array=array, index=index: self.array_set(array, index, value),
+                                              tuple(get_subscripts) if operands else ()))
                 case "SET_INDEX":
                     value = stack.pop()
                     index = stack.pop()
@@ -1068,8 +1088,14 @@ class Runtime:
                     self.form.prompt(row, col, text, message)
                 case "SCREEN_MENU":
                     target = stack.pop()
-                    with self.keys.input_mode(6):
-                        target.value = self.form.menu(target.value)
+                    previous = self.form.read_name
+                    if operands:
+                        self.form.read_name = operands[0]
+                    try:
+                        with self.keys.input_mode(6):
+                            target.value = self.form.menu(target.value)
+                    finally:
+                        self.form.read_name = previous
                 case "MAKE_GET" | "MAKE_BOUND_GET":
                     bound = opcode == "MAKE_BOUND_GET"
                     color = stack.pop() if bound and len(operands) > 1 and operands[1] else None
@@ -1099,8 +1125,7 @@ class Runtime:
                         field.paint(self.terminal, field.selected(target.value) if field.buttons else target.value)
                     self.get_list(locals_).append(field)
                 case "READ_GETS":
-                    if self.format_procedure is not None:
-                        self.eval(self.format_procedure)
+                    self.run_read_format()
                     fields = self.get_list(locals_)
                     save = bool(operands and operands[0])
                     if self.library_profile in DIO_PROFILES and "READMODAL" in self.routines:
@@ -1218,6 +1243,12 @@ class Runtime:
 
     def set_format(self, procedure):
         self.format_procedure = procedure
+
+    def read_format(self, *values):
+        previous = self.format_procedure
+        if values:
+            self.format_procedure = values[0]
+        return previous
 
     def input_box(self, *args):
         if len(args) == 5 and isinstance(args[2], str) and type(args[3]) in NUMERIC_TYPES:
@@ -1975,6 +2006,24 @@ class Runtime:
     def updated(self):
         return self.form.updated
 
+    def read_updated(self, *values):
+        previous = self.form.updated
+        if values:
+            self.form.updated = values[0]
+        return previous
+
+    def read_var(self, name=None, *_):
+        previous = self.form.read_name
+        if isinstance(name, str):
+            self.form.read_name = name
+        return previous
+
+    def get_active(self, *values):
+        previous = self.form.active_get
+        if values:
+            self.form.active_get = values[0]
+        return previous
+
     def chr(self, number):
         if type(number) not in NUMERIC_TYPES:
             return self.signal_error("CHR", 1104, [number])
@@ -2679,6 +2728,7 @@ class Runtime:
             cell = GetBinding(block, self.eval)
             picture = options[0] if options else None
             instance.native = Get(row, col, cell, picture, None, dates=self.dates, name=name)
+            instance.native.owner = instance
             if len(options) > 1 and isinstance(options[1], str):
                 instance.native.set("COLORSPEC", options[1])
         return instance
@@ -3059,7 +3109,12 @@ BUILTINS = {
     "SAVEGETS": Runtime.save_gets,
     "COUNTGETS": lambda vm: len(vm.tools_get_list()),
     "CURRENTGET": lambda vm: vm.form.active_index,
-    "READMODAL": Runtime.read_get_fields,
+    "READMODAL": Runtime.read_modal,
+    "READFORMAT": Runtime.read_format,
+    "READUPDATED": Runtime.read_updated,
+    "READUPDATE": Runtime.read_updated,
+    "READVAR": Runtime.read_var,
+    "GETACTIVE": Runtime.get_active,
     "GETFLDROW": lambda vm, field=None: vm.tools_get_field(field, "row", -1),
     "GETFLDCOL": lambda vm, field=None: vm.tools_get_field(field, "col", -1),
     "GETFLDVAR": lambda vm, field=None: vm.tools_get_field(field, "name", ""),

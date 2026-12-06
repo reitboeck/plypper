@@ -216,6 +216,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 252 · CLIPPER · Meldungstexte und Ja/Nein-Antworten](fall252/README.de.md)
 - [Fall 253 · CLIPPER · Datei- und NUL-Gerätemodus](fall253/README.de.md)
 - [Fall 254 · CLIPPER · Konsolengerätemodus](fall254/README.de.md)
+- [Fall 255 · CLIPPER · Zustand von GET und MENU](fall255/README.de.md)
+- [Fall 256 · CLIPPER · Formatblöcke für READ](fall256/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

@@ -777,7 +777,9 @@ class RoutineCompiler:
     def get_binding(self, tokens):
         binding_start = len(self.code)
         binding_offset = tokens.offset
-        name = tokens.peek().value
+        token = tokens.peek()
+        name = token.value
+        bound_name = None
         following = tokens.items[tokens.offset + 1].value if tokens.offset + 1 < len(tokens.items) else ""
         simple_memvar = (tokens.peek().kind == "name" and name not in self.locals and name not in self.fields
                          and name not in self.module_statics
@@ -785,9 +787,14 @@ class RoutineCompiler:
         if simple_memvar:
             self.code.append(["REF_ASSIGN_NAME", tokens.take()])
         else:
-            self.operand(tokens, self.code, self.locals)
+            indexes = [] if token.kind == "name" and following == "[" else None
+            self.operand(tokens, self.code, self.locals, get_indexes=indexes)
+            if indexes and indexes[-1] is self.code[-1]:
+                for position, instruction in enumerate(indexes):
+                    instruction.append(position == 0)
+                bound_name = spell(token)
             self.code[binding_start:] = self.reference_code(self.code, binding_start, tokens.location)
-        return "".join(spell(token) for token in tokens.items[binding_offset:tokens.offset])
+        return bound_name or "".join(spell(token) for token in tokens.items[binding_offset:tokens.offset])
 
     def get_clauses(self, tokens, allowed):
         clauses = {}
@@ -856,7 +863,7 @@ class RoutineCompiler:
                     for _ in range(2):
                         self.warn(tokens.location, "C1004", f"Ambiguous reference, assuming memvar: '{name}'")
                 self.code.append(["REF_ASSIGN_MEMVAR", name])
-        self.code.append(["SCREEN_MENU"])
+        self.code.append(["SCREEN_MENU", name])
 
     def warn_getlist(self, location, *, reads, cleared=False):
         if "GETLIST" in self.locals or "GETLIST" in self.declared_memvars:
@@ -1310,7 +1317,7 @@ class RoutineCompiler:
         if postfix:
             code.append(["POP"])
 
-    def operand(self, tokens, code, lexical):
+    def operand(self, tokens, code, lexical, *, get_indexes=None):
         start = len(code)
         if tokens.peek().value in ("++", "--"):
             operation = tokens.take()
@@ -1327,7 +1334,7 @@ class RoutineCompiler:
             code.append(["NOT"])
         else:
             self.primary(tokens, code, lexical)
-            self.members(tokens, code, lexical)
+            self.members(tokens, code, lexical, get_indexes)
             if tokens.peek().value in ("++", "--"):
                 self.update(tokens, code, start, tokens.take(), postfix=True)
 
@@ -1459,16 +1466,20 @@ class RoutineCompiler:
         tokens.expect(")")
         end[1] = len(code)
 
-    def members(self, tokens, code, lexical):
+    def members(self, tokens, code, lexical, get_indexes):
         while tokens.peek().value in (":", "["):
             if tokens.accept("["):
-                self.expression(tokens, code, lexical)
-                code.append(["GET_INDEX"])
-                while tokens.accept(","):
+                while True:
                     self.expression(tokens, code, lexical)
-                    code.append(["GET_INDEX"])
+                    instruction = ["GET_INDEX"]
+                    code.append(instruction)
+                    if get_indexes is not None:
+                        get_indexes.append(instruction)
+                    if not tokens.accept(","):
+                        break
                 tokens.expect("]")
             else:
+                get_indexes = None
                 tokens.expect(":")
                 name = tokens.take("name")
                 if tokens.accept("("):
