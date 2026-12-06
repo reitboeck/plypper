@@ -1916,15 +1916,16 @@ def link(routines, builtins, *, debug=False, link_names=None):
                    if symbols.get(dependency, dependency) not in dependencies}
         definition = definitions[name]
         definition["code"] = linked_code(routine.code, symbols, known, missing, module_ids[routine.module])
-        # Keyboard traps and EventError:Create() report the source line of their caller.
-        if any((ins[0] == "CALL" and ins[1] in ("INKEY", "INKEYTRAP"))
+        # Keyboard traps, READ callbacks and EventError:Create() report their caller's source line.
+        if any((ins[0] == "CALL" and ins[1] in ("INKEY", "INKEYTRAP", "READMODAL"))
+               or ins[0] == "READ_GETS"
                or (ins[0] == "CALL_MEMBER" and ins[1] == "CREATE") for ins in routine.code):
             line = 0
             sites = {}
             for pc, instruction in enumerate(routine.code):
                 if pc in routine.locations:
                     line = routine.locations[pc].line
-                if instruction[0] in ("CALL", "CALL_MEMBER"):
+                if instruction[0] in ("CALL", "CALL_MEMBER", "READ_GETS"):
                     sites[str(pc)] = line
             definition["input_lines"] = sites
         if report_error_lines and routine.locations:

@@ -1,0 +1,38 @@
+before focus|A/{N/0}{U/}{L/F}{L/F}{U/}{L/F}{C/ab cd }
+unfocused key|U/
+initial focus|A/{N/1}{C/ab cd }{L/F}{L/F}{U/}{L/F}{C/ab cd }
+overstrike|A/{N/2}{C/xb cd }{L/T}{L/F}{N/0}{L/F}{C/ab cd }
+right|A/{N/3}{C/xb cd }{L/T}{L/F}{N/0}{L/F}{C/ab cd }
+left|A/{N/2}{C/xb cd }{L/T}{L/F}{N/0}{L/F}{C/ab cd }
+word right|A/{N/4}{C/xb cd }{L/T}{L/F}{N/0}{L/F}{C/ab cd }
+word left|A/{N/1}{C/xb cd }{L/T}{L/F}{N/0}{L/F}{C/ab cd }
+end|A/{N/6}{C/xb cd }{L/T}{L/F}{N/0}{L/F}{C/ab cd }
+home|A/{N/1}{C/xb cd }{L/T}{L/F}{N/0}{L/F}{C/ab cd }
+toggle insert|A/{N/1}{C/xb cd }{L/T}{L/F}{N/0}{L/T}{C/ab cd }
+insert|A/{N/2}{C/Qxb cd}{L/T}{L/F}{N/0}{L/T}{C/ab cd }
+delete|A/{N/2}{C/Qb cd }{L/T}{L/F}{N/0}{L/T}{C/ab cd }
+backspace|A/{N/1}{C/b cd  }{L/T}{L/F}{N/0}{L/T}{C/ab cd }
+undo control|A/{N/1}{C/ab cd }{L/F}{L/F}{N/0}{L/T}{C/ab cd }
+edited again|A/{N/2}{C/mab cd}{L/T}{L/F}{N/0}{L/T}{C/ab cd }
+undo escape|A/{N/1}{C/ab cd }{L/F}{L/F}{N/7}{L/T}{C/ab cd }
+escape disabled|A/{N/1}{C/ab cd }{L/F}{L/F}{N/0}{L/T}{C/ab cd }
+up|A/{N/1}{C/ab cd }{L/F}{L/F}{N/1}{L/T}{C/ab cd }
+shift tab|A/{N/1}{C/ab cd }{L/F}{L/F}{N/1}{L/T}{C/ab cd }
+down|A/{N/1}{C/ab cd }{L/F}{L/F}{N/2}{L/T}{C/ab cd }
+tab|A/{N/1}{C/ab cd }{L/F}{L/F}{N/2}{L/T}{C/ab cd }
+enter|A/{N/1}{C/ab cd }{L/F}{L/F}{N/5}{L/T}{C/ab cd }
+page up|A/{N/1}{C/ab cd }{L/F}{L/F}{N/6}{L/T}{C/ab cd }
+page down|A/{N/1}{C/ab cd }{L/F}{L/F}{N/6}{L/T}{C/ab cd }
+control home|A/{N/1}{C/ab cd }{L/F}{L/F}{N/3}{L/T}{C/ab cd }
+control end|A/{N/1}{C/ab cd }{L/F}{L/F}{N/6}{L/T}{C/ab cd }
+unknown key|A/{N/1}{C/ab cd }{L/F}{L/F}{N/0}{L/T}{C/ab cd }
+delete word right|A/{N/1}{C/cd    }{L/T}{L/F}{N/0}{L/T}{C/ab cd }
+undo word delete|A/{N/1}{C/ab cd }{L/F}{L/F}{N/0}{L/T}{C/ab cd }
+cursor end again|A/{N/6}{C/ab cd }{L/F}{L/F}{N/0}{L/T}{C/ab cd }
+delete word left|A/{N/4}{C/ab    }{L/T}{L/F}{N/0}{L/T}{C/ab cd }
+delete to end|A/{N/4}{C/ab    }{L/T}{L/F}{N/0}{L/T}{C/ab cd }
+CP437 byte|A/{N/2}{C/„ab   }{L/T}{L/F}{N/0}{L/T}{C/ab cd }
+invalid get|ERROR/BASE/1004/RIGHT/13
+full with confirm|A/{N/1}{C/z}{L/T}{L/T}{N/0}{L/F}{C/a}
+full without confirm|A/{N/1}{C/w}{L/T}{L/T}{N/5}{L/F}{C/a}
+still bound|C/a

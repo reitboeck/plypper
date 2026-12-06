@@ -1,0 +1,16 @@
+block|A/{U/}{U/}{C/Manual}{C/xbc}{C/xbc}{L/T}{L/T}
+direct false|L/F
+after direct|A/{N/2}{C/ABQ}{C/ABQ}{L/T}{U/}{L/T}
+block|A/{U/}{U/}{C/Manual}{C/ABQ}{C/ABQ}{L/T}{L/T}
+direct nonlogical|L/T
+after nonlogical|A/{N/2}{C/XYZ}{C/XYZ}{L/T}{U/}{L/T}
+block|A/{U/}{U/}{C/Manual}{C/XYZ}{C/XYZ}{L/T}{L/T}
+application falls through|A/{N/3}{C/ABC}{C/AqC}{L/T}{U/}{L/T}
+block|A/{U/}{U/}{C/Manual}{C/AqC}{C/AqC}{L/T}{L/T}
+application consumes|A/{N/3}{C/DEF}{C/DEF}{L/T}{U/}{L/T}
+direct kill|L/T
+after kill|A/{N/3}{C/DEF}{C/DEF}{L/T}{N/7}{L/T}
+block|A/{C/MAIN}{N/33}{C/CREAD}{C/123}{U/}{L/F}{L/F}
+inside READ|L/T
+block|A/{C/MAIN}{N/35}{C/CREAD}{C/456}{U/}{L/F}{L/F}
+inside READ|L/T

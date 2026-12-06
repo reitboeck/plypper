@@ -32,7 +32,7 @@ from .file_io import (
     DirectoryTools, FileCopies, FileHandles, FileSearch, binary_to_integer, delete_files, file_check,
     erase_file, file_exists, file_valid, integer_to_binary, move_file, rename_file, set_file_attributes, set_file_datetime, true_name,
 )
-from .forms import Form, Get, GetBinding
+from .forms import GET_KEY_EXITS, GET_KEY_METHODS, Form, Get, GetBinding
 from .get_controls import GetControl, RadioButton
 from .flipper import BIOS_MODE, FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper, GraphicsScreen
 from .memo import MemoText, character_value
@@ -765,13 +765,15 @@ class Runtime:
             self.form.show_range_message(f"Range: {first} - {last}")
         return False
 
-    def read_get_fields(self, fields, save=False, *, start=0):
+    def read_get_fields(self, fields, save=False, *, start=0, line=0):
         if self.inspection_steps is not None:
             raise RuntimeFault("Class(y) inspector methods cannot read keyboard input")
         if not fields:
             return False
         insert_indicator = self.library_profile in DIO_PRG_PROFILES
         previous_format, self.format_procedure = self.format_procedure, None
+        previous_source = self.form.read_source
+        self.form.read_source = (self.current_routine.split(":")[-1][:10], line)
         try:
             with self.keys.input_mode(4):
                 if any(isinstance(field, ClassInstance) for field in fields):
@@ -783,6 +785,7 @@ class Runtime:
                     self.form.read(fields, save=save, insert_indicator=insert_indicator, start=start)
             return self.form.updated
         finally:
+            self.form.read_source = previous_source
             self.format_procedure = previous_format
 
     def run_read_format(self):
@@ -790,9 +793,11 @@ class Runtime:
             self.eval(self.format_procedure)
 
     def read_modal(self, fields, position=None):
+        caller, line, _ = self.input_site
         self.run_read_format()
         position = int(position) if type(position) in NUMERIC_TYPES else 0
-        return self.read_get_fields(fields, save=True, start=position - 1 if 1 <= position <= len(fields) else 0)
+        return self.read_get_fields(fields, save=True, start=position - 1 if 1 <= position <= len(fields) else 0,
+                                    line=line if caller == self.current_routine else 0)
 
     def execute(self, code, parameters, args, captured):
         locals_ = captured.copy()
@@ -1133,7 +1138,7 @@ class Runtime:
                         if not save:
                             fields.clear()
                     else:
-                        self.read_get_fields(fields, save=save)
+                        self.read_get_fields(fields, save=save, line=input_lines.get(str(pc - 1), 0))
                 case "JUMP_FALSE" | "JUMP_TRUE":
                     value = stack.pop()
                     if type(value) is not bool:
@@ -2050,6 +2055,31 @@ class Runtime:
             result = self.form.pre_validate_get(field, message)
             return result if type(result) is bool else self.signal_error(".NOT.", 1077, [result])
         return self.form.post_validate_get(field, message)
+
+    def get_apply_key(self, value=None, code=None, *_):
+        if type(code) not in NUMERIC_TYPES:
+            return None
+        code = int(code)
+        binding = self.set_key(code)
+        if binding is not None and self.get_do_set_key(binding, value):
+            return None
+        field = value.native if isinstance(value, ClassInstance) else value
+        if isinstance(field, Get):
+            self.form.apply_get_key(field, code)
+        else:
+            operation = GET_KEY_METHODS.get(code)
+            if code in GET_KEY_EXITS:
+                operation = "EXITSTATE"
+            elif 32 <= code <= 255:
+                operation = operation or "TYPE"
+            if operation is not None:
+                self.signal_error(operation, 1004, [value], description="No exported method", gencode=13)
+
+    def get_do_set_key(self, block=None, value=None, *_):
+        field = value.native if isinstance(value, ClassInstance) else value
+        if not isinstance(field, Get):
+            return self.signal_error("CHANGED", 1004, [value], description="No exported method", gencode=13)
+        return self.form.do_get_set_key(block, field)
 
     def chr(self, number):
         if type(number) not in NUMERIC_TYPES:
@@ -3148,6 +3178,10 @@ BUILTINS = {
     "GETPREVALI": lambda vm, *args: vm.validate_get(*args, before=True),
     "GETPOSTVALIDATE": lambda vm, *args: vm.validate_get(*args, before=False),
     "GETPOSTVAL": lambda vm, *args: vm.validate_get(*args, before=False),
+    "GETAPPLYKEY": Runtime.get_apply_key,
+    "GETAPPLYKE": Runtime.get_apply_key,
+    "GETDOSETKEY": Runtime.get_do_set_key,
+    "GETDOSETKE": Runtime.get_do_set_key,
     "GETFLDROW": lambda vm, field=None: vm.tools_get_field(field, "row", -1),
     "GETFLDCOL": lambda vm, field=None: vm.tools_get_field(field, "col", -1),
     "GETFLDVAR": lambda vm, field=None: vm.tools_get_field(field, "name", ""),

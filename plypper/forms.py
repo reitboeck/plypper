@@ -19,7 +19,21 @@ if TYPE_CHECKING:
 NEXT_FIELD = ("tab", "down")
 PREVIOUS_FIELD = ("backtab", "up")
 FINISH_CONTROL_READ = frozenset(KEY_CODES[key] for key in ("pageup", "pagedown", "ctrl-end"))
-GE_NOEXIT, GE_ESCAPE, GE_WHEN = 0, 7, 8
+GE_NOEXIT, GE_UP, GE_DOWN, GE_TOP, GE_ENTER, GE_WRITE, GE_ESCAPE, GE_WHEN = 0, 1, 2, 3, 5, 6, 7, 8
+GET_KEY_EXITS = {
+    KEY_CODES["up"]: GE_UP, KEY_CODES["backtab"]: GE_UP,
+    KEY_CODES["down"]: GE_DOWN, KEY_CODES["tab"]: GE_DOWN,
+    KEY_CODES["enter"]: GE_ENTER,
+    KEY_CODES["pageup"]: GE_WRITE, KEY_CODES["pagedown"]: GE_WRITE, KEY_CODES["ctrl-end"]: GE_WRITE,
+    KEY_CODES["ctrl-home"]: GE_TOP,
+}
+GET_KEY_METHODS = {
+    KEY_CODES["ctrl-u"]: "UNDO", KEY_CODES["home"]: "HOME", KEY_CODES["end"]: "END",
+    KEY_CODES["right"]: "RIGHT", KEY_CODES["left"]: "LEFT",
+    KEY_CODES["ctrl-right"]: "WORDRIGHT", KEY_CODES["ctrl-left"]: "WORDLEFT",
+    KEY_CODES["backspace"]: "BACKSPACE", KEY_CODES["delete"]: "DELETE",
+    KEY_CODES["ctrl-t"]: "DELWORDRIGHT", KEY_CODES["ctrl-y"]: "DELEND", 127: "DELWORDLEFT",
+}
 CURRENT_VALUE = object()
 GET_PROPERTIES = {"ROW": "row", "COL": "col", "NAME": "name", "PICTURE": "picture", "EXITSTATE": "exit_state",
                   "TYPEOUT": "type_out", "READER": "reader", "PREBLOCK": "when", "POSTBLOCK": "valid",
@@ -57,7 +71,7 @@ class Get:
     color_spec: str | None = None
     binding_arguments: tuple = ()
     assign_on_undo: bool = False
-    exit_state: int | None = 0
+    exit_state: int | None = None
     type_out: bool = False
     reader: object = None
     subscript: list | None = None
@@ -178,6 +192,8 @@ class Get:
             return self.editor is not None or self.unbound_focus
         if name == "BUFFER":
             return self.editor.buffer if self.editor is not None else None
+        if name == "POS":
+            return self.editable[self.editor.position] + 1 if self.editor is not None else 0
         if name == "CHANGED":
             return self.editor is not None and self.editor.changed
         return getattr(self, GET_PROPERTIES[name])
@@ -228,7 +244,10 @@ class Get:
                 return None
             if name == "ASSIGN":
                 self.editor.assign()
-            elif name in ("RESET", "UPDATEBUFFER", "UNDO"):
+            elif name == "UNDO":
+                self.editor.undo()
+                self.type_out = False
+            elif name in ("RESET", "UPDATEBUFFER"):
                 self.editor.reset()
                 self.type_out = False
             elif name in ("WORDLEFT", "WORDRIGHT", "DELWORDLEFT", "DELWORDRIGHT", "DELEND"):
@@ -376,7 +395,7 @@ class Editor:
                 digits = integer[len(sign):].lstrip("0") or "0"
                 self.buffer = (sign + digits).rjust(point) + self.buffer[point:]
             self.position = point
-        elif len(key) == 1 and key.isprintable():
+        elif len(key) == 1 and (key.isprintable() or key == "\xa0"):
             position = self.field.editable[self.position]
             key = self.field.input_char(key, position)
             if key is None:
@@ -422,6 +441,11 @@ class Editor:
             field.cell.value = self.buffer
         return True
 
+    def undo(self):
+        if self.field.assign_on_undo or self.changed or self.field.cell.value != self.original:
+            self.field.cell.value = self.original
+        self.reset()
+
 
 class Form:
     def __init__(self, terminal, evaluate, dates, key_binding=None):
@@ -432,6 +456,7 @@ class Form:
         self.active_index = 0
         self.active_get = None
         self.read_name = ""
+        self.read_source = (None, None)
         self.read_killed = False
         self.dates = dates
         self.gets = []
@@ -682,9 +707,7 @@ class Form:
                     if listbox:
                         editor.assign()
                     else:
-                        if editor.field.assign_on_undo or editor.changed or editor.field.cell.value != editor.original:
-                            editor.field.cell.value = editor.original
-                        editor.reset()
+                        editor.undo()
                         editor.paint(screen)
                     break
                 finish = code in FINISH_CONTROL_READ
@@ -802,6 +825,48 @@ class Form:
             return self.evaluate(block, field, *arguments)
         finally:
             self.updated = previous
+
+    def apply_get_key(self, field, code):
+        screen = self.terminal
+        if code in GET_KEY_EXITS:
+            field.exit_state = GET_KEY_EXITS[code]
+        elif code == KEY_CODES["esc"] and self.escape:
+            field.send("UNDO", (), screen)
+            field.exit_state = GE_ESCAPE
+        elif code == KEY_CODES["insert"]:
+            self.insert = not self.insert
+            self.paint_insert_indicator()
+        elif code in GET_KEY_METHODS:
+            field.send(GET_KEY_METHODS[code], (), screen)
+        elif 32 <= code <= 255 and field.editor is not None:
+            char = bytes((code,)).decode("cp437")
+            if field.numeric and char in ".,":
+                field.send("TODECPOS", (), screen)
+                return
+            field.send("INSERT" if self.insert else "OVERSTRIKE", (char,), screen)
+            if field.type_out:
+                if self.bell:
+                    screen.bell()
+                if not self.confirm:
+                    field.exit_state = GE_ENTER
+
+    def do_get_set_key(self, block, field):
+        editor = field.editor
+        if editor is not None and editor.changed:
+            editor.assign()
+            self.updated = True
+        previous = self.updated
+        try:
+            result = self.evaluate(block, *self.read_source, self.read_name)
+            self.paint_insert_indicator()
+            if editor is not None and field.editor is editor:
+                editor.buffer = field.display_value()
+                editor.paint(self.terminal)
+        finally:
+            self.updated = previous
+        if self.read_killed:
+            field.exit_state = GE_ESCAPE
+        return result if type(result) is bool else True
 
     def pre_validate_get(self, field, message):
         result = True
