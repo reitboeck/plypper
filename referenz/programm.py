@@ -59,7 +59,7 @@ SOURCES = {
     "fall271": (), "fall272": (), "fall273": (), "fall274": (), "fall275": (), "fall276": (),
     "fall277": (), "fall278": (), "fall279": (), "fall280": (), "fall281": (), "fall282": (),
     "fall283": (), "fall284": (), "fall285": (), "fall286": (),
-    "fall287": (), "fall288": (), "fall289": (),
+    "fall287": (), "fall288": (), "fall289": (), "fall290": (),
 }
 DIO_SOURCE_CASES = ("fall166", "fall167", "fall170", "fall172", "fall173", "fall176", "fall177",
                     "fall181", "fall183", "fall184", "fall185", "fall186", "fall187")
@@ -425,6 +425,10 @@ def run_original(case, emulator, *, read_from=None, compare_rcoop=False):
         if case.name == "fall143":
             create_diskette(image)
         run_dos(work, emulator, "FATPROG.BAT", timeout=60, fat_image=image)
+    elif (case / "pointer-steps.txt").is_file():
+        from pointer_replay import mouse_dos, read_steps
+
+        mouse_dos(work, emulator, read_steps(case))
     else:
         fat_image = work / "WORK.IMG" if case.name in ("fall80", "fall223") else None
         if case.name == "fall223":
@@ -486,9 +490,14 @@ def compile_plypper(work, source, reference, *, case=None):
 
 
 def check_execution(work, bytecode, reference, label, *, expected_result=None, expected_stderr=b"",
-                    panel=None, input_bytes=None, environment=None):
-    options = ("--text-panel",) if panel else ()
-    execution = plypper(work, "run", *options, bytecode, input_bytes=input_bytes, environment=environment)
+                    panel=None, input_bytes=None, environment=None, pointer_steps=None):
+    if pointer_steps is None:
+        options = ("--text-panel",) if panel else ()
+        execution = plypper(work, "run", *options, bytecode, input_bytes=input_bytes, environment=environment)
+    else:
+        from pointer_replay import mouse_port
+
+        execution = mouse_port(work, bytecode, pointer_steps)
     compare(f"{label} Runtime-Diagnosen", execution.stderr, expected_stderr)
     compare(f"{label} Programmstatus", execution.returncode, dos_status(reference, "Program"))
     if panel:
@@ -506,6 +515,14 @@ def check_execution(work, bytecode, reference, label, *, expected_result=None, e
 def check_program(work, case, reference, emulator=None):
     source = case.with_name(SHARED_PROGRAMS.get(case.name, case.name)) / "CHECK.PRG"
     bytecode = compile_plypper(work, source, reference, case=case.name)
+    pointer_steps = None
+    if (case / "pointer-steps.txt").is_file():
+        from pointer_replay import read_steps
+
+        pointer_steps = read_steps(case)
+        if emulator is not None:
+            compare(f"{case.name} Originalausgabe", (reference / "RESULT.TXT").read_bytes(),
+                    (case / "erwartet" / "RESULT.TXT").read_bytes())
     if case.name == "fall219" and emulator is not None:
         from dos.dio_exports import exports
         library = LOCAL / "c/CLIP53/LIB/EXTEND.LIB"
@@ -594,7 +611,7 @@ def check_program(work, case, reference, emulator=None):
     result = check_execution(work, bytecode, reference, case.name, environment=environment,
                              expected_stderr=stderr,
                              expected_result=expected if known_difference else None,
-                             panel=PANEL_CASES.get(case.name), input_bytes=input_bytes)
+                             panel=PANEL_CASES.get(case.name), input_bytes=input_bytes, pointer_steps=pointer_steps)
     if case.name == "fall160":
         alternate = run_original(case, emulator, compare_rcoop=True) if emulator is not None else reference
         recorded = case / "erwartet" / "RCOOP.TXT"

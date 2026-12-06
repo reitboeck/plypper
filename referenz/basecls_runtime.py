@@ -6,7 +6,6 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
-from shlex import split
 from shutil import copyfile
 import subprocess
 import sys
@@ -14,6 +13,7 @@ from tempfile import TemporaryDirectory
 
 from abnahme import compare, dos_status, plypper
 from dos.lauf import LOCAL, PORTABLE, ROOT, copy_sources, diagnostics, require_dos_pass, run_directory, run_dos
+from pointer_replay import mouse_dos as replay_mouse_dos, phase_files
 from programm import dbf_layout
 
 
@@ -55,35 +55,10 @@ def prepare_dos(case, library_dir):
     return work
 
 
-def phase_files(work):
-    for name in ("MOUSE.GO", "MOUSE.OK"):
-        (work / name).write_bytes(b" 0")
-
-
 def mouse_dos(case, library_dir, emulator):
     work = prepare_dos(case, library_dir)
-    phase_files(work)
-    if sys.platform == "darwin":
-        shim, load_option, link_args = work / "replay.dylib", "DYLD_INSERT_LIBRARIES", ["-dynamiclib"]
-    elif sys.platform.startswith("linux"):
-        shim, load_option, link_args = work / "replay.so", "LD_PRELOAD", ["-shared", "-fPIC", "-ldl"]
-    else:
-        raise SystemExit("The fresh mouse comparison uses an SDL2 build on macOS or Linux.")
-    try:
-        headers = split(subprocess.check_output(["sdl2-config", "--cflags"], text=True))
-        subprocess.run(["cc", *headers, str(case / "replay_sdl.c"), "-o", str(shim), "-pthread", *link_args],
-                       check=True, timeout=15)
-    except FileNotFoundError as error:
-        raise SystemExit("The fresh mouse comparison requires cc and sdl2-config.") from error
-    steps = work / "steps.txt"
-    steps.write_text("".join(f"{x} {y} {button} {down}\n" for x, y, button, down in POINTER_STEPS))
-    environment = {
-        **os.environ, load_option: str(shim), "SDL_VIDEODRIVER": "dummy",
-        "DOS_POINTER_GO": str(work / "MOUSE.GO"), "DOS_POINTER_ACK": str(work / "MOUSE.OK"),
-        "DOS_POINTER_STEPS": str(steps),
-    }
-    run_dos(work, emulator, "PROGRAMM.BAT", timeout=30, environment=environment,
-            extra_args=("-set", "sdl middle_unlock=none", "-set", "keyboard auxdevice=3button"))
+    steps = ((phase, *event) for phase, event in enumerate(POINTER_STEPS, 1))
+    replay_mouse_dos(work, emulator, steps)
     require_dos_pass(work)
     return work
 

@@ -104,13 +104,16 @@ class ScrollBar:
         finally:
             screen.cursor(*cursor)
 
-    def update(self, screen, *, paint=True):
-        if self.vm.valtype(self.state) == "B":
-            self.vm.eval(self.state)
+    def position_thumb(self):
         if not self.explicit_thumb:
             range_size = max(0, self.bar_length - 1)
             progress = Decimal(self.current) / Decimal(self.total) if self.total > 0 else Decimal(0)
             self.thumb_pos = 1 + int(rounded_number(min(1, max(0, progress)) * range_size, 0))
+
+    def update(self, screen, *, paint=True):
+        if self.vm.valtype(self.state) == "B":
+            self.vm.eval(self.state)
+        self.position_thumb()
         if not paint or not self.bar_length:
             return
         cursor = screen.row, screen.col

@@ -39,16 +39,23 @@ static void *queue_events(void *unused) {
     if (!steps) {
         return NULL;
     }
-    int x, y, button, down, phase = 0;
-    while (fscanf(steps, "%d %d %d %d", &x, &y, &button, &down) == 4) {
-        if (!await_phase(path, ++phase)) {
+    int phase, x, y, button, down, first = 1, started = 0;
+    int count = fscanf(steps, "%d %d %d %d %d", &phase, &x, &y, &button, &down);
+    while (count == 5) {
+        if (!await_phase(path, phase)) {
             break;
+        }
+        if (phase != started) {
+            // The guest may enter a blocking mouse handler immediately after requesting a phase.
+            usleep(100000);
+            started = phase;
         }
         SDL_Window *window = window_by_id(1);
         if (!window) {
             break;
         }
-        if (phase == 1) {
+        if (first) {
+            first = 0;
             SDL_Event focus = {0};
             focus.type = SDL_WINDOWEVENT;
             focus.window.windowID = 1;
@@ -79,12 +86,16 @@ static void *queue_events(void *unused) {
         }
         // Give the DOS mouse interrupt time to run before the guest reads the state.
         usleep(140000);
-        FILE *done = fopen(ack, "w");
-        if (!done) {
-            break;
+        int completed = phase;
+        count = fscanf(steps, "%d %d %d %d %d", &phase, &x, &y, &button, &down);
+        if (count != 5 || phase != completed) {
+            FILE *done = fopen(ack, "w");
+            if (!done) {
+                break;
+            }
+            fprintf(done, "%2d", completed);
+            fclose(done);
         }
-        fprintf(done, "%2d", phase);
-        fclose(done);
     }
     fclose(steps);
     return NULL;

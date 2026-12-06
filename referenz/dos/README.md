@@ -251,6 +251,7 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 287 · CLIPPER · Standalone ListBox](fall287/README.md)
 - [Case 288 · CLIPPER · Drop-down ListBox](fall288/README.md)
 - [Case 289 · CLIPPER · ScrollBar and ListBox scrolling](fall289/README.md)
+- [Case 290 · CLIPPER · Dragging a ListBox scroll thumb](fall290/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

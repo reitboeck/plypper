@@ -189,3 +189,39 @@ class ClipperMouseTests(unittest.TestCase):
         runtime = Runtime(program, terminal)
         self.assertEqual(runtime.invoke("MAIN", []), [2, 2, False, False])
         self.assertEqual(terminal.save(7, 10, 7, 19)[::2], "under list")
+
+    def test_read_drags_list_thumb_with_a_press_only_mouse_mask(self):
+        terminal = Terminal()
+        terminal.injected_keys.extend((
+            GraphicsPointer(20 * 8, 5 * 8, 1, received_at=1.0),
+            GraphicsPointer(20 * 8, 6 * 8, 1, received_at=1.1),
+            GraphicsPointer(43 * 8, 9 * 8, 1, received_at=1.2),
+            GraphicsPointer(43 * 8, 9 * 8, 0, received_at=1.3),
+            ("enter", 13),
+        ))
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "main.prg"
+            source.write_text(
+                'FUNCTION Main()\n'
+                'LOCAL GetList := {}, nChoice := 2, oList := ListBox(4,5,11,20), n\n'
+                'LOCAL oBar := ScrollBar(4,11,20)\n'
+                'LOCAL oGet := GetNew(4,5,{|v| IIf(v == NIL,nChoice,nChoice := v)},"nChoice")\n'
+                'oList:VScroll := oBar\n'
+                'FOR n := 1 TO 22\n'
+                '   oList:AddItem("Line "+Str(n,2))\n'
+                'NEXT\n'
+                'oBar:Total := 17\n'
+                'oGet:Control := oList\n'
+                'oGet:Reader := {|g,a,m,s| GUIReader(g,a,m,s)}\n'
+                'AAdd(GetList,oGet)\n'
+                'SET EVENTMASK TO 130\n'
+                'READ SAVE\n'
+                'oList:Scroll(-3073)\n'
+                'RETURN {nChoice,oList:Value,oList:Buffer,oList:TopItem,oBar:Current,oBar:ThumbPos,MLeftDown()}\n',
+                encoding="ascii",
+            )
+            program = link(compile_module(source, (), [], ()), BUILTIN_NAMES)
+        runtime = Runtime(program, terminal)
+        self.assertEqual(runtime.invoke("MAIN", []), [2, 2, 2, 8, 8, 3, False])
+        self.assertEqual(runtime.event_mask, 130)
+        self.assertEqual(terminal.save(5, 6, 5, 12)[::2], "Line  8")

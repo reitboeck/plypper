@@ -1,0 +1,30 @@
+down past end|1|2|2|1|1|down|5|2|0|open|Line  1
+returned|7|2|2|7.00|3|up|14|2|0|open|Line  7
+settled|7|2|2|7.00|3|up|14|2|0|open|Line  7
+up past start|7|12|12|7.00|3|down|7|12|0|open|Line  7
+returned|1|12|12|1.00|1|up|2|12|0|open|Line  1
+settled|1|12|12|1.00|1|up|2|12|0|open|Line  1
+click only|1|2|2|1|1|down|5|2|0|open|Line  1
+returned|1|2|2|1|1|up|5|2|0|open|Line  1
+settled|1|2|2|1|1|up|5|2|0|open|Line  1
+off track and back|1|2|2|1|1|down|5|2|0|open|Line  1
+returned|1|2|2|1.00|1|up|7|2|0|open|Line  1
+settled|1|2|2|1.00|1|up|7|2|0|open|Line  1
+default total|1|2|2|1|1|down|5|2|0|open|Line  1
+returned|17|2|2|17.00|2|up|9|2|0|open|Line 17
+settled|17|2|2|17.00|2|up|9|2|0|open|Line 17
+items fit|1|2|2|1|1|down|5|2|0|open|Line  1
+returned|1|2|2|1|1|up|9|2|0|open|Line  1
+settled|1|2|2|1|1|up|9|2|0|open|Line  1
+longer track|1|2|2|1|1|down|5|2|0|open|Line  1
+returned|4|2|2|4.00|3|up|8|2|0|open|Line  4
+settled|4|2|2|4.00|3|up|8|2|0|open|Line  4
+fractional target|1|2|2|1|1|down|5|2|0|open|Line  1
+returned|3|2|2|3.00|2|up|8|2|0|open|Line  3
+settled|3|2|2|3.00|2|up|8|2|0|open|Line  3
+open drop-down|1|2|2|1|1|down|6|2|0|open|Line  1
+returned|17|2|2|17.00|2|up|14|2|0|open|Line 17
+settled|17|2|2|17.00|2|up|14|2|0|open|Line 17
+bar taller than list|1|2|2|1|1|down|5|2|0|open|Line  1
+returned|17|2|2|15.00|2|up|14|2|0|open|Line 17
+settled|17|2|2|15.00|2|up|14|2|0|open|Line 17

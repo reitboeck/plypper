@@ -1,9 +1,11 @@
 """Standalone text-mode ListBox objects."""
 
-from .clipper_mouse import HTCAPTION, HTCLIENT, HTNOWHERE
+from decimal import Decimal
+
+from .clipper_mouse import HTCAPTION, HTCLIENT, HTNOWHERE, LEFT_RELEASE, MOUSE_MOVE_AND_LEFT_RELEASE
 from .get_controls import ControlHandle, RECTANGLE_BORDERS
 from .listbox import ListBox, listbox_colors
-from .numeric import NUMERIC_TYPES, rounded_number
+from .numeric import FormattedNumber, NUMERIC_TYPES, rounded_number
 from .scrollbar import (HTSCROLLBLOCKDEC, HTSCROLLBLOCKINC, HTSCROLLTHUMBDRAG, HTSCROLLUNITDEC, HTSCROLLUNITINC,
                         SCROLL_VERTICAL, ScrollBar)
 from .terminal import KEY_CODES, color_attribute, color_text
@@ -225,12 +227,46 @@ class ListBoxControl(ControlHandle):
     def scroll(self, action, screen):
         if self.scroll_bar is None:
             return self.vm.signal_error("BARLENGTH", 1004, [None], description="No exported method", gencode=13)
+        if action == HTSCROLLTHUMBDRAG:
+            self.drag_thumb(screen)
+            return
         page = self.scroll_bar.bar_length
         shift = {HTSCROLLUNITDEC: -1, HTSCROLLUNITINC: 1, HTSCROLLBLOCKDEC: -page, HTSCROLLBLOCKINC: page}.get(action)
         if shift is not None and self.items:
             limit = max(1, len(self.items) - page + 1)
             self.set_first_visible(min(limit, max(1, self.top_item + shift)), screen)
             self.display(screen)
+
+    def drag_thumb(self, screen):
+        bar = self.scroll_bar
+        mouse = self.vm.clipper_mouse
+        if not self.is_open or not self.items or not mouse.buttons & 1:
+            return
+
+        previous_row = mouse.position[0]
+        page = bar.bar_length
+        list_page = max(0, self.bottom - self.list_top - 1)
+        scrollable = len(self.items) - list_page
+        while self.vm.inkey(0, MOUSE_MOVE_AND_LEFT_RELEASE) != LEFT_RELEASE:
+            if page < 2 or scrollable <= 0:
+                continue
+            row = min(max(mouse.position[0], bar.start + 1), bar.end - 1)
+            if row == previous_row:
+                continue
+            offset = bar.thumb_pos - 1 + row - previous_row
+            previous_row = row
+            # The drag scale reserves a page and both arrow rows in the configured total.
+            target = 1 + Decimal(offset) * (bar.total - page - 2) / (page - 1)
+            target = max(1, min(bar.total, target))
+            # The DOS list advances by as many whole lines as fit between current and target.
+            position = min(scrollable + 1, max(1, self.top_item + int(target - bar.current)))
+            if position != self.top_item:
+                self.top_item = position
+                # A separately sized bar scales Current over its own page, not the list's page.
+                current = position + Decimal((list_page - page) * (position - 1)) / scrollable
+                bar.set("CURRENT", FormattedNumber(current, self.vm.decimal_places))
+                bar.position_thumb()
+                self.display(screen)
 
     def evaluate(self, block):
         if self.vm.valtype(block) == "B":
