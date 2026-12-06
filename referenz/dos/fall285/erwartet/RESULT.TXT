@@ -1,0 +1,28 @@
+factories|A/{C/U}{C/U}{C/U}{C/O}{C/RADIOBUTTN}
+defaults|A/{N/4}{N/8}{C/A&bc}{N/4}{N/12}{C/code}{L/F}{L/F}{C/W/N,W+/N,W+/N,N/W,W/N,W/N,W+/N}{C/282A2029}{C/U}{C/U}{C/U}
+typeout message|ERROR/BASE/1004/TYPEOUT/13
+status message|ERROR/BASE/1004/MESSAGE/13
+bare caption and col|A/{U/}{N/12}
+bare data|ERROR/BASE/1108/AT/1
+omitted data|C/Ab
+numeric data|N/19
+before display|A/{C/2020202020202020}{C/0707070707070707}
+display|A/{N/0}{N/0}{A/{C/2820292041626320}{C/0707070707070707}}
+hit map|A/{N/0}{N/-2049}{N/-2049}{N/0}{N/-2049}{N/-2049}{N/0}{N/0}
+accelerator|A/{L/T}{L/T}{L/F}{L/F}{L/F}
+state|A/{L/F}{L/T}{A/{C/282029}{C/070707}}
+select without focus|A/{L/T}{L/F}{A/{C/2820292041626320}{C/0707070707070707}}
+focus|A/{L/T}{L/T}{A/{C/282A29}{C/707070}}
+first focus|A/{L/T}{L/T}{A/{C/282A292041626320}{C/70707007070F0707}}
+repeat focus|L/T
+state|A/{L/T}{L/F}{A/{C/282A29}{C/707070}}
+toggle with focus|A/{L/F}{L/T}{A/{C/282A292041626320}{C/70707007070F0707}}
+state|A/{L/T}{L/T}{A/{C/282A29}{C/707070}}
+explicit selection|A/{L/T}{L/T}
+unchanged selection|A/{L/T}{L/T}
+focus|A/{L/F}{L/T}{A/{C/282A29}{C/707070}}
+loss of focus|A/{L/F}{L/T}{A/{C/282A292041626320}{C/0F0F0F0707070707}}
+repeat loss|L/F
+caption position after moving body|A/{N/4}{N/12}
+array cargo|U/
+position and style|A/{U/}{C/m}{N/6}{N/9}{N/5}{N/3}{A/{C/3C583E}{C/1F1F1F}}{A/{C/4D6F766564}{C/0427272727}}{N/-2049}{N/0}{N/-2049}{N/0}

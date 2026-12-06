@@ -246,6 +246,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 282 · CLIPPER · Mauszustand und Doppelklickschwelle](fall282/README.de.md)
 - [Fall 283 · CLIPPER · Eigenständige CheckBox](fall283/README.de.md)
 - [Fall 284 · CLIPPER · Eigenständiger PushButton](fall284/README.de.md)
+- [Fall 285 · CLIPPER · Eigenständiger RadioButto](fall285/README.de.md)
+- [Fall 286 · CLIPPER · Eigenständige RadioGroup](fall286/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

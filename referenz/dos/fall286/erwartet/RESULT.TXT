@@ -1,0 +1,37 @@
+group factory|A/{C/U}{C/U}{C/RADIOGROUP}
+defaults|A/{N/3}{N/4}{N/9}{N/22}{C/}{N/3}{N/6}{U/}{N/0}{N/0}{L/T}{L/F}{C/W/N,W/N,W+/N}{C/DAC4BFB3D9C4C0B3}{C/C9CDBBBABCCDC8BA}{C/U}{C/}
+char from empty|A/{N/2}{C/B}
+num after char|A/{N/1}{C/A}
+char stays on same|A/{N/1}{C/A}
+lowercase data|A/{N/1}{C/b}
+same numeric|A/{N/1}{C/b}
+change numeric|A/{N/2}{C/B}
+insert implementation|A/{N/3}{C/O}{C/O}{C/O}
+insert selection|A/{C/E}{C/A}{C/B}{N/2}{C/B}
+delete before selection|A/{N/2}{N/2}{C/B}
+delete selected item|A/{N/1}{N/2}{C/B}
+items|A/{N/3}{L/F}{N/0}{U/}{C/U}{C/A}{C/B}{C/C}{C/U}
+display|A/{N/0}{N/0}{A/{C/DAC44F7074696F6E73C4C4}{C/07070F0707070707070707}}{A/{C/282029204F6E6520}{C/0707070707070707}}{A/{C/2820292054776F20}{C/0707070707070707}}
+hit map|A/{N/-1}{N/-2}{N/-2049}{N/1}{N/-2049}{N/2}{N/-5}{N/0}
+accelerators|A/{N/1}{N/2}{N/3}{N/0}{N/0}
+select before focus|A/{N/2}{N/2}{L/F}{L/T}{A/{C/282A292054776F20}{C/0F0F0F0707070707}}
+next without focus|N/2
+group focus|A/{L/T}{N/2}{N/2}{L/T}{L/T}{L/T}
+focused display|A/{N/2}{N/2}{A/{C/C9CD4F7074696F6E73CDCD}{C/07070F0707070707070707}}{A/{C/282A292054776F20}{C/707070070F070707}}
+next item|A/{N/3}{N/3}{L/T}{L/T}{L/T}{L/F}{L/T}
+next at last|A/{N/1}{N/1}
+previous item|A/{N/3}{N/3}
+select by data|A/{N/2}{N/2}
+select missing data|A/{N/2}{C/missing}
+select zero|A/{N/2}{C/missing}
+select beyond range|A/{N/2}{C/missing}
+group focus|A/{L/F}{N/2}{C/missing}{L/T}{L/T}{L/T}
+bulk settings|A/{C/<X.>}{C/<X.>}{C/<X.>}{C/R/W,W+/B,G/N,G+/N,W/G,R/N,BR+/N}
+added item|A/{N/4}{C/D}{C/(* )}{N/2}{C/missing}
+deleted item|A/{N/3}{C/U}{N/2}{C/missing}
+group focus|A/{L/T}{N/1}{C/A}{L/T}{L/T}{L/T}
+group focus|A/{L/F}{N/3}{C/C}{L/T}{L/T}{L/T}
+read with standalone group|A/{N/3}{N/3}{C/C}{L/F}{L/F}{N/5}
+group focus|A/{L/T}{N/2}{C/B}{L/T}{L/T}{L/T}
+group focus|A/{L/F}{N/1}{C/A}{L/T}{L/T}{L/T}
+read character data|A/{C/A}{N/1}{C/A}{L/F}{L/T}{N/5}

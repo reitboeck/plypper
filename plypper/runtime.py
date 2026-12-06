@@ -37,7 +37,7 @@ from .file_io import (
 )
 from .forms import (GE_ENTER, GE_ESCAPE, GE_MOUSEHIT, GE_NOEXIT, GE_SHORTCUT, GE_WHEN, GET_KEY_EXITS, GET_KEY_METHODS,
                     TBROWSE_GET_EXIT_KEYS, Form, Get, GetBinding)
-from .get_controls import CAPTION_SHORTCUTS, ControlHandle, GetControl, RadioButton, button_control, caption_shortcut
+from .get_controls import CAPTION_SHORTCUTS, ControlHandle, GetControl, button_control, caption_shortcut, radio_button
 from .flipper import BIOS_MODE, FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper, GraphicsScreen
 from .memo import MemoText, character_value
 from .memoedit import memoedit
@@ -49,6 +49,7 @@ from .dio_support import DIO_RUNTIME, descend
 from .reicom import REICOM_FUNCTIONS, REICOM_REFERENCES
 from .rdd_info import RDD_INFO_FUNCTIONS
 from .rdd_orders import ORDER_FUNCTIONS
+from .radio_group import radio_group
 from .rcoop import RCOOP_FUNCTIONS, RCOOP_LINK_NAMES, RCOOP_REFERENCES
 from .rcoop_errors import handle_error as rcoop_error_handler
 from .oop_library import OOP_FUNCTIONS, OOP_REFERENCE_FUNCTIONS
@@ -3480,8 +3481,9 @@ BUILTINS = {
     "GMODE": Runtime.video_mode,
     "READKILL": lambda vm, *values: vm.form.kill_read(*values),
     "__KILLREAD": lambda vm, *_: vm.form.request_read_stop(),
-    "RADIOBUTTO": lambda vm, row, col, caption, value=None, *_: RadioButton(int(row), int(col), caption, value),
-    "RADIOBUTTON": lambda vm, row, col, caption, value=None, *_: RadioButton(int(row), int(col), caption, value),
+    "RADIOBUTTO": radio_button,
+    "RADIOBUTTON": radio_button,
+    "RADIOGROUP": radio_group,
     "CHECKBOX": lambda vm, *args: button_control(vm, *args, kind="CHECKBOX"),
     "PUSHBUTTON": lambda vm, *args: button_control(vm, *args, kind="PUSHBUTTON"),
     "_PLYPPER_SET_FUNCTION": Runtime.set_function_key,

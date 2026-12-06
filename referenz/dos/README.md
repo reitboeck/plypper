@@ -246,6 +246,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 282 · CLIPPER · Mouse state and double-click threshold](fall282/README.md)
 - [Case 283 · CLIPPER · Standalone CheckBox](fall283/README.md)
 - [Case 284 · CLIPPER · Standalone PushButton](fall284/README.md)
+- [Case 285 · CLIPPER · Standalone RadioButto](fall285/README.md)
+- [Case 286 · CLIPPER · Standalone RadioGroup](fall286/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

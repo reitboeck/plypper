@@ -10,7 +10,7 @@ from .terminal import ALT_LETTER_SCANS, DEFAULT_COLORS, KEY_CODES, color_attribu
 
 
 @dataclass(frozen=True)
-class RadioButton:
+class RadioOption:
     row: int
     col: int
     caption: str
@@ -107,7 +107,7 @@ class ControlHandle:
                 return RECTANGLE_BORDERS[border]
             if self.kind == "RADIOGROUP":
                 for index, button in enumerate(field.buttons, 1):
-                    label = button.caption.replace("&", "", 1)
+                    label = (button.caption or "").replace("&", "", 1)
                     if row == button.row and (button.col <= col < button.col + 3 or
                                               button.col + 4 <= col < button.col + 4 + len(label)):
                         return index
@@ -194,6 +194,8 @@ BUTTON_PROPERTIES = {
 class ButtonControl(ControlHandle):
     """A text-mode CheckBox or PushButton constructed independently of a GET."""
 
+    color_count = 4
+
     def __init__(self, vm, kind, row, col, caption):
         self.vm = vm
         self.kind = kind
@@ -203,7 +205,7 @@ class ButtonControl(ControlHandle):
         self.cargo = self.focus = self.state = None
         self.message = ""
         self.focused = self.selection = False
-        if self.kind == "CHECKBOX":
+        if self.kind != "PUSHBUTTON":
             self.cap_row, self.cap_col = row, col + 4
             self.style = "[√ ]"
         else:
@@ -235,11 +237,11 @@ class ButtonControl(ControlHandle):
                 return
             value = int(value)
         elif name == "STYLE":
-            lengths = (4,) if self.kind == "CHECKBOX" else (2, 8)
+            lengths = (2, 8) if self.kind == "PUSHBUTTON" else (4,)
             if not isinstance(value, str) or len(value) not in lengths:
                 return
         elif name == "COLORSPEC":
-            if not isinstance(value, str) or len(value.split(",")) != 4:
+            if not isinstance(value, str) or len(value.split(",")) != self.color_count:
                 return
         elif name == "CAPTION" and not isinstance(value, str):
             return
@@ -354,6 +356,91 @@ def button_control(vm, row=None, col=None, caption=None, *_, kind):
     return None
 
 
+class RadioButton(ButtonControl):
+    color_count = 7
+    default_style = "(* )"
+
+    def __init__(self, vm, row, col, caption, data):
+        super().__init__(vm, "RADIOBUTTN", row, col, caption)
+        self.style = self.default_style
+        self.colors = self.default_colors()
+        self.data = data
+
+    def default_colors(self):
+        palette = self.vm.terminal.colors
+        colors = ((7, 15, 15, 112, 7, 7, 15) if tuple(palette) == DEFAULT_COLORS else
+                  tuple(palette[index] for index in (4, 4, 1, 1, 0, 0, 3)))
+        return ",".join(map(color_text, colors))
+
+    @property
+    def value(self):
+        if self.data is not None:
+            return self.data
+        if not isinstance(self.caption, str):
+            return self.vm.at("&", self.caption)
+        return self.caption.replace("&", "", 1)
+
+    def get(self, name):
+        if name == "DATA":
+            return self.value
+        if name in ("TYPEOUT", "MESSAGE"):
+            raise KeyError(name)
+        return super().get(name)
+
+    def set(self, name, value):
+        if name == "DATA":
+            self.data = value
+        elif name == "MESSAGE":
+            raise KeyError(name)
+        elif name != "CARGO":
+            super().set(name, value)
+
+    def send(self, name, args, screen):
+        if name == "ISACCEL":
+            return self.is_accel(args[0] if args else None)
+        return super().send(name, args, screen)
+
+    def is_accel(self, code):
+        if type(code) in NUMERIC_TYPES and 32 <= int(code) <= 255:
+            letter = bytes((int(code),)).decode("cp437").casefold()
+            return caption_shortcut(self.caption) == letter
+        return False
+
+    def select(self, key, screen):
+        selected = key if type(key) is bool else not self.selection
+        if selected != self.selection:
+            self.selection = selected
+            self.run_state_block()
+
+    def hit_test(self, row, col):
+        caption = (self.caption or "").replace("&", "", 1)
+        if row == self.row and self.col <= col < self.col + 3:
+            return HTCLIENT
+        if row == self.cap_row and self.cap_col <= col < self.cap_col + len(caption):
+            return HTCLIENT
+        return HTNOWHERE
+
+    def display(self, screen):
+        cursor = screen.row, screen.col
+        colors = tuple(map(color_attribute, self.colors.split(",")))
+        state = 2 * self.focused + self.selection
+        mark = self.style[1 if self.selection else 2]
+        before, _, after = (self.caption or "").partition("&")
+        try:
+            paint_button_text(screen, self.row, self.col, self.style[0] + mark + self.style[3], colors[state])
+            paint_button_text(screen, self.cap_row, self.cap_col, before + after, colors[4])
+            if after:
+                paint_button_text(screen, self.cap_row, self.cap_col + len(before), after[0], colors[5 + self.focused])
+        finally:
+            screen.cursor(*cursor)
+
+
+def radio_button(vm, row=None, col=None, caption=None, data=None, *_):
+    if type(row) in NUMERIC_TYPES and type(col) in NUMERIC_TYPES:
+        return RadioButton(vm, int(row), int(col), caption if isinstance(caption, str) else None, data)
+    return None
+
+
 class GetControl:
     def __init__(self, kind, bounds, cell, name, data, options, evaluate):
         self.kind, self.bounds, self.cell, self.name = kind, bounds, cell, name
@@ -371,7 +458,7 @@ class GetControl:
         if kind == "RADIOGROUP":
             if not isinstance(data, list) or not data:
                 raise ValueError("RADIOGROUP needs an array of radio buttons")
-            self.buttons = [item if isinstance(item, RadioButton) else RadioButton(*item) for item in data]
+            self.buttons = [item if isinstance(item, RadioButton) else RadioOption(*item) for item in data]
         elif kind == "TBROWSE":
             if not isinstance(data, TBrowse):
                 raise ValueError("GET TBROWSE needs a TBrowse object")
@@ -425,7 +512,7 @@ class GetControl:
             for index, button in enumerate(self.buttons):
                 mark = "*" if index == value else " "
                 screen.write(button.row, button.col, "(" + mark + ")", tint | 8 if index == value else tint)
-                screen.write(button.row, button.col + 3, " " + button.caption.replace("&", "", 1), tint)
+                screen.write(button.row, button.col + 3, " " + (button.caption or "").replace("&", "", 1), tint)
         else:
             self.browse.force_stable()
         screen.cursor(row, col)
@@ -463,7 +550,7 @@ class ControlEditor:
             elif 32 <= code <= 255:
                 character = bytes((code,)).decode("cp437").casefold()
                 for index, button in enumerate(field.buttons):
-                    if button.caption.partition("&")[2][:1].casefold() == character:
+                    if caption_shortcut(button.caption) == character:
                         self.value = index
                         break
         elif field.browse is not None:
