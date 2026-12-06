@@ -29,6 +29,7 @@ class GetControl:
         self.color = options.get("COLOR")
         self.state = options.get("STATE")
         self.focus = options.get("FOCUS")
+        self.message = options.get("MESSAGE")
         self.evaluate = evaluate
         self.buttons = []
         self.browse = None

@@ -25,7 +25,7 @@ from .compiler import FORMAT, FORMAT_VERSION, compile_macro, macro_tokens
 from .database import DATABASE_FUNCTIONS, RDD_DRIVERS, WORK_AREA_FUNCTIONS, Database, TransferFileError, WorkAreas
 from .dbf import FieldTypeError, is_dbf
 from .dbxstore import DBX_FUNCTIONS, DbxStores
-from .extend import EXTEND_FUNCTIONS, EXTEND_OVERRIDES
+from .extend import EXTEND_FUNCTIONS, EXTEND_OVERRIDES, pad
 from .dbedit import dbedit
 from .dates import ClipperDate, DateSettings, date_name, date_part, weekday
 from .file_io import (
@@ -773,21 +773,26 @@ class Runtime:
         insert_indicator = self.library_profile in DIO_PRG_PROFILES
         previous_format, self.format_procedure = self.format_procedure, None
         previous_source = self.form.read_source
+        previous_message, self.form.read_message_snapshot = self.form.read_message_snapshot, None
         self.form.read_source = (self.current_routine.split(":")[-1][:10], line)
         try:
             with self.keys.input_mode(4):
                 bound = fields
                 if any(isinstance(field, ClassInstance) for field in fields):
                     bound = [field.native if isinstance(field, ClassInstance) else field for field in fields]
-                region = self.form.get_message_region(message)
+                has_message = message is not None and message[0]
+                if has_message:
+                    row, left, right = map(int, message[1:4])
+                    screen = self.terminal
+                    if 0 <= row < screen.row_count and 0 <= left <= right < screen.column_count:
+                        screen.clear_rectangle(row, left, row, right)
+                        screen.cursor(row, left)
+                        self.form.read_message_snapshot = screen.capture_screen(row, left, row, right)
                 text_reader = None
                 if all(isinstance(field, Get) for field in bound) and (
-                        region is not None or any(isinstance(field.reader, Block) for field in bound)):
+                        has_message or any(isinstance(field.reader, Block) for field in bound)):
                     if message is None:
                         message = [False] + [None] * 9
-                    if region is not None:
-                        row, left, right, _ = region
-                        self.terminal.clear_rectangle(row, left, row, right)
 
                     def text_reader(field):
                         value = field.owner or field
@@ -803,19 +808,25 @@ class Runtime:
             return self.form.updated
         finally:
             self.form.read_source = previous_source
+            self.form.read_message_snapshot = previous_message
             self.format_procedure = previous_format
 
     def run_read_format(self):
         if isinstance(self.format_procedure, Block):
             self.eval(self.format_procedure)
 
+    def read_message_options(self, row, left, right, color):
+        active = all(type(value) in NUMERIC_TYPES for value in (row, left, right))
+        if active and not isinstance(color, str):
+            color = color_text(self.terminal.colors[0])
+        return [active, row, left, right, color, None, None, None, None, None]
+
     def read_modal(self, fields, position=None, menu=None, row=None, left=None, right=None, color=None):
         caller, line, _ = self.input_site
         self.run_read_format()
         position = int(position) if type(position) in NUMERIC_TYPES else 0
         start = position - 1 if 1 <= position <= len(fields) else None
-        message = [all(type(value) in NUMERIC_TYPES for value in (row, left, right)),
-                   row, left, right, color, None, None, None, None, None]
+        message = self.read_message_options(row, left, right, color)
         return self.read_get_fields(fields, save=True, start=start,
                                     line=line if caller == self.current_routine else 0, menu=menu, message=message)
 
@@ -1123,6 +1134,7 @@ class Runtime:
                         self.form.read_name = previous
                 case "MAKE_GET" | "MAKE_BOUND_GET":
                     bound = opcode == "MAKE_BOUND_GET"
+                    message = stack.pop() if bound and len(operands) > 2 and operands[2] else None
                     color = stack.pop() if bound and len(operands) > 1 and operands[1] else None
                     when = stack.pop() if bound or (len(operands) > 1 and operands[1]) else None
                     valid = stack.pop()
@@ -1131,7 +1143,8 @@ class Runtime:
                     col = int(require_number(stack.pop()))
                     row = int(require_number(stack.pop()))
                     name = operands[0] if operands else ""
-                    self.form.add(self.get_list(locals_), row, col, target, picture, valid, when, name, color)
+                    self.form.add(self.get_list(locals_), row, col, target, picture, valid, when, name, color,
+                                  message=message)
                 case "MAKE_LISTBOX_GET":
                     color, caption, when, valid, items, target = (stack.pop() for _ in range(6))
                     bounds = tuple(int(require_number(value)) for value in stack[-4:])
@@ -1150,15 +1163,21 @@ class Runtime:
                         field.paint(self.terminal, field.selected(target.value) if field.buttons else target.value)
                     self.get_list(locals_).append(field)
                 case "READ_GETS":
+                    options = []
+                    if len(operands) > 1 and operands[1]:
+                        options = stack[-5:]
+                        del stack[-5:]
                     self.run_read_format()
                     fields = self.get_list(locals_)
                     save = bool(operands and operands[0])
                     if self.library_profile in DIO_PROFILES and "READMODAL" in self.routines:
-                        self.invoke("READMODAL", [fields])
+                        self.invoke("READMODAL", [fields, None, *options] if options else [fields])
                         if not save:
                             fields.clear()
                     else:
-                        self.read_get_fields(fields, save=save, line=input_lines.get(str(pc - 1), 0))
+                        message = self.read_message_options(*options[1:]) if options else None
+                        self.read_get_fields(fields, save=save, line=input_lines.get(str(pc - 1), 0),
+                                             menu=options[0] if options else None, message=message)
                 case "JUMP_FALSE" | "JUMP_TRUE":
                     value = stack.pop()
                     if type(value) is not bool:
@@ -2101,6 +2120,40 @@ class Runtime:
             return self.signal_error("CHANGED", 1004, [value], description="No exported method", gencode=13)
         return self.form.do_get_set_key(block, field)
 
+    def get_message_enabled(self, message):
+        if self.empty(message):
+            return False
+        enabled = self.array_get(message, 1)
+        if type(enabled) is not bool:
+            self.signal_error("conditional", 1066, [enabled], substitute=False)
+        return enabled
+
+    def get_status_message(self, value):
+        if isinstance(value, GetControl):
+            return value.message
+        control = self.get_member(value, "CONTROL")
+        return self.get_member(control if self.valtype(control) == "O" else value, "MESSAGE")
+
+    def show_get_message(self, value=None, message=None):
+        if self.get_message_enabled(message):
+            text = self.get_status_message(value)
+            if not self.empty(text):
+                row, left, right, color = (self.array_get(message, index) for index in range(2, 6))
+                width = self.apply_binary("SUBTRACT", right, left) + 1
+                device_position(self, row, left)
+                device_output(self, pad(self, text, width, align="center"), color)
+
+    def erase_get_message(self, value=None, message=None):
+        if self.get_message_enabled(message):
+            self.get_status_message(value)
+            row, left, right = (self.array_get(message, index) for index in range(2, 5))
+            screen = self.terminal
+            snapshot = self.form.read_message_snapshot
+            if snapshot is None:
+                screen.cursor(*screen.saved_cursor)
+            else:
+                screen.restore_screen(int(row), int(left), int(row), int(right), snapshot)
+
     def get_reader(self, value=None, fields=None, menu=None, message=None):
         screen = self.terminal
         field = value.native if isinstance(value, ClassInstance) else value
@@ -2109,11 +2162,7 @@ class Runtime:
                 screen.cursor(field.row, field.col + field.visible_width)
                 screen.set_cursor_style(0)
             return
-        region = self.form.get_message_region(message)
-        if region is not None:
-            row, left, right, _ = region
-            snapshot = screen.save(row, left, row, right)
-            self.form.display_get_message(field, region)
+        self.show_get_message(value, message)
 
         try:
             field.send("SETFOCUS", (), screen)
@@ -2125,7 +2174,10 @@ class Runtime:
                     key = self.inkey(0)
                     screen.set_cursor_style(0)
                     self.get_apply_key(value, key, fields, menu, message)
-                    self.form.display_get_message(field, region)
+                    if message:
+                        cursor = screen.row, screen.col
+                        self.show_get_message(value, message)
+                        screen.cursor(*cursor)
                 if not self.validate_get(value, message, before=False):
                     field.exit_state = GE_NOEXIT
         finally:
@@ -2134,13 +2186,7 @@ class Runtime:
             width = getattr(field, "visible_width", None)
             if not field.unbound and width is not None:
                 screen.cursor(field.row, field.col + width)
-            if region is not None:
-                saved_cursor = screen.saved_cursor
-                screen.saved_cursor = screen.row, screen.col
-                try:
-                    screen.restore_screen(row, left, row, right, snapshot)
-                finally:
-                    screen.saved_cursor = saved_cursor
+            self.erase_get_message(value, message)
 
     def chr(self, number):
         if type(number) not in NUMERIC_TYPES:
@@ -3244,6 +3290,9 @@ BUILTINS = {
     "GETDOSETKEY": Runtime.get_do_set_key,
     "GETDOSETKE": Runtime.get_do_set_key,
     "GETREADER": Runtime.get_reader,
+    "SHOWGETMSG": Runtime.show_get_message,
+    "ERASEGETMSG": Runtime.erase_get_message,
+    "ERASEGETMS": Runtime.erase_get_message,
     "GETFLDROW": lambda vm, field=None: vm.tools_get_field(field, "row", -1),
     "GETFLDCOL": lambda vm, field=None: vm.tools_get_field(field, "col", -1),
     "GETFLDVAR": lambda vm, field=None: vm.tools_get_field(field, "name", ""),

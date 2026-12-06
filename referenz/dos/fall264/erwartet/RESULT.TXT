@@ -1,0 +1,22 @@
+outer baseline|A/{L/T}{C/W/R}{N/10}{N/3}{A/{C/          +}{N/2}{N/2}{N/48}}
+outer show|U/
+outer message|A/{N/10}{N/13}{A/{C/  Outer   +}{N/71}{N/71}{N/48}}
+inner baseline|A/{L/T}{C/G/N}{A/{C/          +}{N/2}{N/2}{N/48}}
+inner show|U/
+inner message|A/{N/11}{N/13}{A/{C/  Inner   +}{N/2}{N/2}{N/48}}
+inner erase|U/
+inner restored|A/{N/11}{N/13}{A/{C/          +}{N/2}{N/2}{N/48}}
+inner READ|L/F
+outer erase alias|U/
+outer restored|A/{N/11}{N/13}{A/{C/          +}{N/2}{N/2}{N/48}}{A/{C/          +}{N/2}{N/2}{N/48}}
+outer READ|L/F
+after outer READ|A/{C/          +}{N/2}{N/2}{N/48}
+show after READ|U/
+erase after READ|U/
+after standalone erase|A/{C/  again   +}{N/71}{N/71}{N/48}
+command descriptor|A/{N/1}{C/U}{L/T}{N/12}{C/W/R}
+command reader exit|A/{N/5}{A/{C/           }{N/2}{N/2}{N/7}}
+after READ SAVE|A/{N/1}{A/{C/           }{N/2}{N/2}{N/7}}
+command descriptor|A/{N/1}{C/U}{L/T}{N/12}{C/G/N}
+command reader exit|A/{N/5}{A/{C/           }{N/2}{N/2}{N/7}}
+after READ|A/{N/0}{A/{C/           }{N/2}{N/2}{N/7}}

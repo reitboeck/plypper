@@ -1,0 +1,22 @@
+GET clause|C/Hi
+disabled NIL|U/
+disabled empty|U/
+disabled flag|U/
+disabled erase|U/
+untouched|A/{N/2}{N/7}{A/{C/abcdefghij!}{N/48}{N/48}{N/48}}
+show|U/
+shown|A/{N/6}{N/14}{A/{C/    Hi    !}{N/71}{N/71}{N/48}}
+erase outside READ|U/
+after erase outside READ|A/{N/6}{N/14}{A/{C/    Hi    !}{N/71}{N/71}{N/48}}
+show blank|U/
+after show blank|A/{N/4}{N/9}{A/{C/    Hi    !}{N/71}{N/71}{N/48}}
+show clipped with current color|U/
+after show clipped|A/{N/6}{N/14}{A/{C/123456789x!}{N/2}{N/2}{N/48}}
+show at right edge|U/
+after right edge|A/{N/6}{N/80}{A/{C/ x}{N/7}{N/7}{N/71}}
+show missing receiver|ERROR/BASE/1004/CONTROL/13
+erase missing receiver|ERROR/BASE/1004/CONTROL/13
+control show|U/
+control message|A/{C/ Control  !}{N/71}{N/71}{N/48}
+invalid flag|ERROR/BASE/1066/conditional/1
+short array|ERROR/BASE/1132/array access/2

@@ -170,6 +170,8 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `GETAPPLYKEY(oGet, nTaste)` | Verarbeitet einen Tastencode für ein Text-GET und aktualisiert Bearbeitungspuffer, Cursor oder Exitstatus. [DOS-Vergleich](../../referenz/dos/fall259/README.de.md) |
 | `GETDOSETKEY(bTaste, oGet)` | Führt einen `SET KEY`-Block mit dem READ-Kontext aus. `.F.` gibt die Taste zur Standardverarbeitung frei. [DOS-Vergleich](../../referenz/dos/fall260/README.de.md) |
 | `GETREADER(oGet [, aGetList [, oMenu [, aMeldung]]])` | Bearbeitet ein einzelnes Text-GET. Ein Block in `Get:Reader` kann die Standardbearbeitung aufrufen. [DOS-Vergleich](../../referenz/dos/fall261/README.de.md) · [Eigene Reader](../../referenz/dos/fall262/README.de.md) |
+| `SHOWGETMSG(oGet, aMeldung)` | Zeigt die Meldung des GETs oder Steuerelements zentriert in der Text-Statuszeile an. [Fall 263](../../referenz/dos/fall263/README.de.md) |
+| `ERASEGETMSG(oGet, aMeldung)` | Stellt den vom aktiven READ gespeicherten Meldungsbereich wieder her. Auch als `ERASEGETMS()` exportiert. [Fall 264](../../referenz/dos/fall264/README.de.md) |
 | `SETKEY(nTaste [, bAktion])` | Liest bzw. ändert die Zuordnung eines Tastencodes. `NIL` als zweites Argument löscht sie. |
 | `READINSERT([lAktiv])`, `READKILL([lAktiv])` | Lesen oder ändern den Einfüge- und Abbruchzustand. |
 | `ACHOICE(nOben, nLinks, nUnten, nRechts, aTexte [, xAuswahl [, cFunktion, …]])` | Gibt die einsbasierte Auswahl in einer Textliste zurück. Ohne Benutzerfunktion liefert Esc 0. [Callback-Profil](../../referenz/dos/fall88/README.de.md) |

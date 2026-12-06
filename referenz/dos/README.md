@@ -224,6 +224,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 260 · CLIPPER · Executing a SET KEY block for a GET](fall260/README.md)
 - [Case 261 · CLIPPER · Reading one text GET](fall261/README.md)
 - [Case 262 · CLIPPER · Custom text GET readers](fall262/README.md)
+- [Case 263 · CLIPPER · Showing GET status messages](fall263/README.md)
+- [Case 264 · CLIPPER · Restoring status rows in custom GET readers](fall264/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

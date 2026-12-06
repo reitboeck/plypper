@@ -224,9 +224,7 @@ class RoutineCompiler:
                 tokens.expect("TO")
                 self.menu_statement(tokens)
             elif tokens.accept("READ"):
-                save = tokens.accept("SAVE")
-                self.warn_getlist(location, reads=1, cleared=not save)
-                self.code.append(["READ_GETS", save])
+                self.read_statement(tokens)
             elif tokens.accept("INDEX"):
                 self.index_statement(tokens)
             elif keyword == "REINDEX" and len(tokens.items) > 1 and tokens.items[1].value in ("EVAL", "EVERY", "NOOPTIMIZE"):
@@ -763,16 +761,45 @@ class RoutineCompiler:
             kind = tokens.take()
             self.gui_get(tokens, kind, binding_name, 2)
             return
-        clauses = self.get_clauses(tokens, ("PICTURE", "VALID", "WHEN", "COLOR", "RANGE"))
+        clauses = self.get_clauses(tokens, ("PICTURE", "VALID", "WHEN", "COLOR", "RANGE", "MESSAGE"))
         if self.dio_dialect:
             self.warn_getlist(tokens.location, reads=1)
         for clause in ("PICTURE", "VALID", "WHEN"):
             self.code.extend(clauses.get(clause, [["CONST", None]]))
         instruction = ["MAKE_BOUND_GET", binding_name]
-        if "COLOR" in clauses:
+        colored = "COLOR" in clauses
+        if colored:
             self.code.extend(clauses["COLOR"])
+        if "MESSAGE" in clauses:
+            self.code.append(["CLOSURE", [], [*clauses["MESSAGE"], ["RETURN"]]])
+            instruction.extend((colored, True))
+        elif colored:
             instruction.append(True)
         self.code.append(instruction)
+
+    def read_statement(self, tokens):
+        save = tokens.accept("SAVE")
+        has_options = tokens.peek().kind != "end"
+        if has_options:
+            if tokens.accept("MENU"):
+                self.expression(tokens, self.code, self.locals)
+            else:
+                self.code.append(["CONST", None])
+            if tokens.accept("MSG"):
+                tokens.expect("AT")
+                for coordinate in range(3):
+                    if coordinate:
+                        tokens.expect(",")
+                    self.expression(tokens, self.code, self.locals)
+                if tokens.accept("MSG"):
+                    tokens.expect("COLOR")
+                    self.expression(tokens, self.code, self.locals)
+                else:
+                    self.code.append(["CONST", None])
+            else:
+                self.code.extend([["CONST", None] for _ in range(4)])
+        self.warn_getlist(tokens.location, reads=1, cleared=not save)
+        self.code.append(["READ_GETS", save, True] if has_options else ["READ_GETS", save])
 
     def get_binding(self, tokens):
         binding_start = len(self.code)

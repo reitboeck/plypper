@@ -37,7 +37,7 @@ GET_KEY_METHODS = {
 CURRENT_VALUE = object()
 GET_PROPERTIES = {"ROW": "row", "COL": "col", "NAME": "name", "PICTURE": "picture", "EXITSTATE": "exit_state",
                   "TYPEOUT": "type_out", "READER": "reader", "PREBLOCK": "when", "POSTBLOCK": "valid",
-                  "SUBSCRIPT": "subscript", "MESSAGE": "message"}
+                  "SUBSCRIPT": "subscript", "MESSAGE": "message", "CONTROL": "control"}
 
 
 @dataclass
@@ -75,6 +75,7 @@ class Get:
     type_out: bool = False
     reader: object = None
     message: str | None = None
+    control: object = None
     subscript: list | None = None
     defer_value: bool = False
     owner: object = field(default=None, init=False, repr=False, compare=False)
@@ -462,6 +463,7 @@ class Form:
         self.active_get = None
         self.read_name = ""
         self.read_source = (None, None)
+        self.read_message_snapshot = None
         self.read_killed = False
         self.dates = dates
         self.gets = []
@@ -590,7 +592,7 @@ class Form:
         finally:
             screen.cursor(*previous_cursor)
 
-    def add(self, fields, row, col, cell, picture, valid, when=None, name="", color=None):
+    def add(self, fields, row, col, cell, picture, valid, when=None, name="", color=None, *, message=None):
         normal = active = None
         if color is not None:
             if not isinstance(color, str):
@@ -604,11 +606,13 @@ class Form:
                     subscript=[int(index) for index in subscripts] if subscripts else None)
         if not 0 < field.visible_width <= self.terminal.column_count - field_col:
             raise ValueError("GET field must fit on one screen row")
+        fields.append(field)
+        if message is not None:
+            field.message = self.evaluate(message)
         text = field.display_value()[:field.visible_width]
         if self.delimiters:
             text = self.delimiter_chars[0] + text + self.delimiter_chars[1]
         self.terminal.write(row, col, text, field.normal_color)
-        fields.append(field)
 
     def add_listbox(self, fields, bounds, cell, items, valid, when, name, caption, color):
         field = ListBox(*bounds, cell, items, valid, when, name, caption, listbox_colors(self.terminal, color))
@@ -710,28 +714,6 @@ class Form:
         finally:
             screen.cursor(screen.row_count - 2, 0)
             screen.set_cursor_style(cursor_style)
-
-    def get_message_region(self, message):
-        if not isinstance(message, list) or len(message) < 5 or message[0] is not True:
-            return None
-        row, left, right, color = message[1:5]
-        if not all(type(value) in NUMERIC_TYPES for value in (row, left, right)):
-            return None
-        row, left, right = int(row), int(left), int(right)
-        if 0 <= row < self.terminal.row_count and 0 <= left <= right < self.terminal.column_count:
-            attribute = color_attribute(color.partition(",")[0]) if isinstance(color, str) and color else None
-            return row, left, right, attribute
-        return None
-
-    def display_get_message(self, field, region):
-        if region is not None and isinstance(field.message, str) and field.message.strip():
-            row, left, right, attribute = region
-            width = right - left + 1
-            message = field.message[:width]
-            padding = (width - len(message)) // 2
-            cursor = self.terminal.row, self.terminal.col
-            self.terminal.write(row, left, (" " * padding + message).ljust(width), attribute)
-            self.terminal.cursor(*cursor)
 
     def read_fields(self, fields, save, insert_indicator, start):
         self.updated = False
