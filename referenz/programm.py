@@ -52,7 +52,7 @@ SOURCES = {
     "fall234": (), "fall235": (), "fall236": (), "fall237": (),
     "fall238": (), "fall239": (), "fall240": (), "fall241": (), "fall242": (),
     "fall243": (), "fall244": (), "fall245": (), "fall246": (), "fall247": (), "fall248": (),
-    "fall249": (), "fall250": (), "fall251": (), "fall252": (),
+    "fall249": (), "fall250": (), "fall251": (), "fall252": (), "fall253": (), "fall254": (),
 }
 DIO_SOURCE_CASES = ("fall166", "fall167", "fall170", "fall172", "fall173", "fall176", "fall177",
                     "fall181", "fall183", "fall184", "fall185", "fall186", "fall187")
@@ -88,7 +88,11 @@ TIMED_CONSOLE_KEYS = {
                 "enter", "enter", "enter", "b", "left", "enter"),
     "fall251": ("right", "q"),
 }
-TEXT_PANEL_CASES = {"fall125", "fall126", "fall127", "fall128", "fall129", "fall131", "fall133", "fall134", "fall135"}
+PANEL_CASES = dict.fromkeys(
+    ("fall125", "fall126", "fall127", "fall128", "fall129", "fall131", "fall133", "fall134", "fall135"),
+    "graphics",
+)
+PANEL_CASES["fall254"] = "text"
 TABLES = {
     "fall199": ("SAMPLE.DBF",), "fall200": ("SAMPLE.DBF",), "fall203": ("SAMPLE.DBF", "CHILD.DBF"),
     "fall185": ("SAMPLE.DBF",),
@@ -114,6 +118,7 @@ INPUT_FILES = {
     "fall131": ("FROMDOS.CAD", "FROMHOST.CAD"),
 }
 OUTPUT_FILES = {
+    "fall253": ("PAYLOAD.BIN",),
     "fall246": ("OTHER.TXT",), "fall247": ("PRINT.PRN",),
     "fall231": ("FIXED.TXT",),
     "fall190": ("OUTPUT.TXT",), "fall193": ("SCREEN.BIN",), "fall194": ("PAGE.TXT",),
@@ -474,15 +479,16 @@ def compile_plypper(work, source, reference, *, case=None):
 
 
 def check_execution(work, bytecode, reference, label, *, expected_result=None, expected_stderr=b"",
-                    text_panel=False, input_bytes=None, environment=None):
-    options = ("--text-panel",) if text_panel else ()
+                    panel=None, input_bytes=None, environment=None):
+    options = ("--text-panel",) if panel else ()
     execution = plypper(work, "run", *options, bytecode, input_bytes=input_bytes, environment=environment)
     compare(f"{label} Runtime-Diagnosen", execution.stderr, expected_stderr)
     compare(f"{label} Programmstatus", execution.returncode, dos_status(reference, "Program"))
-    if text_panel:
+    if panel:
         frames = [json.loads(line) for line in execution.stdout.splitlines()]
-        compare(f"{label} Grafik im Textpanel", any("graphics" in frame for frame in frames), True)
-        compare(f"{label} Rückkehr in den Textmodus", bool(frames) and "graphics" not in frames[-1], True)
+        if panel == "graphics":
+            compare(f"{label} Grafik im Textpanel", any("graphics" in frame for frame in frames), True)
+        compare(f"{label} Textmodus am Programmende", bool(frames) and "graphics" not in frames[-1], True)
     else:
         compare(f"{label} Standardausgabe", execution.stdout, (reference / "RUN.LOG").read_bytes())
     result = (expected_result or reference / "RESULT.TXT").read_bytes()
@@ -581,7 +587,7 @@ def check_program(work, case, reference, emulator=None):
     result = check_execution(work, bytecode, reference, case.name, environment=environment,
                              expected_stderr=stderr,
                              expected_result=expected if known_difference else None,
-                             text_panel=case.name in TEXT_PANEL_CASES, input_bytes=input_bytes)
+                             panel=PANEL_CASES.get(case.name), input_bytes=input_bytes)
     if case.name == "fall160":
         alternate = run_original(case, emulator, compare_rcoop=True) if emulator is not None else reference
         recorded = case / "erwartet" / "RCOOP.TXT"

@@ -71,6 +71,7 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `FREADSTR(nHandle, nBytes)` | Returns characters read from the file. |
 | `FWRITE(nHandle, cBytes [, nCount])` | Writes bytes and returns the number actually written. |
 | `FSEEK(nHandle, nOffset [, nBase])` | Seeks relative to the file start (0), current position (1), or file end (2). Returns the new position or `-1`. |
+| `FSETDEVMODE([nHandle [, nMode]])` | Returns the previous device mode. The optional mode switches a console between raw and cooked input/output. [File and NUL](../../referenz/dos/fall253/README.md) · [Console](../../referenz/dos/fall254/README.md) |
 | `FCLOSE(nHandle)`, `FERROR()` | Close with a logical result or report the most recent file error code, respectively. |
 | `FERASE(cFile)`, `FRENAME(cOld, cNew)` | Delete or rename a file. Return 0 on success and `-1` on error. |
 | `MEMOREAD(cFile)` | Reads a text file into a string. |

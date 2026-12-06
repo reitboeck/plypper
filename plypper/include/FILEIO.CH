@@ -21,4 +21,10 @@
 #define FC_HIDDEN 2
 #define FC_SYSTEM 4
 
+#define FD_RAW 1
+#define FD_BINARY 1
+#define FD_COOKED 2
+#define FD_TEXT 2
+#define FD_ASCII 2
+
 #endif

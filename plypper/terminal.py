@@ -150,6 +150,8 @@ class TextSurface:
 
 
 class Terminal:
+    virtual_console = False
+
     def __init__(self, mode=TEXT_MODES[DEFAULT_TEXT_MODE]):
         if mode not in TEXT_MODES.values():
             raise ValueError(f"Unsupported text mode: {mode}")

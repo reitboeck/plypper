@@ -214,6 +214,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 250 · CLIPPER · Tastaturpuffer und NextKey](fall250/README.de.md)
 - [Fall 251 · CLIPPER · Abfrage von BIOS-Tastatureingaben](fall251/README.de.md)
 - [Fall 252 · CLIPPER · Meldungstexte und Ja/Nein-Antworten](fall252/README.de.md)
+- [Fall 253 · CLIPPER · Datei- und NUL-Gerätemodus](fall253/README.de.md)
+- [Fall 254 · CLIPPER · Konsolengerätemodus](fall254/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

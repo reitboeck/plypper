@@ -14,6 +14,8 @@ NO_KEY = object()
 
 
 class TextPanelTerminal(Terminal):
+    virtual_console = True
+
     def __init__(self, mode, read_key, show_screen, poll_key=None):
         super().__init__(mode)
         self.ansi_stream = None

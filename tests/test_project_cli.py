@@ -286,6 +286,46 @@ class ProjectCliTest(unittest.TestCase):
         self.assertEqual(attributes[0], 0x1e)
         self.assertIsNone(screen["cursor"])
 
+    @unittest.skipUnless(hasattr(os, "openpty"), "requires a POSIX pseudoterminal")
+    def test_file_device_raw_mode_preserves_bytes_and_restores_terminal(self):
+        import select
+        import termios
+
+        master, slave = os.openpty()
+        try:
+            settings = termios.tcgetattr(slave)
+            settings[1] |= termios.OPOST | termios.ONLCR
+            termios.tcsetattr(slave, termios.TCSANOW, settings)
+            settings = termios.tcgetattr(slave)
+            with TemporaryDirectory() as directory:
+                work = Path(directory)
+                (work / "main.prg").write_text(
+                    '#include "FILEIO.CH"\n'
+                    'PROCEDURE Main\n'
+                    f'LOCAL h := FOpen("{os.ttyname(slave)}", FO_WRITE)\n'
+                    'IF FSetDevMode(h, FD_RAW) == FD_COOKED\n'
+                    '   FWrite(h, "A"+Chr(10)+"B")\n'
+                    'ENDIF\n'
+                    'IF FSetDevMode(h, FD_COOKED) == FD_RAW\n'
+                    '   FWrite(h, "C"+Chr(10)+"D")\n'
+                    'ENDIF\n'
+                    'FClose(h)\n'
+                    'RETURN\n', encoding="ascii",
+                )
+                build = self.plypper(work, "compile", "-o", "main.ply", "main.prg")
+                self.assertEqual(build.returncode, 0, build.stderr)
+                result = self.plypper(work, "run", "main.ply")
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+            output = b""
+            while select.select([master], [], [], 0.1)[0]:
+                output += os.read(master, 64)
+            self.assertEqual(output, b"A\nBC\r\nD")
+            self.assertEqual(termios.tcgetattr(slave), settings)
+        finally:
+            os.close(slave)
+            os.close(master)
+
     def test_nextkey_peeks_at_text_panel_input_and_handles_end_of_input(self):
         source = PROJECT / "referenz/dos/fall251/CHECK.PRG"
         expected = source.parent / "erwartet/RESULT.TXT"

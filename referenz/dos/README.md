@@ -214,6 +214,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 250 · CLIPPER · Keyboard buffer and NextKey](fall250/README.md)
 - [Case 251 · CLIPPER · Polling BIOS keyboard input](fall251/README.md)
 - [Case 252 · CLIPPER · National messages and responses](fall252/README.md)
+- [Case 253 · CLIPPER · File and NUL device modes](fall253/README.md)
+- [Case 254 · CLIPPER · Console device modes](fall254/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

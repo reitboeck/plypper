@@ -1,0 +1,9 @@
+default console|A/{N/2}{N/2}{N/2}{N/0}
+switch to raw|A/{N/2}{N/1}{N/1}{N/1}
+switch to cooked|A/{N/1}{N/2}{N/0}
+numeric modes|A/{N/2}{N/1}{N/1}{N/2}
+explicit nonnumeric modes|A/{N/2}{N/1}{N/2}{N/2}{N/1}{N/2}
+unused mode numbers|A/{N/2}{N/1}{N/2}{N/2}{N/1}{N/2}
+console query preserves ferror|A/{N/6}{N/2}{N/6}
+console change clears ferror|A/{N/0}{N/2}{N/0}{N/1}{N/0}
+same mode clears ferror|A/{N/6}{N/2}{N/0}

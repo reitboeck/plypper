@@ -71,6 +71,7 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `FREADSTR(nHandle, nBytes)` | Liefert die gelesenen Zeichen aus der Datei. |
 | `FWRITE(nHandle, cBytes [, nAnzahl])` | Schreibt Bytes und liefert die tatsächlich geschriebene Anzahl. |
 | `FSEEK(nHandle, nOffset [, nBasis])` | Positioniert ab Dateianfang (0), aktueller Position (1) oder Dateiende (2). Liefert die neue Position oder `-1`. |
+| `FSETDEVMODE([nHandle [, nModus]])` | Liefert den vorherigen Gerätemodus. Ein optionaler Modus schaltet die Konsole zwischen Roh- und Textmodus um. [Datei und NUL](../../referenz/dos/fall253/README.de.md) · [Konsole](../../referenz/dos/fall254/README.de.md) |
 | `FCLOSE(nHandle)`, `FERROR()` | Schließen mit logischem Ergebnis bzw. fragen den letzten Datei-Fehlercode ab. |
 | `FERASE(cDatei)`, `FRENAME(cAlt, cNeu)` | Löschen oder benennen um. Rückgabe ist 0 bei Erfolg und `-1` bei Fehler. |
 | `MEMOREAD(cDatei)` | Liest eine Textdatei als Zeichenkette. |

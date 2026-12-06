@@ -352,6 +352,7 @@ class Runtime:
         self.tools_count = 0
         self.tools_profile = TOOLS_PROFILE_DEFAULT
         self.terminal = Terminal() if terminal is None else terminal
+        self.files.virtual_console = self.terminal.virtual_console
         if self.library_profile == "oop":
             self.terminal.typeahead = 15
         self.terminal.local_now = self.dos_clock.now
@@ -2985,6 +2986,8 @@ BUILTINS = {
     "FCLOSE": lambda vm, handle: vm.files.close(handle),
     "FREADSTR": lambda vm, *args: vm.files.read_string(*args),
     "FSEEK": lambda vm, *args: vm.files.seek(*args),
+    "FSETDEVMODE": lambda vm, *args: vm.files.set_device_mode(*args),
+    "FSETDEVMOD": lambda vm, *args: vm.files.set_device_mode(*args),
     "TIMETOSEC": lambda vm, value=None: vm.dos_clock.time_seconds(value),
     "GETTIC": lambda vm: vm.dos_clock.ticks(),
     "SETTIC": lambda vm, enabled=False: vm.dos_clock.set_ticks(enabled),

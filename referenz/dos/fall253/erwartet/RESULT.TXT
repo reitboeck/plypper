@@ -1,0 +1,11 @@
+disk modes|A/{N/1}{N/1}{N/1}{N/1}{N/0}
+disk write|A/{N/7}{N/0}
+disk read|A/{N/7}{L/T}{N/0}
+preserves prior error|A/{N/6}{N/1}{N/6}{N/1}{N/6}
+redirected standard output|A/{N/1}{N/1}{N/1}{N/0}
+invalid handles|A/{N/1}{N/1}{N/0}
+null opened|A/{L/T}{N/0}{N/2}{N/2}{N/2}{N/2}{N/2}
+null IO|A/{N/7}{C/}{N/0}
+null ferror|A/{N/6}{N/2}{N/6}{N/2}{N/0}
+null create|A/{L/T}{N/0}{N/2}{N/7}{N/0}
+closed|A/{N/1}{N/0}

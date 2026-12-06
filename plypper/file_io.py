@@ -1,5 +1,6 @@
-"""Clipper's low-level file handles and DOS error codes."""
+"""Clipper's low-level file handles, device modes, and DOS error codes."""
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 import errno
@@ -22,6 +23,8 @@ DOS_ERRORS = {
 }
 ACCESS = {0: os.O_RDONLY, 1: os.O_WRONLY, 2: os.O_RDWR}
 BINARY = getattr(os, "O_BINARY", 0)
+FD_BINARY = 1
+FD_TEXT = 2
 SEARCHABLE_ATTRIBUTES = 0x02 | 0x04 | 0x10  # hidden, system, directory
 DIRECTORY_ATTRIBUTES = ((1, "R"), (2, "H"), (4, "S"), (8, "V"), (16, "D"), (32, "A"))
 
@@ -34,12 +37,45 @@ def dos_error_code(exc, path=None):
     return code
 
 
+@contextmanager
+def binary_terminal(descriptor, *, writing):
+    if os.name == "nt":
+        from msvcrt import setmode
+
+        previous = setmode(descriptor, BINARY)
+        try:
+            yield
+        finally:
+            setmode(descriptor, previous)
+        return
+
+    import termios
+    import tty
+
+    try:
+        previous = termios.tcgetattr(descriptor)
+        if writing:
+            attributes = previous.copy()
+            attributes[1] &= ~termios.OPOST
+            termios.tcsetattr(descriptor, termios.TCSANOW, attributes)
+        else:
+            tty.setraw(descriptor, termios.TCSANOW)
+        try:
+            yield
+        finally:
+            termios.tcsetattr(descriptor, termios.TCSANOW, previous)
+    except termios.error as exc:
+        raise OSError(*exc.args) from exc
+
+
 class FileHandles:
     FIRST_USER_HANDLE = 5
 
     def __init__(self, report_error=None):
         self.handles = {}
         self.index_handles = {}
+        self.console_modes = {}
+        self.virtual_console = False
         self.report_error = report_error
         self._error = 0
 
@@ -69,6 +105,9 @@ class FileHandles:
 
     def open_descriptor(self, name, flags, mode=0o666):
         path = FilePaths.native(os.fspath(name))
+        if path.name.partition(".")[0].upper() == "NUL" and path.parent.is_dir():
+            path = Path(os.devnull)
+            flags &= ~(os.O_CREAT | os.O_TRUNC)
         try:
             if path.is_dir():
                 self.error = 5
@@ -139,6 +178,41 @@ class FileHandles:
     def close_all(self):
         for handle in tuple(self.handles):
             self.close(handle)
+        self.console_modes.clear()
+
+    def set_device_mode(self, handle=None, *modes):
+        handle = int(handle) & 0xFFFF if type(handle) in NUMERIC_TYPES else 0
+        if self.virtual_console and handle in (0, 1):
+            console = "virtual"
+        else:
+            descriptor = handle if handle in (0, 1, 2) else self.handles.get(handle)
+            if descriptor is None:
+                return FD_BINARY
+            try:
+                info = os.fstat(descriptor)
+            except OSError:
+                return FD_BINARY
+            if not stat.S_ISCHR(info.st_mode):
+                return FD_BINARY
+            console = (info.st_dev, info.st_rdev) if os.isatty(descriptor) else None
+        previous = self.console_modes.get(console, FD_TEXT)
+        if modes:
+            self.error = 0
+            if console is not None:
+                requested = modes[0]
+                binary = type(requested) in NUMERIC_TYPES and (int(requested) & 0xFFFF) == FD_BINARY
+                self.console_modes[console] = FD_BINARY if binary else FD_TEXT
+        return previous
+
+    @contextmanager
+    def terminal_file_mode(self, descriptor, *, writing=False):
+        if self.console_modes and os.isatty(descriptor):
+            info = os.fstat(descriptor)
+            if self.console_modes.get((info.st_dev, info.st_rdev)) == FD_BINARY:
+                with binary_terminal(descriptor, writing=writing):
+                    yield
+                return
+        yield
 
     def read(self, handle, count):
         try:
@@ -150,7 +224,8 @@ class FileHandles:
             self.error = 6
             return b""
         try:
-            data = os.read(descriptor, int(count))
+            with self.terminal_file_mode(descriptor):
+                data = os.read(descriptor, int(count))
         except OSError as exc:
             self.record_error(exc)
             return b""
@@ -175,7 +250,8 @@ class FileHandles:
         try:
             if count == 0:
                 os.ftruncate(descriptor, os.lseek(descriptor, 0, os.SEEK_CUR))
-            size = os.write(descriptor, data)
+            with self.terminal_file_mode(descriptor, writing=True):
+                size = os.write(descriptor, data)
         except OSError as exc:
             self.record_error(exc)
             return 0
