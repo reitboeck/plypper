@@ -248,6 +248,9 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 284 · CLIPPER · Eigenständiger PushButton](fall284/README.de.md)
 - [Fall 285 · CLIPPER · Eigenständiger RadioButto](fall285/README.de.md)
 - [Fall 286 · CLIPPER · Eigenständige RadioGroup](fall286/README.de.md)
+- [Fall 287 · CLIPPER · Eigenständige ListBox](fall287/README.de.md)
+- [Fall 288 · CLIPPER · Aufklappbare ListBox](fall288/README.de.md)
+- [Fall 289 · CLIPPER · ScrollBar und das Scrollen einer ListBox](fall289/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

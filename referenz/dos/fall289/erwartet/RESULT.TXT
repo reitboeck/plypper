@@ -1,0 +1,29 @@
+factory|A/{C/U}{C/U}{C/SCROLLBAR}{C/SCROLLBAR}
+vertical defaults|A/{N/3}{N/10}{N/20}{N/1}{N/6}{N/1}{N/100}{N/1}{C/18B0B219}{C/N/W,N/W}{C/U}{C/U}
+horizontal defaults|A/{N/2}{N/6}{N/1}{N/100}{N/1}{C/1BB0B21A}{C/N/W,N/W}
+vertical display|A/{N/0}{N/0}{A/{C/18B2B0B0B0B0B019}{C/7070707070707070}}
+initial hits|A/{N/0}{N/-3074}{N/-3073}{N/-3077}{N/-3075}{N/0}
+position before update|A/{N/9}{N/17}{N/1}{A/{C/18B2B0B0B0B0B019}{C/7070707070707070}}
+bar callback|A/{N/9}{N/17}{N/1}
+position after update|A/{N/9}{N/17}{N/4}{A/{C/18B0B0B0B2B0B019}{C/7070707070707070}}
+middle hits|A/{N/-3076}{N/-3076}{N/-3073}{N/-3077}
+bar callback|A/{N/17}{N/17}{N/4}
+last current|A/{N/17}{N/6}{A/{C/18B0B0B0B0B0B219}{C/7070707070707070}}
+bar callback|A/{N/17}{N/17}{N/2}
+explicit thumb|A/{N/17}{N/2}{A/{C/18B0B2B0B0B0B019}{C/7070707070707070}}
+bar callback|A/{N/2}{N/17}{N/2}
+rounding early|N/2
+bar callback|A/{N/5}{N/17}{N/2}
+rounding later|N/2
+bar callback|A/{N/2}{N/12}{N/2}
+rounding exact|N/2
+horizontal display|A/{N/2}{A/{C/3C3A4F3A3A3A3A3E}{C/1F741F747474741F}}{N/-3074}{N/-3073}{N/-3075}{N/0}
+attached defaults|A/{N/1}{N/100}{N/4}{N/1}{N/1}{N/-3074}{A/{C/18B2B0B0B019}{C/707070707070}}
+attached select last|A/{N/5.00}{N/100}{N/1}{N/5}{N/8}{N/-3073}{A/{C/18B2B0B0B019}{C/707070707070}}
+scroll unit decrease|A/{N/4.00}{N/1}{N/4}{N/8}
+scroll block decrease|A/{N/1.00}{N/1}{N/1}{N/8}
+scroll unit increase|A/{N/2.00}{N/1}{N/2}{N/8}
+scroll block increase|A/{N/5.00}{N/1}{N/5}{N/8}
+attached top assignment|ERROR/BASE/1068/array access/1
+mouse scroll arrow|A/{N/4.00}{N/4}{N/8}{N/8}
+mouse scroll page|A/{N/5.00}{N/5}{N/8}{N/8}

@@ -158,3 +158,34 @@ class ClipperMouseTests(unittest.TestCase):
             program = link(compile_module(source, (), [], ()), BUILTIN_NAMES)
         runtime = Runtime(program, terminal)
         self.assertEqual(runtime.invoke("MAIN", []), [True, 1, True, False, False])
+
+    def test_read_opens_and_closes_a_dropdown_with_pointer_events(self):
+        terminal = Terminal()
+        terminal.injected_keys.extend((
+            GraphicsPointer(22 * 8, 4 * 8, 1, received_at=1.0),
+            GraphicsPointer(22 * 8, 4 * 8, 0, received_at=1.1),
+            GraphicsPointer(11 * 8, 7 * 8, 1, received_at=1.3),
+            GraphicsPointer(11 * 8, 7 * 8, 0, received_at=1.4),
+            ("enter", 13),
+        ))
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "main.prg"
+            source.write_text(
+                'FUNCTION Main()\n'
+                'LOCAL GetList := {}, nValue := 1, oList := ListBox(4,10,9,22,.T.)\n'
+                'LOCAL oGet := GetNew(4,10,{|v| IIf(v == NIL,nValue,nValue := v)},"nValue")\n'
+                'oList:AddItem("Alpha","A")\n'
+                'oList:AddItem("Beta","B")\n'
+                'oGet:Control := oList\n'
+                'oGet:Reader := {|g,a,m,s| GUIReader(g,a,m,s)}\n'
+                'AAdd(GetList,oGet)\n'
+                '@ 7,10 SAY "under list"\n'
+                'SET EVENTMASK TO 134\n'
+                'READ SAVE\n'
+                'RETURN {nValue,oList:Value,oList:IsOpen,oList:HasFocus}\n',
+                encoding="ascii",
+            )
+            program = link(compile_module(source, (), [], ()), BUILTIN_NAMES)
+        runtime = Runtime(program, terminal)
+        self.assertEqual(runtime.invoke("MAIN", []), [2, 2, False, False])
+        self.assertEqual(terminal.save(7, 10, 7, 19)[::2], "under list")

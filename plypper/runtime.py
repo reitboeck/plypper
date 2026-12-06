@@ -38,6 +38,7 @@ from .file_io import (
 from .forms import (GE_ENTER, GE_ESCAPE, GE_MOUSEHIT, GE_NOEXIT, GE_SHORTCUT, GE_WHEN, GET_KEY_EXITS, GET_KEY_METHODS,
                     TBROWSE_GET_EXIT_KEYS, Form, Get, GetBinding)
 from .get_controls import CAPTION_SHORTCUTS, ControlHandle, GetControl, button_control, caption_shortcut, radio_button
+from .listbox_control import ListBoxControl, listbox_control
 from .flipper import BIOS_MODE, FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper, GraphicsScreen
 from .memo import MemoText, character_value
 from .memoedit import memoedit
@@ -50,6 +51,7 @@ from .reicom import REICOM_FUNCTIONS, REICOM_REFERENCES
 from .rdd_info import RDD_INFO_FUNCTIONS
 from .rdd_orders import ORDER_FUNCTIONS
 from .radio_group import radio_group
+from .scrollbar import ScrollBar, scrollbar
 from .rcoop import RCOOP_FUNCTIONS, RCOOP_LINK_NAMES, RCOOP_REFERENCES
 from .rcoop_errors import handle_error as rcoop_error_handler
 from .oop_library import OOP_FUNCTIONS, OOP_REFERENCE_FUNCTIONS
@@ -2367,6 +2369,8 @@ class Runtime:
             hit = self.get_member(control, "HITTEST", [row, col])
             if not hit:
                 self.select_mouse_get(get, fields, message, row, col)
+                if isinstance(control, ListBoxControl):
+                    control.close(self.terminal)
             elif not browse and isinstance(control, ControlHandle):
                 control.select_hit(hit, self.terminal)
             return
@@ -2481,6 +2485,8 @@ class Runtime:
         finally:
             self.get_member(control, "KILLFOCUS", [])
             self.erase_get_message(get, message)
+            if isinstance(control, ListBoxControl):
+                control.close(self.terminal)
 
     def tb_reader(self, get=None, fields=None, menu=None, message=None):
         control = self.get_member(get, "CONTROL")
@@ -3261,7 +3267,7 @@ class Runtime:
         return instance if result is native else result
 
     def member_reference(self, owner, name, scope):
-        if isinstance(owner, (Get, ControlHandle, ClipperMenu, MenuItem)):
+        if isinstance(owner, (Get, ControlHandle, ClipperMenu, MenuItem, ScrollBar)):
             return Accessor(lambda: owner.get(name), lambda value: owner.set(name, value))
         if isinstance(owner, SuperObject):
             definition = owner.definition
@@ -3334,7 +3340,7 @@ class Runtime:
     def get_member(self, owner, name, args=None, scope=None):
         if isinstance(owner, Get):
             return owner.get(name) if args is None else owner.send(name, args, self.terminal)
-        if isinstance(owner, (ClipperMenu, MenuItem)):
+        if isinstance(owner, (ClipperMenu, MenuItem, ScrollBar)):
             try:
                 return owner.send(name, args or (), self.terminal)
             except KeyError:
@@ -3484,6 +3490,8 @@ BUILTINS = {
     "RADIOBUTTO": radio_button,
     "RADIOBUTTON": radio_button,
     "RADIOGROUP": radio_group,
+    "LISTBOX": listbox_control,
+    "SCROLLBAR": scrollbar,
     "CHECKBOX": lambda vm, *args: button_control(vm, *args, kind="CHECKBOX"),
     "PUSHBUTTON": lambda vm, *args: button_control(vm, *args, kind="PUSHBUTTON"),
     "_PLYPPER_SET_FUNCTION": Runtime.set_function_key,

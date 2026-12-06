@@ -248,6 +248,9 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 284 · CLIPPER · Standalone PushButton](fall284/README.md)
 - [Case 285 · CLIPPER · Standalone RadioButto](fall285/README.md)
 - [Case 286 · CLIPPER · Standalone RadioGroup](fall286/README.md)
+- [Case 287 · CLIPPER · Standalone ListBox](fall287/README.md)
+- [Case 288 · CLIPPER · Drop-down ListBox](fall288/README.md)
+- [Case 289 · CLIPPER · ScrollBar and ListBox scrolling](fall289/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

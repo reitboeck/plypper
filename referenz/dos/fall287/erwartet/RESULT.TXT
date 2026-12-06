@@ -1,0 +1,43 @@
+factory|A/{C/U}{C/U}{C/U}{C/LISTBOX}
+defaults|A/{N/4}{N/10}{N/8}{N/23}{C/}{N/4}{N/10}{U/}{N/0}{N/0}{N/0}{L/F}{L/T}{L/T}{L/F}{C/W/N,W+/N,W+/N,N/W,W/N,W/N,W+/N,W/N}{C/DAC4BFB3D9C4C0B3}{C/C9CDBBBABCCDC8BA}{C/U}{C/}
+items|A/{N/5}{L/F}{A/{C/Alpha}{C/A}}{A/{C/Gamma}{U/}}{C/Delta}{N/17}{U/}{U/}
+text search|A/{N/2}{N/3}{N/2}{N/1}{N/4}
+data search|A/{N/2}{N/2}{N/4}{N/3}
+data mixed types|ERROR/BASE/1071/=/1
+display|A/{N/0}{N/0}{A/{C/4974656D732020}{C/0F070707070707}}{A/{C/DAC4C4C4C4C4}{C/070707070707}}{A/{C/B3416C70686120202020}{C/07070707070707070707}}
+hit map|A/{N/-1025}{N/-1025}{N/0}{N/-1}{N/-8}{N/1}{N/3}{N/-5}{N/0}
+state|A/{L/F}{N/2}{N/2}{N/1}
+select numeric|A/{N/2}{N/2}{N/2}{N/1}{A/{C/B3426574612020202020}{C/070F0F0F0F0F0F0F0F0F}}
+next without focus|A/{N/2}{N/2}
+focus|A/{L/T}{N/2}{N/2}{N/1}
+focused display|A/{A/{C/C9CDCDCDCDCD}{C/070707070707}}{A/{C/BA426574612020202020}{C/07707070707070707070}}
+state|A/{L/T}{N/3}{N/3}{N/1}
+character match|A/{N/3}{N/3}{N/3}{N/1}
+character miss|ERROR/BASE/1071/=/1
+state|A/{L/T}{N/5}{N/5}{N/3}
+select last|A/{N/5}{N/5}{N/5}{N/3}{N/3}{N/5}
+next at last|N/5
+state|A/{L/T}{N/4}{N/4}{N/3}
+state|A/{L/T}{N/4}{N/4}{N/3}
+previous|A/{N/4}{N/4}{N/3}
+state|A/{L/T}{N/5}{N/5}{N/3}
+state|A/{L/T}{N/5}{N/5}{N/3}
+next|A/{N/5}{N/5}{N/3}
+state|A/{L/T}{N/4}{N/4}{N/3}
+state|A/{L/T}{N/4}{N/4}{N/3}
+top item setter|ERROR/BASE/1068/array access/1
+scroll up|ERROR/BASE/1004/BARLENGTH/13
+scroll down|ERROR/BASE/1004/BARLENGTH/13
+focus|A/{L/F}{N/4}{N/4}{N/3}
+set data result|A/{A/{C/Bold}{C/BB}}{C/BB}
+item edits|A/{N/6}{A/{C/First}{C/Z}}{A/{C/New}{C/X}}{A/{C/Bold}{C/BB}}{N/4}{N/4}{N/3}
+delete items|A/{N/4}{N/4}{N/4}{N/3}{A/{C/Bold}{C/BB}}
+char initialization|A/{N/2}{N/2}{C/B}{N/1}
+move in char mode|A/{N/1}{N/1}{C/A}{N/3}{N/3}{C/Gamma}
+char mode miss|ERROR/BASE/1132/array access/2
+zero selection|A/{N/3}{N/3}{C/Gamma}{N/1}
+invalid selection|A/{N/4}{N/4}{N/4}{N/3}
+no selection argument|A/{N/4}{N/4}{N/4}{N/3}
+unmarked caption|A/{C/416C6C6D732020}{C/07070707070707}
+internal accelerator|A/{C/4162636D732020}{C/070F0707070707}
+delete selected last item|A/{N/3}{N/3}{N/3}{N/3}
