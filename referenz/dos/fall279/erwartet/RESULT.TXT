@@ -1,0 +1,24 @@
+factories|A/{C/U}{C/O}{C/TOPBARMENU}{C/POPUPMENU}{C/MENUITEM}
+item defaults|A/{C/&Open}{C/Open file}{N/42}{N/14}{L/T}{L/F}{L/F}{C/FB10}{C/U}{C/U}{L/F}
+bar defaults|A/{N/2}{N/3}{N/30}{N/0}{N/0}{C/N/W,W/N,W+/W,W+/N,N+/W,W/N}{C/U}{N/0}{N/0}
+popup defaults|A/{N/5}{N/8}{U/}{U/}{N/0}{N/0}{C/N/W,W/N,W+/W,W+/N,N+/W,W/N}{C/DAC4BFB3D9C4C0B3C3C4B4}{C/U}{L/F}
+bar lookup|A/{N/3}{N/1}{N/3}{N/1}{N/0}{N/1}{N/2}{N/3}{L/T}{C/U}{N/0}
+popup lookup|A/{N/3}{N/4}{N/3}{N/0}{N/3}{N/1}{N/3}{N/1}
+bar cells|A/{C/2046696C652020476F6E65202045}{C/707F707070707878787878787070}
+bar hit map|A/{N/0}{N/1}{N/1}{N/1}{N/1}{N/2}{N/2}{N/3}{N/0}
+bar selected cells|A/{C/2046696C652020476F6E65202045}{C/070F070707077878787878787070}
+disabled bar select|A/{N/1}{N/3}{N/0}
+bar wrap|A/{N/3}{N/0}{N/1}
+bar clear|N/0
+popup open|A/{L/T}{N/3}{N/3}{N/8}{N/10}{N/6}{N/3}
+popup edges|A/{N/-1}{N/-2}{N/-8}{N/1}{N/-4098}{N/3}{N/4}{N/-5}{N/0}
+popup border|A/{C/DAC4C4C4C4C4C4BF}{C/0707070707070707}
+popup disabled|A/{C/B320476F6E6520B3}{C/0778787878787807}
+popup separator|A/{C/C3C4C4C4C4C4C4B4}{C/0707070707070707}
+popup selected cells|A/{C/B3FB4F70656E20B3}{C/07070F0707070707}
+popup plain cells|A/{C/B3205175697420B3}{C/07707F7070707007}
+popup restored|A/{L/F}{N/0}{N/3}{A/{C/2020202020202020}{C/0707070707070707}}
+bar changed|A/{N/3}{C/&New}{C/&Yes}{C/E&xit}
+explicit bounds before open|A/{N/10}{N/12}{N/16}{N/30}{N/3}
+explicit bounds open|A/{N/10}{N/12}{N/15}{N/16}{N/3}{N/-4098}{N/4}{N/-6}
+oem accelerator|N/5

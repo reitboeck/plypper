@@ -1,0 +1,20 @@
+menu status|C/     Open file     
+action|A/{N/20}{C/&Open}{N/1}{C/}{C/}{C/           }{C/           }
+modal open|A/{N/20}{N/1}{N/1}{L/F}{N/0}{N/10}{N/20}
+screen restored|A/{C/under popup}{C/           }
+action|A/{N/30}{C/&Save}{N/2}{C/}{C/}{C/           }{C/           }
+modal nested|A/{N/30}{N/2}{N/1}{L/F}{L/F}
+action|A/{N/40}{C/&Run}{N/3}{C/}{C/}{C/           }{C/           }
+modal next bar|A/{N/40}{N/3}{N/0}
+modal escape|A/{N/-1}{N/3}{N/1}{L/F}
+action|A/{N/20}{C/&Open}{N/4}{C/cFirst}{C/zbc}{C/           }{C/         Ed}
+action|A/{N/20}{C/&Open}{N/5}{C/cFirst}{C/zbc}{C/           }{C/           }
+resume|A/{C/cFirst}{N/2}{N/0}{N/1}
+action|A/{N/30}{C/&Save}{N/6}{C/cFirst}{C/zbc}{C/           }{C/           }
+resume|A/{C/cFirst}{N/2}{N/0}{N/1}
+after read|A/{C/zyc}{L/F}{N/6}{L/T}{N/2}{N/1}{L/F}{L/F}{C/           }
+action|A/{N/20}{C/&Open}{N/7}{C/lCheck}{U/}{C/           }{C/           }
+readmodal result|A/{L/T}{C/qyc}{L/F}{N/7}{L/F}
+action|A/{N/50}{C/&Solo}{N/8}{C/}{C/}{C/           }{C/           }
+modal solo item|A/{N/50}{N/8}{L/T}{N/1}
+modal solo escape|A/{N/-1}{L/F}{N/0}

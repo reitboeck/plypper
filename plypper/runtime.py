@@ -16,6 +16,7 @@ from .basecls_mouse import BaseMouse, enable_driver, mouse_record_pointer
 from .blob import BLOB_FUNCTIONS
 from .browse import TBR_CONTINUE, TBR_EXCEPTION, TBR_EXIT, TBROWSE_KEY_METHODS, CallbackBrowse, TBColumn, TBrowse
 from .choice import achoice
+from .clipper_menu import ClipperMenu, MenuItem, menu_item, menu_modal, popup, run_shortcut, top_bar
 from .clipper_national import NATIONAL_FUNCTIONS
 from .clipper_mouse import CLIPPER_MOUSE_FUNCTIONS, HTCELL, HTCLIENT, LEFT_CLICK, MOUSE_EVENT_MASK, MOUSE_SELECTION_KEYS, ClipperMouse
 from .clipper_output import alert, device_output, device_picture, device_position, display_at, display_output, standard_output
@@ -536,6 +537,8 @@ class Runtime:
             function = TPC_FUNCTIONS[name]
         elif self.library_profile == "extend" and name in EXTEND_OVERRIDES:
             function = EXTEND_OVERRIDES[name]
+        elif self.library_profile == "dio4cl53" and name == "MENUITEM":
+            function = None
         else:
             function = BUILTINS.get(name)
         if function is not None:
@@ -819,7 +822,8 @@ class Runtime:
                 text_fields = all(isinstance(field, Get) for field in bound)
                 has_mouse = bool(self.event_mask & MOUSE_EVENT_MASK)
                 has_caption = text_fields and any(caption_shortcut(field.caption) for field in bound)
-                legacy_listbox = text_fields and not (has_message or has_mouse or has_caption) and any(
+                uses_get_reader = has_message or has_mouse or has_caption or isinstance(menu, ClipperMenu)
+                legacy_listbox = text_fields and not uses_get_reader and any(
                     isinstance(field.control, ControlHandle) and field.control.kind == "LISTBOX" for field in bound
                 ) and not any(
                     isinstance(field.reader, Block) and
@@ -830,7 +834,7 @@ class Runtime:
                     bound = [field.gui_field if field.gui_field is not None else field for field in bound]
                     if message is None:
                         message = self.read_message_options(None, None, None, None)
-                elif text_fields and (has_message or has_mouse or has_caption or any(
+                elif text_fields and (uses_get_reader or any(
                     isinstance(field.reader, Block) or field.gui_field is not None for field in bound
                 )):
                     if message is None:
@@ -2245,6 +2249,8 @@ class Runtime:
             if target:
                 field.exit_state = GE_SHORTCUT
                 self.form.navigation.next_get = target
+            elif self.apply_read_menu_key(menu, code, message):
+                return None
             if code in MOUSE_SELECTION_KEYS:
                 row, col = self.clipper_mouse.read_position()
                 hit = self.get_member(value, "HITTEST", [row, col])
@@ -2312,6 +2318,18 @@ class Runtime:
         direction = GE_MOUSEHIT if state.next_get else GE_NOEXIT
         self.member_reference(get, "EXITSTATE", None).assign(direction)
 
+    def apply_read_menu_key(self, menu, code, message):
+        if not isinstance(menu, ClipperMenu):
+            return False
+        if code in MOUSE_SELECTION_KEYS:
+            position = menu.hit_test(*self.clipper_mouse.read_position()) if menu.bar else 0
+        else:
+            position = menu.accel(code)
+        if position > 0:
+            menu_modal(self, menu, position, *(message[1:5] if self.get_message_enabled(message) else ()))
+            return True
+        return code not in MOUSE_SELECTION_KEYS and run_shortcut(self, menu, code) is not None
+
     def apply_control_get_key(self, get=None, control=None, fields=None, code=None, menu=None, message=None, *, browse):
         if type(code) not in NUMERIC_TYPES:
             return
@@ -2323,6 +2341,8 @@ class Runtime:
         if target:
             self.member_reference(get, "EXITSTATE", None).assign(GE_SHORTCUT)
             self.form.navigation.next_get = target
+        elif self.apply_read_menu_key(menu, code, message):
+            return
         if not browse and code:
             kind = self.get_member(control, "CLASSNAME", [])
             if isinstance(control, ControlHandle):
@@ -3228,7 +3248,7 @@ class Runtime:
         return instance if result is native else result
 
     def member_reference(self, owner, name, scope):
-        if isinstance(owner, (Get, ControlHandle)):
+        if isinstance(owner, (Get, ControlHandle, ClipperMenu, MenuItem)):
             return Accessor(lambda: owner.get(name), lambda value: owner.set(name, value))
         if isinstance(owner, SuperObject):
             definition = owner.definition
@@ -3301,6 +3321,12 @@ class Runtime:
     def get_member(self, owner, name, args=None, scope=None):
         if isinstance(owner, Get):
             return owner.get(name) if args is None else owner.send(name, args, self.terminal)
+        if isinstance(owner, (ClipperMenu, MenuItem)):
+            try:
+                return owner.send(name, args or (), self.terminal)
+            except KeyError:
+                return self.signal_error(name[:10], 1004, [owner, *(args or ())],
+                                         description="No exported method", gencode=13)
         if isinstance(owner, ControlHandle):
             try:
                 return owner.send(name, args or (), self.terminal)
@@ -3597,6 +3623,10 @@ BUILTINS = {
     "COUNTGETS": lambda vm: len(vm.tools_get_list()),
     "CURRENTGET": lambda vm: vm.form.active_index,
     "READMODAL": Runtime.read_modal,
+    "TOPBAR": lambda vm, *args: top_bar(*args),
+    "POPUP": lambda vm, *args: TPC_FUNCTIONS["POPUP"](vm, *args) if args and isinstance(args[0], str) else popup(*args),
+    "MENUITEM": menu_item,
+    "MENUMODAL": menu_modal,
     "READFORMAT": Runtime.read_format,
     "READSTATS": Runtime.read_stats,
     "__SETFORMAT": Runtime.set_format,

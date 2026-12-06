@@ -53,3 +53,36 @@ class ClipperMouseTests(unittest.TestCase):
             program = link(compile_module(source, (), [], ()), BUILTIN_NAMES)
         runtime = Runtime(program, terminal)
         self.assertEqual(runtime.invoke("MAIN", []), ["abcXef", "Y23", "Status"])
+
+    def test_read_menu_routes_pointer_events_and_resumes_editing(self):
+        terminal = Terminal()
+        terminal.injected_keys.extend((
+            ("z", 122),
+            GraphicsPointer(8 * 8, 1 * 8, 1),
+            GraphicsPointer(8 * 8, 1 * 8, 0),
+            ("down", 24),
+            GraphicsPointer(8 * 8, 3 * 8, 1),
+            GraphicsPointer(8 * 8, 3 * 8, 0),
+            ("y", 121),
+            ("enter", 13),
+            ("esc", 27),
+        ))
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "main.prg"
+            source.write_text(
+                'FUNCTION Main()\n'
+                'LOCAL GetList := {}, cText := "abc", nAction := 0\n'
+                'LOCAL oBar := TopBar(1,6,40), oMenu := PopUp()\n'
+                'oBar:AddItem(MenuItem("&File",oMenu))\n'
+                'oMenu:AddItem(MenuItem("&Open",{|o| nAction := o:ID},,,7))\n'
+                'oBar:Display()\n'
+                'SET EVENTMASK TO 134\n'
+                'SET CONFIRM ON\n'
+                '@ 12,12 GET cText\n'
+                'READ MENU oBar\n'
+                'RETURN {cText,nAction,oMenu:IsOpen()}\n',
+                encoding="ascii",
+            )
+            program = link(compile_module(source, (), [], ()), BUILTIN_NAMES)
+        runtime = Runtime(program, terminal)
+        self.assertEqual(runtime.invoke("MAIN", []), ["zyc", 7, False])

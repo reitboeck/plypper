@@ -240,6 +240,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 276 · CLIPPER · Maustreffer und Navigation im TBrowse](fall276/README.de.md)
 - [Fall 277 · CLIPPER · Mauspositionierung in Text-GETs](fall277/README.de.md)
 - [Fall 278 · CLIPPER · Maus und beschriftete Tastenkürzel im Text-READ](fall278/README.de.md)
+- [Fall 279 · CLIPPER · TopBarMenu, PopUpMenu und MenuItem](fall279/README.de.md)
+- [Fall 280 · CLIPPER · READ MENU und MenuModal()](fall280/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

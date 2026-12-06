@@ -240,6 +240,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 276 · CLIPPER · Mouse hits and navigation in TBrowse](fall276/README.md)
 - [Case 277 · CLIPPER · Mouse positioning in text GETs](fall277/README.md)
 - [Case 278 · CLIPPER · Mouse and caption shortcuts in a text READ](fall278/README.md)
+- [Case 279 · CLIPPER · TopBarMenu, PopUpMenu, and MenuItem](fall279/README.md)
+- [Case 280 · CLIPPER · READ MENU and MenuModal()](fall280/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples
