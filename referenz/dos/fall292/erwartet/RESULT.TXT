@@ -1,0 +1,4 @@
+before|2|2|1|1|1|closed|under the list
+opened|2|2|1|1|1|open|Line  1       
+dragged|2|2|16|17.88|3|open|Line 16       
+after|16|16|16|17.88|3|closed|under the list

@@ -5,7 +5,7 @@ from decimal import Decimal
 from .clipper_mouse import HTCAPTION, HTCLIENT, HTNOWHERE, LEFT_RELEASE, MOUSE_MOVE_AND_LEFT_RELEASE
 from .get_controls import ControlHandle, RECTANGLE_BORDERS
 from .listbox import ListBox, listbox_colors
-from .numeric import FormattedNumber, NUMERIC_TYPES, rounded_number
+from .numeric import FormattedNumber, NUMERIC_TYPES
 from .scrollbar import (HTSCROLLBLOCKDEC, HTSCROLLBLOCKINC, HTSCROLLTHUMBDRAG, HTSCROLLUNITDEC, HTSCROLLUNITINC,
                         SCROLL_VERTICAL, ScrollBar)
 from .terminal import KEY_CODES, color_attribute, color_text
@@ -198,7 +198,7 @@ class ListBoxControl(ControlHandle):
         else:
             return self.current
         item = self.item(position)
-        if item is None or position == self.current:
+        if item is None or (position == self.current and not character):
             return self.current
         self.current = position
         if isinstance(self.buffer, str) or (self.buffer is None and character):
@@ -216,12 +216,24 @@ class ListBoxControl(ControlHandle):
             self.select(self.current + direction, screen)
             self.evaluate(self.state)
 
+    @property
+    def list_page(self):
+        return max(0, self.bottom - self.list_top - 1)
+
+    def set_scroll_current(self, position):
+        bar = self.scroll_bar
+        scrollable = len(self.items) - self.list_page
+        current = position
+        if scrollable > 0:
+            current += Decimal((self.list_page - bar.bar_length) * (position - 1)) / scrollable
+        bar.set("CURRENT", FormattedNumber(current, self.vm.decimal_places))
+
     def set_first_visible(self, position, screen):
         if position == self.top_item:
             return
         self.top_item = position
         if self.scroll_bar is not None:
-            self.scroll_bar.set("CURRENT", rounded_number(position, self.vm.decimal_places))
+            self.set_scroll_current(position)
             self.scroll_bar.update(screen, paint=self.is_open)
 
     def scroll(self, action, screen):
@@ -230,7 +242,7 @@ class ListBoxControl(ControlHandle):
         if action == HTSCROLLTHUMBDRAG:
             self.drag_thumb(screen)
             return
-        page = self.scroll_bar.bar_length
+        page = self.list_page
         shift = {HTSCROLLUNITDEC: -1, HTSCROLLUNITINC: 1, HTSCROLLBLOCKDEC: -page, HTSCROLLBLOCKINC: page}.get(action)
         if shift is not None and self.items:
             limit = max(1, len(self.items) - page + 1)
@@ -245,8 +257,7 @@ class ListBoxControl(ControlHandle):
 
         previous_row = mouse.position[0]
         page = bar.bar_length
-        list_page = max(0, self.bottom - self.list_top - 1)
-        scrollable = len(self.items) - list_page
+        scrollable = len(self.items) - self.list_page
         while self.vm.inkey(0, MOUSE_MOVE_AND_LEFT_RELEASE) != LEFT_RELEASE:
             if page < 2 or scrollable <= 0:
                 continue
@@ -262,9 +273,7 @@ class ListBoxControl(ControlHandle):
             position = min(scrollable + 1, max(1, self.top_item + int(target - bar.current)))
             if position != self.top_item:
                 self.top_item = position
-                # A separately sized bar scales Current over its own page, not the list's page.
-                current = position + Decimal((list_page - page) * (position - 1)) / scrollable
-                bar.set("CURRENT", FormattedNumber(current, self.vm.decimal_places))
+                self.set_scroll_current(position)
                 bar.position_thumb()
                 self.display(screen)
 
@@ -290,7 +299,8 @@ class ListBoxControl(ControlHandle):
                 item = self.item(self.current)
                 text = item[0] if item is not None else ""
                 width = max(0, self.right - self.left)
-                ListBox.write(screen, self.top, self.left, text[:width].ljust(width), colors[3 if self.focused else 1])
+                header_color = colors[3 if self.focused and not self.is_open else 1]
+                ListBox.write(screen, self.top, self.left, text[:width].ljust(width), header_color)
                 ListBox.write(screen, self.top, self.right, "\x1f", colors[7])
             if self.is_open:
                 self.display_items(screen, colors)

@@ -1,0 +1,28 @@
+short|A/{N/3}{N/12}{N/2}{C/B}{C/U}{C/LISTBOX}{N/2}{N/2}{N/1}{L/F}{L/T}{N/2}{C/}{N/3}{N/12}{C/}{C/W/N,W+/N,W+/N,N/W,W/N,W/N,W+/N,W/N}{U/}{C/DA07C407C407C407C407C407C407}{C/4F076E0765072007200720072007}
+forced|A/{N/3}{N/31}{N/2}{C/B}{C/B}{C/LISTBOX}{N/2}{N/2}{N/1}{L/F}{L/T}{N/2}{C/}{N/3}{N/31}{C/}{C/W/N,W+/N,W+/N,N/W,W/N,W/N,W+/N,W/N}{C/forced}{C/DA07C407C407C407C407C407C407}{C/4F076E0765072007200720072007}
+bar|A/{N/4}{N/7}{N/45}{N/2}{N/2}{N/1}{N/2}{C/N/W,N/W}
+long without bar|A/{N/10}{N/12}{N/9}{C/B}{C/U}{C/LISTBOX}{N/9}{N/9}{N/6}{L/F}{L/T}{N/12}{C/}{N/10}{N/12}{C/}{C/W/N,W+/N,W+/N,N/W,W/N,W/N,W+/N,W/N}{U/}{C/DA07C407C407C407C407C407C407}{C/4C0769076E076507200720073607}
+drop|A/{N/10}{N/31}{N/7}{C/B}{C/U}{C/LISTBOX}{N/7}{N/7}{N/4}{L/T}{L/F}{N/12}{C/&Choose}{N/10}{N/25}{C/Pick a line}{C/W/N,W+/N,W+/N,N/W,W/N,W/N,W+/N,W/N}{U/}{C/4C0F690F6E0F650F200F200F370F}{C/2007200720072007200720072007}
+opened|A/{N/10}{N/31}{N/7}{C/B}{C/U}{C/LISTBOX}{N/7}{N/7}{N/4}{L/T}{L/T}{N/12}{C/&Choose}{N/10}{N/25}{C/Pick a line}{C/W/N,W+/N,W+/N,N/W,W/N,W/N,W+/N,W/N}{U/}{C/4C0F690F6E0F650F200F200F370F}{C/C407C407C407C407C407C407C407}
+closed|A/{N/10}{N/31}{N/7}{C/B}{C/U}{C/LISTBOX}{N/7}{N/7}{N/4}{L/T}{L/F}{N/12}{C/&Choose}{N/10}{N/25}{C/Pick a line}{C/W/N,W+/N,W+/N,N/W,W/N,W/N,W+/N,W/N}{U/}{C/4C0F690F6E0F650F200F200F370F}{C/2007200720072007200720072007}
+standard line|A/{N/2}{N/2.25}{N/1}
+standard page down|A/{N/6}{N/7.25}{N/2}
+standard page up|A/{N/2}{N/2.25}{N/1}
+dropdown line|A/{N/2}{N/2.25}{N/1}
+dropdown page down|A/{N/6}{N/7.25}{N/2}
+dropdown page up|A/{N/2}{N/2.25}{N/1}
+state|A/{N/1}{C/B}{C/4202}
+char start|A/{N/17}{N/16}{C/B}{C/B}{C/B}{C/LISTBOX}{N/2}{C/B}{N/1}{L/T}{L/F}{N/5}{C/&Code}{N/17}{N/12}{C/Pick a code}{C/B/N,G/N,BG/N,R/N,RB/N,GR/N,W/N,N/W}{U/}{C/4202650274026102200220022002}{C/2007200720072007200720072007}
+bar|A/{N/19}{N/23}{N/30}{N/3}{N/5}{N/1}{N/1}{C/N/W,N/W}
+when|N/1
+state|A/{N/2}{C/B}{C/4202}
+focus|N/1
+state|A/{N/3}{C/B}{C/4702}
+state|A/{N/4}{C/B}{C/4702}
+valid|N/1
+state|A/{N/5}{C/C}{C/4702}
+focus|N/2
+char result|A/{N/17}{N/16}{C/C}{C/B}{C/B}{C/LISTBOX}{N/3}{C/C}{N/1}{L/T}{L/F}{N/5}{C/&Code}{N/17}{N/12}{C/Pick a code}{C/B/N,G/N,BG/N,R/N,RB/N,GR/N,W/N,N/W}{U/}{C/470261026D026D02610220022002}{C/2007200720072007200720072007}
+bar|A/{N/19}{N/23}{N/30}{N/3}{N/5}{N/1}{N/1}{C/N/W,N/W}
+read|A/{C/C}{N/2}{N/5}{N/1}{N/1}{L/T}
+short dropdown color|A/{C/LISTBOX}{N/1001}{C/}{N/1}

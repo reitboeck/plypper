@@ -805,6 +805,49 @@ class Runtime:
             self.form.show_range_message(f"Range: {first} - {last}")
         return False
 
+    def make_listbox_get(self, fields, bounds, target, items, name, settings):
+        screen = self.terminal
+        row, col, bottom, right = bounds
+        screen.cursor(row, col)
+        control = ListBoxControl(self, *bounds, settings.get("DROPDOWN", False))
+        for item in items:
+            control.change_item("ADDITEM", item[:2] if isinstance(item, list) else [item])
+        if settings.get("SCROLLBAR"):
+            bar = scrollbar(self, control.list_top + 1, bottom - 1, right)
+            bar.set("TOTAL", len(control.items))
+            bar.position_thumb()
+            control.set("VSCROLL", bar)
+        caption = settings.get("CAPTION")
+        if isinstance(caption, str):
+            control.set("CAPTION", caption)
+            control.set("CAPCOL", col - len(caption.replace("&", "", 1)))
+        if "MESSAGE" in settings:
+            control.set("MESSAGE", settings["MESSAGE"])
+        color = settings.get("COLOR")
+        if color is not None:
+            components = len(color.split(",")) if isinstance(color, str) else 0
+            if components == 7 and not control.drop_down:
+                color += "," + color_text(screen.standard)
+            elif components != 8:
+                return self.signal_error("", 1001, [color], subsystem="LISTBOX")
+            control.set("COLORSPEC", color)
+        control.set("FBLOCK", settings.get("FOCUS"))
+        control.set("SBLOCK", settings.get("STATE"))
+        initial = target.value
+        if isinstance(initial, str) and not control.find(initial, 1, True, True, data=True):
+            initial = None
+        control.select(initial, screen)
+        subscripts = getattr(target, "subscripts", ())
+        get = Get(row, col, target, None, settings.get("VALID"), settings.get("WHEN"), dates=self.dates,
+                  name=name, reader=CONTROL_READERS["GUIREADER"], control=control,
+                  subscript=[int(index) for index in subscripts] if subscripts else None, defer_value=True)
+        fields.append(get)
+        if "SEND" in settings:
+            self.eval(settings["SEND"], get)
+        if "GUISEND" in settings:
+            self.eval(settings["GUISEND"], get.control)
+        self.get_member(get.control, "DISPLAY", [])
+
     def read_get_fields(self, fields, save=False, *, start=None, line=0, menu=None, message=None):
         if self.inspection_steps is not None:
             raise RuntimeFault("Class(y) inspector methods cannot read keyboard input")
@@ -838,8 +881,10 @@ class Runtime:
                 legacy_listbox = text_fields and not uses_get_reader and any(
                     isinstance(field.control, ControlHandle) and field.control.kind == "LISTBOX" for field in bound
                 ) and not any(
-                    isinstance(field.reader, Block) and
-                    all(field.reader is not reader for reader in CONTROL_READERS.values()) for field in bound
+                    isinstance(field.control, ListBoxControl) or (
+                        isinstance(field.reader, Block) and
+                        all(field.reader is not reader for reader in CONTROL_READERS.values())
+                    ) for field in bound
                 )
                 if legacy_listbox:
                     # Preserve the numeric binding and UPDATED() behavior of keyboard-only listbox READs.
@@ -1209,14 +1254,23 @@ class Runtime:
                     self.form.add(self.get_list(locals_), row, col, target, picture, valid, when, name, color,
                                   message=message, caption=caption)
                 case "MAKE_LISTBOX_GET":
-                    color, caption, when, valid, items, target = (stack.pop() for _ in range(6))
+                    if len(operands) > 1:
+                        keys = operands[1]
+                        settings = dict(zip(keys, reversed([stack.pop() for _ in keys])))
+                    else:
+                        settings = dict(zip(("COLOR", "CAPTION", "WHEN", "VALID"), (stack.pop() for _ in range(4))))
+                    items, target = stack.pop(), stack.pop()
                     bounds = tuple(int(require_number(value)) for value in stack[-4:])
                     del stack[-4:]
+                    fields = self.get_list(locals_)
                     if not isinstance(items, list) or not items:
                         self.array_get(items, 1)
-                    get = self.form.add_listbox(self.get_list(locals_), bounds, target, items, valid, when,
-                                                operands[0], caption, color)
-                    get.reader = CONTROL_READERS["GUIREADER"]
+                    if len(operands) > 1:
+                        self.make_listbox_get(fields, bounds, target, items, operands[0], settings)
+                    else:
+                        get = self.form.add_listbox(fields, bounds, target, items, settings["VALID"], settings["WHEN"],
+                                                    operands[0], settings["CAPTION"], settings["COLOR"])
+                        get.reader = CONTROL_READERS["GUIREADER"]
                 case "MAKE_GUI_GET":
                     kind, name, count, settings = operands
                     values = [stack.pop() for _ in settings][::-1]

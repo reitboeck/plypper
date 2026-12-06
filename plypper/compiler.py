@@ -828,7 +828,7 @@ class RoutineCompiler:
             self.code[binding_start:] = self.reference_code(self.code, binding_start, tokens.location)
         return bound_name or "".join(spell(token) for token in tokens.items[binding_offset:tokens.offset])
 
-    def get_clauses(self, tokens, allowed):
+    def get_clauses(self, tokens, allowed, *, flags=(), send_to=(), callbacks=()):
         clauses = {}
         while tokens.peek().kind == "name":
             word = tokens.peek().value
@@ -839,6 +839,12 @@ class RoutineCompiler:
             tokens.take()
             if kind in clauses or (kind == "RANGE" and "VALID" in clauses):
                 raise CompileError(tokens.location)
+            if kind in flags:
+                clauses[kind] = [["CONST", True]]
+                continue
+            if kind in send_to:
+                clauses[kind] = [self.get_send_block(tokens)]
+                continue
             body = []
             self.expression(tokens, body, self.locals)
             if kind == "RANGE":
@@ -847,10 +853,21 @@ class RoutineCompiler:
                 check = [["GET_LOCAL", "<GET>"], ["CONST", None], *body, ["CALL", "RANGECHECK", 4], ["RETURN"]]
                 clauses["VALID"] = [["CLOSURE", ["<GET>"], check]]
                 continue
-            if kind in ("VALID", "WHEN"):
-                body = [["CLOSURE", [], [*body, ["RETURN"]]]]
+            if kind in ("VALID", "WHEN", *callbacks):
+                if not (callbacks and len(body) == 1 and body[0][0] == "CLOSURE"):
+                    body = [["CLOSURE", [], [*body, ["RETURN"]]]]
             clauses[kind] = body
         return clauses
+
+    def get_send_block(self, tokens):
+        receiver = "<GET RECEIVER>"
+        body = [["GET_LOCAL", receiver]]
+        lexical = self.locals | {receiver}
+        self.emit_member(tokens, body, lexical)
+        self.members(tokens, body, lexical, None)
+        if tokens.peek().value in ASSIGNMENTS or tokens.peek().value == "=":
+            self.assignment(tokens, body, lexical, 0, ASSIGNMENTS.get(tokens.take()))
+        return ["CLOSURE", [receiver], [*body, ["RETURN"]]]
 
     def listbox_statement(self, tokens):
         self.expression(tokens, self.code, self.locals)
@@ -865,11 +882,20 @@ class RoutineCompiler:
             return
         tokens.expect("LISTBOX")
         self.expression(tokens, self.code, self.locals)
-        allowed = ("VALID", "WHEN", "CAPTION", "COLOR")
-        clauses = self.get_clauses(tokens, allowed)
-        for clause in allowed:
-            self.code.extend(clauses.get(clause, [["CONST", None]]))
-        self.code.append(["MAKE_LISTBOX_GET", binding_name])
+        basic = ("VALID", "WHEN", "CAPTION", "COLOR")
+        flags = ("DROPDOWN", "SCROLLBAR")
+        send_to = ("SEND", "GUISEND")
+        callbacks = ("FOCUS", "STATE")
+        extended = (*flags, *send_to, *callbacks, "MESSAGE")
+        clauses = self.get_clauses(tokens, (*basic, *extended), flags=flags, send_to=send_to, callbacks=callbacks)
+        if any(clause in clauses for clause in extended):
+            for value in clauses.values():
+                self.extend_expression(value)
+            self.code.append(["MAKE_LISTBOX_GET", binding_name, list(clauses)])
+        else:
+            for clause in basic:
+                self.extend_expression(clauses.get(clause, [["CONST", None]]))
+            self.code.append(["MAKE_LISTBOX_GET", binding_name])
 
     def gui_get(self, tokens, kind, name, coordinates):
         if coordinates == 4:
@@ -1513,11 +1539,14 @@ class RoutineCompiler:
             else:
                 get_indexes = None
                 tokens.expect(":")
-                name = tokens.take("name")
-                if tokens.accept("("):
-                    code.append(["CALL_MEMBER", name, self.arguments(tokens, code, lexical, ")")])
-                else:
-                    code.append(["GET_MEMBER", name])
+                self.emit_member(tokens, code, lexical)
+
+    def emit_member(self, tokens, code, lexical):
+        name = tokens.take("name")
+        if tokens.accept("("):
+            code.append(["CALL_MEMBER", name, self.arguments(tokens, code, lexical, ")")])
+        else:
+            code.append(["GET_MEMBER", name])
 
     def call(self, name, tokens, code, lexical):
         tokens.expect("(")

@@ -252,6 +252,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 288 · CLIPPER · Aufklappbare ListBox](fall288/README.de.md)
 - [Fall 289 · CLIPPER · ScrollBar und das Scrollen einer ListBox](fall289/README.de.md)
 - [Fall 290 · CLIPPER · Schieber einer ListBox ziehen](fall290/README.de.md)
+- [Fall 291 · CLIPPER · ListBox-GET-Klauseln im Textmodus](fall291/README.de.md)
+- [Fall 292 · CLIPPER · Mausbedienung eines ListBox-GETs](fall292/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

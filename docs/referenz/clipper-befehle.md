@@ -116,7 +116,7 @@ Common scope clauses are `ALL`, `REST`, `NEXT n`, `RECORD n`, `FOR`, and `WHILE`
 | `@ Top, Left CLEAR TO Bottom, Right` | Clears cells in the region using the current text color and positions the cursor. |
 | `@ Row, Column GET Variable [PICTURE Mask] [WHEN Expression] [VALID Expression]` | Registers a field for the next `READ`. `WHEN` controls entry to the field, and `VALID` controls whether it can be left. With `RANGE Lower,Upper` a changed value must fall within the inclusive limits. |
 | `@ … GET Variable CHECKBOX …` | Binds a logical value to an interactive checkbox. |
-| `@ … GET Variable LISTBOX aItems` | Binds a position or a character value to a visible list. |
+| `@ … GET Variable LISTBOX aItems` | Binds a position or a character value to a visible list. Supports `DROPDOWN`, `SCROLLBAR` and mouse input during `READ`. [Case 291](../../referenz/dos/fall291/README.md) · [Case 292](../../referenz/dos/fall292/README.md) |
 | `@ … GET Variable PUSHBUTTON …` | Registers a button for a text form. The verified profile includes keyboard operation and `STATE`. |
 | `@ … GET Variable RADIOGROUP …` | Registers a keyboard-operated group. |
 | `@ … GET Variable TBROWSE …` | Binds a browse object to the form. The DOS comparison covers keyboard navigation. |
