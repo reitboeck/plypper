@@ -1,0 +1,20 @@
+up|A/{N/0}{N/1}{N/0}
+down|A/{N/0}{N/1}{N/0}
+page down|A/{N/0}{N/1}{N/0}
+control home|A/{N/0}{N/1}{N/0}
+tab|A/{N/2}{N/1}{N/0}
+backtab|A/{N/1}{N/1}{N/0}
+enter|A/{N/5}{N/1}{N/0}
+control end|A/{N/6}{N/1}{N/0}
+escape|A/{N/7}{N/1}{N/0}
+escape disabled|A/{N/0}{N/1}{N/0}
+bound tab|L/F
+tab intercepted|A/{N/0}{N/1}{N/0}
+browse VALID|L/F
+target WHEN|L/F
+browse shortcut|A/{N/9}{N/1}{N/2}
+browse VALID|L/F
+target WHEN|L/F
+browse shortcut rejected|A/{N/0}{N/1}{N/0}
+target VALID|L/F
+wrap-around shortcut|A/{N/9}{N/1}

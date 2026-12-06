@@ -175,6 +175,8 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `GETREADER(oGet [, aGetList [, oMenu [, aMeldung]]])` | Bearbeitet ein einzelnes Text-GET. Ein Block in `Get:Reader` kann die Standardbearbeitung aufrufen. [DOS-Vergleich](../../referenz/dos/fall261/README.de.md) · [Eigene Reader](../../referenz/dos/fall262/README.de.md) |
 | `GUIPREVALIDATE(oGet, oControl [, aMeldung])` | Führt WHEN aus und setzt den Abschlusscode des GUI-GETs. Auch als `GUIPREVALI()` exportiert. [Fall 267](../../referenz/dos/fall267/README.de.md) · [Fall 268](../../referenz/dos/fall268/README.de.md) |
 | `GUIPOSTVALIDATE(oGet, oControl [, aMeldung])` | Übernimmt den Wert des Steuerelements und führt VALID aus. Auch als `GUIPOSTVAL()` exportiert. [Fall 267](../../referenz/dos/fall267/README.de.md) · [Fall 268](../../referenz/dos/fall268/README.de.md) |
+| `GUIAPPLYKEY(oGet, oControl, aGetList, nTaste [, oMenu [, aMeldung]])` | Wendet ein Tastaturereignis auf ein GUI-GET an. Auch als `GUIAPPLYKE()` exportiert. [Fall 269](../../referenz/dos/fall269/README.de.md) |
+| `TBAPPLYKEY(oGet, oBrowse, aGetList, nTaste [, oMenu [, aMeldung]])` | Verarbeitet GET-Abschlusstasten und Alt-Kürzel bei einem TBrowse. [Fall 270](../../referenz/dos/fall270/README.de.md) |
 | `SHOWGETMSG(oGet, aMeldung)` | Zeigt die Meldung des GETs oder Steuerelements zentriert in der Text-Statuszeile an. [Fall 263](../../referenz/dos/fall263/README.de.md) |
 | `ERASEGETMSG(oGet, aMeldung)` | Stellt den vom aktiven READ gespeicherten Meldungsbereich wieder her. Auch als `ERASEGETMS()` exportiert. [Fall 264](../../referenz/dos/fall264/README.de.md) |
 | `SETKEY(nTaste [, bAktion])` | Liest bzw. ändert die Zuordnung eines Tastencodes. `NIL` als zweites Argument löscht sie. |

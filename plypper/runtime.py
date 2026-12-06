@@ -32,8 +32,9 @@ from .file_io import (
     DirectoryTools, FileCopies, FileHandles, FileSearch, binary_to_integer, delete_files, file_check,
     erase_file, file_exists, file_valid, integer_to_binary, move_file, rename_file, set_file_attributes, set_file_datetime, true_name,
 )
-from .forms import GE_ENTER, GE_ESCAPE, GE_NOEXIT, GE_WHEN, GET_KEY_EXITS, GET_KEY_METHODS, Form, Get, GetBinding
-from .get_controls import ControlHandle, GetControl, RadioButton
+from .forms import (GE_ENTER, GE_ESCAPE, GE_NOEXIT, GE_SHORTCUT, GE_WHEN, GET_KEY_EXITS, GET_KEY_METHODS,
+                    TBROWSE_GET_EXIT_KEYS, Form, Get, GetBinding)
+from .get_controls import CAPTION_SHORTCUTS, ControlHandle, GetControl, RadioButton, caption_shortcut
 from .flipper import BIOS_MODE, FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper, GraphicsScreen
 from .memo import MemoText, character_value
 from .memoedit import memoedit
@@ -2191,6 +2192,62 @@ class Runtime:
             if operation is not None:
                 self.signal_error(operation, 1004, [value], description="No exported method", gencode=13)
 
+    def get_caption_target(self, fields, code, message):
+        letter = CAPTION_SHORTCUTS.get(code)
+        position = self.form.navigation.position
+        if letter is None or not isinstance(fields, list) or type(position) not in NUMERIC_TYPES:
+            return 0
+        index = int(position) - 1
+        if not 0 <= index < len(fields):
+            return 0
+        for offset in range(1, len(fields)):
+            target = (index + offset) % len(fields)
+            candidate = fields[target]
+            control = self.get_member(candidate, "CONTROL")
+            has_control = self.valtype(control) == "O"
+            source = control if has_control and self.get_member(control, "CLASSNAME", []) != "TBROWSE" else candidate
+            if caption_shortcut(self.get_member(source, "CAPTION")) != letter:
+                continue
+            current = fields[index]
+            current_control = self.get_member(current, "CONTROL")
+            if self.valtype(current_control) == "O":
+                accepted = self.gui_post_validate(current, current_control, message, assigned=False)
+            else:
+                accepted = self.validate_get(current, message, before=False)
+            if not accepted:
+                return 0
+            if has_control:
+                allowed = self.gui_pre_validate(candidate, control, message)
+            else:
+                allowed = self.validate_get(candidate, message, before=True)
+            return target + 1 if allowed else 0
+        return 0
+
+    def apply_control_get_key(self, get=None, control=None, fields=None, code=None, menu=None, message=None, *, browse):
+        if type(code) not in NUMERIC_TYPES:
+            return
+        code = int(code)
+        binding = self.set_key(code)
+        if binding is not None and self.get_do_set_key(binding, get):
+            return
+        target = self.get_caption_target(fields, code, message)
+        if target:
+            self.member_reference(get, "EXITSTATE", None).assign(GE_SHORTCUT)
+            self.form.navigation.next_get = target
+        if not browse and code:
+            kind = self.get_member(control, "CLASSNAME", [])
+            if isinstance(control, ControlHandle):
+                code = control.apply_key(code, self.terminal)
+                if kind in ("LISTBOX", "RADIOGROUP") and type(self.get_member(get, "VARGET", [])) in NUMERIC_TYPES:
+                    self.get_member(get, "VARPUT", [control.get("VALUE")])
+        if browse and code not in TBROWSE_GET_EXIT_KEYS:
+            return
+        direction = GET_KEY_EXITS.get(code)
+        if code == KEY_CODES["esc"] and self.form.escape:
+            direction = GE_ESCAPE
+        if direction is not None:
+            self.member_reference(get, "EXITSTATE", None).assign(direction)
+
     def get_do_set_key(self, block=None, value=None, *_):
         field = value.native if isinstance(value, ClassInstance) else value
         if not isinstance(field, Get):
@@ -3375,6 +3432,9 @@ BUILTINS = {
     "GUIPREVALI": lambda vm, *args: vm.validate_gui_get(*args, before=True),
     "GUIPOSTVALIDATE": lambda vm, *args: vm.validate_gui_get(*args, before=False),
     "GUIPOSTVAL": lambda vm, *args: vm.validate_gui_get(*args, before=False),
+    "GUIAPPLYKEY": lambda vm, *args: vm.apply_control_get_key(*args, browse=False),
+    "GUIAPPLYKE": lambda vm, *args: vm.apply_control_get_key(*args, browse=False),
+    "TBAPPLYKEY": lambda vm, *args: vm.apply_control_get_key(*args, browse=True),
     "GETAPPLYKEY": Runtime.get_apply_key,
     "GETAPPLYKE": Runtime.get_apply_key,
     "GETDOSETKEY": Runtime.get_do_set_key,

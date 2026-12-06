@@ -3,8 +3,9 @@
 from dataclasses import dataclass
 
 from .browse import TBrowse
+from .choice import letter_selection
 from .numeric import NUMERIC_TYPES
-from .terminal import KEY_CODES, color_attribute
+from .terminal import ALT_LETTER_SCANS, KEY_CODES, color_attribute
 
 
 @dataclass(frozen=True)
@@ -18,6 +19,14 @@ class RadioButton:
 BROWSE_KEYS = {KEY_CODES[key]: key.upper() for key in (
     "up", "down", "left", "right", "home", "end", "pageup", "pagedown",
 )}
+CAPTION_SHORTCUTS = {
+    **{scan + 256: letter for letter, scan in ALT_LETTER_SCANS.items()},
+    **dict(enumerate("1234567890", 376)),
+}
+
+
+def caption_shortcut(caption):
+    return caption.partition("&")[2][:1].casefold() if isinstance(caption, str) else ""
 
 
 class ControlHandle:
@@ -36,6 +45,8 @@ class ControlHandle:
             return self.kind
         if name == "MESSAGE":
             return self.message
+        if name == "CAPTION":
+            return self.field.caption or ""
         if name == "VALUE" and self.choices:
             return self.selection + 1
         if name == "BUFFER":
@@ -54,7 +65,9 @@ class ControlHandle:
     def send(self, name, args, screen):
         if name == "SELECT" and args:
             self.selection = self.select_position(args[0])
-        if name in ("SELECT", "DISPLAY"):
+        if name in ("SETFOCUS", "KILLFOCUS"):
+            self.focused = name == "SETFOCUS"
+        if name in ("SELECT", "DISPLAY", "SETFOCUS", "KILLFOCUS"):
             if self.kind == "LISTBOX":
                 self.field.scroll_to(self.selection)
             self.field.paint(screen, self.selection, focused=self.focused)
@@ -62,6 +75,46 @@ class ControlHandle:
         if args:
             self.set(name, args[0])
         return self.get(name)
+
+    def apply_key(self, code, screen):
+        if self.choices:
+            return self.apply_selection_key(code, screen)
+        if self.kind == "CHECKBOX" and code == 32:
+            self.selection = not self.selection
+            self.send("DISPLAY", (), screen)
+            self.run_state_block()
+        elif self.kind == "PUSHBUTTON" and code in (32, KEY_CODES["enter"]):
+            if self.focused:
+                self.run_state_block()
+            if code == KEY_CODES["enter"]:
+                return 0
+        return code
+
+    def run_state_block(self):
+        if self.field.state is not None:
+            self.field.evaluate(self.field.state)
+
+    def apply_selection_key(self, code, screen):
+        position = self.selection
+        if code in (KEY_CODES["up"], KEY_CODES["down"]):
+            if self.focused:
+                step = 1 if code == KEY_CODES["down"] else -1
+                position += step
+                if self.kind == "RADIOGROUP":
+                    position %= len(self.choices)
+                else:
+                    position = min(max(position, 0), len(self.choices) - 1)
+            code = 0
+        elif self.kind == "LISTBOX" and code != 32:
+            position = letter_selection(self.field.labels, self.field.searchable, position, code & 0xFF)
+        elif self.kind == "RADIOGROUP" and 32 <= code <= 255:
+            letter = bytes((code,)).decode("cp437").casefold()
+            position = next((index for index, button in enumerate(self.field.buttons)
+                             if caption_shortcut(button.caption) == letter), position)
+        if position != self.selection:
+            self.selection = position
+            self.send("DISPLAY", (), screen)
+        return code
 
 
 class GetControl:
@@ -188,8 +241,7 @@ class ControlEditor:
             self.value = not self.value if field.kind == "CHECKBOX" else False
             field.owner.control.selection = self.value
             field.cell.value = self.value
-            if field.state is not None:
-                field.evaluate(field.state)
+            field.owner.control.run_state_block()
 
     def assign(self):
         value = self.value

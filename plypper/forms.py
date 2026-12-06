@@ -27,6 +27,7 @@ GET_KEY_EXITS = {
     KEY_CODES["pageup"]: GE_WRITE, KEY_CODES["pagedown"]: GE_WRITE, KEY_CODES["ctrl-end"]: GE_WRITE,
     KEY_CODES["ctrl-home"]: GE_TOP,
 }
+TBROWSE_GET_EXIT_KEYS = frozenset(KEY_CODES[key] for key in ("tab", "backtab", "enter", "esc", "ctrl-end"))
 GET_KEY_METHODS = {
     KEY_CODES["ctrl-u"]: "UNDO", KEY_CODES["home"]: "HOME", KEY_CODES["end"]: "END",
     KEY_CODES["right"]: "RIGHT", KEY_CODES["left"]: "LEFT",
@@ -37,7 +38,7 @@ GET_KEY_METHODS = {
 CURRENT_VALUE = object()
 GET_PROPERTIES = {"ROW": "row", "COL": "col", "NAME": "name", "PICTURE": "picture", "EXITSTATE": "exit_state",
                   "TYPEOUT": "type_out", "READER": "reader", "PREBLOCK": "when", "POSTBLOCK": "valid",
-                  "SUBSCRIPT": "subscript", "MESSAGE": "message", "CONTROL": "control"}
+                  "SUBSCRIPT": "subscript", "MESSAGE": "message", "CONTROL": "control", "CAPTION": "caption"}
 
 
 @dataclass
@@ -76,6 +77,7 @@ class Get:
     reader: object = None
     message: str | None = None
     control: object = None
+    caption: str = ""
     gui_field: object = field(default=None, repr=False, compare=False)
     subscript: list | None = None
     defer_value: bool = False

@@ -1,0 +1,35 @@
+checkbox action|L/F
+checkbox space|A/{N/0}{L/F}{L/T}{L/F}
+checkbox enter|A/{N/5}{L/F}{L/T}{L/F}
+SET KEY|A/{C/Origin}{N/42}{C/LCheck}{L/T}
+binding consumes|A/{N/0}{L/F}{L/T}{L/F}
+SET KEY|A/{C/Origin}{N/42}{C/LCheck}{L/F}
+checkbox action|L/F
+binding passes|A/{N/0}{L/F}{L/F}{L/F}
+checkbox page up|A/{N/6}{L/F}{L/F}{L/F}
+checkbox control home|A/{N/3}{L/F}{L/F}{L/F}
+checkbox escape|A/{N/7}{L/F}{L/F}{L/F}
+checkbox escape disabled|A/{N/0}{L/F}{L/F}{L/F}
+radio up at first|A/{N/0}{N/1}{N/1}{L/F}
+radio down|A/{N/0}{N/2}{N/2}{L/F}
+radio down at last|A/{N/0}{N/1}{N/1}{L/F}
+radio ascii|A/{N/0}{N/2}{N/2}{L/F}
+radio item shortcut|A/{N/0}{N/1}{N/1}{L/F}
+radio backtab|A/{N/1}{N/1}{N/1}{L/F}
+character radio down|A/{N/0}{C/A}{C/B}{L/F}
+character radio tab|A/{N/2}{C/A}{C/B}{L/F}
+list down at last|A/{N/0}{N/3}{N/3}{L/F}
+list a from end|A/{N/0}{N/1}{N/1}{L/F}
+list a again|A/{N/0}{N/2}{N/2}{L/F}
+list upper A|A/{N/0}{N/1}{N/1}{L/F}
+list down|A/{N/0}{N/2}{N/2}{L/F}
+list up|A/{N/0}{N/1}{N/1}{L/F}
+list up at first|A/{N/0}{N/1}{N/1}{L/F}
+list down at end with focus|A/{N/0}{N/3}{N/3}{L/F}
+list control end|A/{N/6}{N/3}{N/3}{L/F}
+button space|A/{N/0}{L/F}{L/F}{L/F}
+button action|L/F
+focused button space|A/{N/0}{L/F}{L/F}{L/F}
+button action|L/F
+button enter|A/{N/0}{L/F}{L/F}{L/F}
+button tab|A/{N/2}{L/F}{L/F}{L/F}
