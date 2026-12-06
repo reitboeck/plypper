@@ -254,6 +254,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 290 · CLIPPER · Schieber einer ListBox ziehen](fall290/README.de.md)
 - [Fall 291 · CLIPPER · ListBox-GET-Klauseln im Textmodus](fall291/README.de.md)
 - [Fall 292 · CLIPPER · Mausbedienung eines ListBox-GETs](fall292/README.de.md)
+- [Fall 293 · CLIPPER · SEND und GUISEND bei Schaltflächen-GETs](fall293/README.de.md)
+- [Fall 294 · CLIPPER · SEND und GUISEND bei einem TBrowse-GET](fall294/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

@@ -223,6 +223,9 @@ class TBrowse:
         elif name == "COLORSPEC" and isinstance(value, str):
             self.colors = tuple(color_attribute(part) for part in value.split(","))
             self.color_spec = value
+        elif name in ("NTOP", "NLEFT", "NBOTTOM", "NRIGHT") and type(value) in NUMERIC_TYPES:
+            setattr(self, PROPERTIES[name], int(value))
+            self.configure()
         elif name == "FREEZE" and type(value) is int:
             self.freeze = min(max(value, 0), len(self.columns))
             self.left_visible = self.freeze + 1
@@ -272,6 +275,8 @@ class TBrowse:
         if name in ("FORCESTABLE", "STABILIZE"):
             return self.force_stable()
         self.stable = False
+        if name == "CONFIGURE":
+            return self.configure()
         if name in ("REFRESHALL", "REFRESHCURRENT", "INVALIDATE"):
             self.widths = None
             self.refresh_requested = True
@@ -291,6 +296,13 @@ class TBrowse:
             self.col_pos = min(max(target, 1), max(1, len(self.columns)))
         else:
             raise ValueError(f"Unsupported TBrowse method: {name}")
+        return self
+
+    def configure(self, bounds=None):
+        if bounds is not None:
+            self.top, self.left, self.bottom, self.right = bounds
+        self.widths = None
+        self.stable = False
         return self
 
     def set_key(self, code, *values):

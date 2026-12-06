@@ -1,0 +1,12 @@
+before checkbox|A/{L/T}{C/CHECKBOX}{L/T}{C/via GUISEND}{C/{X.}}{C/7B0758077D072007430F680765076307}
+before pushbutton|A/{L/T}{C/PUSHBUTTON}{L/F}{C/push cargo}{C/R/N,W+/B,G/N,G+/N}{C/3C04520A75046E043E0420072007}
+before radiogroup|A/{N/1}{C/RADIOGROUP}{N/1}{N/1}{C/B}{C/&Blue}{C/(* )}{C/(* )}{C/280720072907200742076C07750765072007}
+check state|L/T
+push state|L/T
+radio VALID|N/2
+after checkbox|A/{L/F}{C/CHECKBOX}{L/F}{C/via GUISEND}{C/{X.}}{C/7B072E077D072007430F680765076307}
+after pushbutton|A/{L/F}{C/PUSHBUTTON}{L/F}{C/push cargo}{C/R/N,W+/B,G/N,G+/N}{C/3C04520A75046E043E0420072007}
+after radiogroup|A/{N/2}{C/RADIOGROUP}{N/2}{N/2}{C/B}{C/&Blue}{C/(* )}{C/(* )}{C/280F2A0F290F200742076C07750765072007}
+read|A/{L/T}{N/3}{N/2}{N/2}{N/5}
+only SEND|A/{C/GET only}{L/F}
+only GUISEND|A/{C/[+ ]}{C/[+ ]}{C/5B0F2B0F5D0F2007520765076407}

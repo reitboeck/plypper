@@ -254,6 +254,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 290 · CLIPPER · Dragging a ListBox scroll thumb](fall290/README.md)
 - [Case 291 · CLIPPER · ListBox GET clauses in text mode](fall291/README.md)
 - [Case 292 · CLIPPER · Mouse input in a ListBox GET](fall292/README.md)
+- [Case 293 · CLIPPER · SEND and GUISEND on button GETs](fall293/README.md)
+- [Case 294 · CLIPPER · SEND and GUISEND on a TBrowse GET](fall294/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

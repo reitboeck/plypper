@@ -37,7 +37,8 @@ from .file_io import (
 )
 from .forms import (GE_ENTER, GE_ESCAPE, GE_MOUSEHIT, GE_NOEXIT, GE_SHORTCUT, GE_WHEN, GET_KEY_EXITS, GET_KEY_METHODS,
                     TBROWSE_GET_EXIT_KEYS, Form, Get, GetBinding)
-from .get_controls import CAPTION_SHORTCUTS, ControlHandle, GetControl, button_control, caption_shortcut, radio_button
+from .get_controls import (CAPTION_SHORTCUTS, ButtonControl, ControlHandle, GetControl, RadioButton, button_control,
+                           caption_shortcut, radio_button)
 from .listbox_control import ListBoxControl, listbox_control
 from .flipper import BIOS_MODE, FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper, GraphicsScreen
 from .memo import MemoText, character_value
@@ -50,7 +51,7 @@ from .dio_support import DIO_RUNTIME, descend
 from .reicom import REICOM_FUNCTIONS, REICOM_REFERENCES
 from .rdd_info import RDD_INFO_FUNCTIONS
 from .rdd_orders import ORDER_FUNCTIONS
-from .radio_group import radio_group
+from .radio_group import RadioGroup, radio_group
 from .scrollbar import ScrollBar, scrollbar
 from .rcoop import RCOOP_FUNCTIONS, RCOOP_LINK_NAMES, RCOOP_REFERENCES
 from .rcoop_errors import handle_error as rcoop_error_handler
@@ -837,16 +838,49 @@ class Runtime:
         if isinstance(initial, str) and not control.find(initial, 1, True, True, data=True):
             initial = None
         control.select(initial, screen)
+        self.add_native_gui_get(fields, bounds, target, name, control, settings)
+
+    def make_button_get(self, fields, field, settings):
+        screen = self.terminal
+        row, col = field.bounds[:2]
+        screen.cursor(row, col)
+        if field.kind == "RADIOGROUP":
+            control = radio_group(self, *field.bounds)
+            for item in field.buttons:
+                if not isinstance(item, RadioButton):
+                    item = radio_button(self, item.row, item.col, item.caption, item.value)
+                control.insert(len(control.items) + 1, item)
+        else:
+            control = button_control(self, row, col, field.caption, kind=field.kind)
+            if field.kind == "CHECKBOX":
+                control.selection = field.cell.value
+            if field.style is not None:
+                control.set("STYLE", field.style)
+            control.set("SBLOCK", field.state)
+        control.set("CAPTION", field.caption)
+        control.set("COLORSPEC", field.color)
+        control.set("FBLOCK", field.focus)
+        if "MESSAGE" in settings:
+            control.set("MESSAGE", field.message)
+        if field.kind == "RADIOGROUP":
+            control.select(field.cell.value, screen)
+        self.add_native_gui_get(fields, field.bounds, field.cell, field.name, control, settings)
+
+    def add_native_gui_get(self, fields, bounds, target, name, control, settings):
+        row, col = bounds[:2]
         subscripts = getattr(target, "subscripts", ())
         get = Get(row, col, target, None, settings.get("VALID"), settings.get("WHEN"), dates=self.dates,
                   name=name, reader=CONTROL_READERS["GUIREADER"], control=control,
                   subscript=[int(index) for index in subscripts] if subscripts else None, defer_value=True)
         fields.append(get)
+        self.apply_gui_get_messages(get, settings)
+        self.get_member(get.control, "DISPLAY", [])
+
+    def apply_gui_get_messages(self, get, settings):
         if "SEND" in settings:
             self.eval(settings["SEND"], get)
         if "GUISEND" in settings:
             self.eval(settings["GUISEND"], get.control)
-        self.get_member(get.control, "DISPLAY", [])
 
     def read_get_fields(self, fields, save=False, *, start=None, line=0, menu=None, message=None):
         if self.inspection_steps is not None:
@@ -881,7 +915,7 @@ class Runtime:
                 legacy_listbox = text_fields and not uses_get_reader and any(
                     isinstance(field.control, ControlHandle) and field.control.kind == "LISTBOX" for field in bound
                 ) and not any(
-                    isinstance(field.control, ListBoxControl) or (
+                    isinstance(field.control, (ListBoxControl, ButtonControl, RadioGroup)) or (
                         isinstance(field.reader, Block) and
                         all(field.reader is not reader for reader in CONTROL_READERS.values())
                     ) for field in bound
@@ -1272,16 +1306,24 @@ class Runtime:
                                                     operands[0], settings["CAPTION"], settings["COLOR"])
                         get.reader = CONTROL_READERS["GUIREADER"]
                 case "MAKE_GUI_GET":
-                    kind, name, count, settings = operands
-                    values = [stack.pop() for _ in settings][::-1]
+                    kind, name, count, keys = operands
+                    settings = dict(zip(keys, reversed([stack.pop() for _ in keys])))
                     data, target = stack.pop(), stack.pop()
                     bounds = tuple(int(require_number(stack.pop())) for _ in range(count))[::-1]
                     native = data.native if isinstance(data, ClassInstance) and kind == "TBROWSE" else data
-                    field = GetControl(kind, bounds, target, name, native, dict(zip(settings, values)), self.eval)
-                    control = data if field.browse is not None else field.control_handle()
-                    get = self.form.add_control(self.get_list(locals_), field, control, bounds)
-                    get.reader = CONTROL_READERS["GUIREADER" if field.browse is None else "TBREADER"]
-                    if field.browse is None:
+                    field = GetControl(kind, bounds, target, name, native, settings, self.eval)
+                    fields = self.get_list(locals_)
+                    if field.browse is not None:
+                        native.configure(bounds)
+                        get = self.form.add_control(fields, field, data, bounds)
+                        get.reader = CONTROL_READERS["TBREADER"]
+                        self.apply_gui_get_messages(get, settings)
+                    elif "SEND" in settings or "GUISEND" in settings:
+                        self.make_button_get(fields, field, settings)
+                    else:
+                        control = field.control_handle()
+                        get = self.form.add_control(fields, field, control, bounds)
+                        get.reader = CONTROL_READERS["GUIREADER"]
                         control.send("DISPLAY", (), self.terminal)
                 case "READ_GETS":
                     options = []

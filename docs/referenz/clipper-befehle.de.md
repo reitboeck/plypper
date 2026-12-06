@@ -115,11 +115,11 @@ Häufige Auswahlklauseln sind `ALL`, `REST`, `NEXT n`, `RECORD n`, `FOR` und `WH
 | `@ Oben, Links, Unten, Rechts BOX Rahmen [COLOR Farbe]` | Zeichnet einen Rahmen mit optionaler Füllung aus der Rahmenzeichenfolge. |
 | `@ Oben, Links CLEAR TO Unten, Rechts` | Löscht die Zellen des Ausschnitts in der aktuellen Textfarbe und positioniert den Cursor. |
 | `@ Zeile, Spalte GET Variable [PICTURE Maske] [WHEN Ausdruck] [VALID Ausdruck]` | Registriert ein Eingabefeld für das nächste `READ`. `WHEN` entscheidet über das Betreten, `VALID` über das Verlassen. Mit `RANGE Untergrenze,Obergrenze` muss ein geänderter Feldwert zwischen den beiden Grenzen einschließlich liegen. |
-| `@ … GET Variable CHECKBOX …` | Bindet einen logischen Wert an eine bedienbare Checkbox. |
+| `@ … GET Variable CHECKBOX …` | Bindet einen logischen Wert an eine bedienbare Checkbox. `SEND`, `GUISEND` und DOS-Vergleich in [Fall 293](../../referenz/dos/fall293/README.de.md). |
 | `@ … GET Variable LISTBOX aEintraege` | Bindet eine Position oder einen Zeichenwert an eine sichtbare Liste. Unterstützt `DROPDOWN`, `SCROLLBAR` und Mausbedienung in `READ`. [Fall 291](../../referenz/dos/fall291/README.de.md) · [Fall 292](../../referenz/dos/fall292/README.de.md) |
-| `@ … GET Variable PUSHBUTTON …` | Registriert eine Schaltfläche für die Textmaske. Der geprüfte Umfang enthält Tastatur und `STATE`. |
-| `@ … GET Variable RADIOGROUP …` | Registriert eine per Tastatur bedienbare Gruppe. |
-| `@ … GET Variable TBROWSE …` | Bindet einen Browse an die Eingabemaske. Der DOS-Vergleich deckt Tastaturnavigation ab. |
+| `@ … GET Variable PUSHBUTTON …` | Registriert eine Schaltfläche für die Textmaske. Der geprüfte Umfang enthält Tastatur und `STATE`. `SEND`, `GUISEND` und DOS-Vergleich in [Fall 293](../../referenz/dos/fall293/README.de.md). |
+| `@ … GET Variable RADIOGROUP …` | Registriert eine per Tastatur bedienbare Gruppe. `SEND`, `GUISEND` und DOS-Vergleich in [Fall 293](../../referenz/dos/fall293/README.de.md). |
+| `@ … GET Variable TBROWSE …` | Bindet einen Browse an die Eingabemaske. Der DOS-Vergleich deckt Tastaturnavigation ab. `SEND`, `GUISEND` und DOS-Vergleich in [Fall 294](../../referenz/dos/fall294/README.de.md). |
 | `@ Zeile, Spalte PROMPT Text [MESSAGE Hinweis]`, `MENU TO Variable` | Sammeln Menüzeilen und starten die Auswahl. Die Variable erhält die einsbasierte Position oder 0 bei Abbruch. |
 | `@ Oben, Links TO Unten, Rechts [DOUBLE] [COLOR Farbe]` | Zeichnet einen einfachen oder doppelten Textlinienrahmen. |
 | `CLEAR GETS`, `CLEAR SCREEN`, `CLS`, `CLEAR TYPEAHEAD` | Leeren GET-Liste, Textbildschirm oder Tastaturpuffer. `CLEAR` kombiniert Bildschirm und GET-Liste. |

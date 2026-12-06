@@ -874,7 +874,6 @@ class RoutineCompiler:
         tokens.expect(",")
         self.expression(tokens, self.code, self.locals)
         tokens.expect("GET")
-        self.warn_getlist(tokens.location, reads=3)
         binding_name = self.get_binding(tokens)
         if tokens.peek().value in ("RADIOGROUP", "TBROWSE"):
             kind = tokens.take()
@@ -888,6 +887,7 @@ class RoutineCompiler:
         callbacks = ("FOCUS", "STATE")
         extended = (*flags, *send_to, *callbacks, "MESSAGE")
         clauses = self.get_clauses(tokens, (*basic, *extended), flags=flags, send_to=send_to, callbacks=callbacks)
+        self.warn_getlist(tokens.location, reads=6 + sum(clause in clauses for clause in send_to))
         if any(clause in clauses for clause in extended):
             for value in clauses.values():
                 self.extend_expression(value)
@@ -902,7 +902,14 @@ class RoutineCompiler:
             self.expression(tokens, self.code, self.locals)
         else:
             self.code.append(["CONST", None])
-        clauses = self.get_clauses(tokens, ("CAPTION", "COLOR", "WHEN", "VALID", "FOCUS", "STATE", "STYLE", "MESSAGE"))
+        send_to = ("SEND", "GUISEND")
+        callbacks = ("FOCUS", "STATE")
+        clauses = self.get_clauses(tokens, ("CAPTION", "COLOR", "WHEN", "VALID", "STYLE", "MESSAGE", *callbacks, *send_to),
+                                   send_to=send_to, callbacks=callbacks)
+        reads = {"RADIOGROUP": 6, "TBROWSE": 5}.get(kind, 0)
+        if kind == "TBROWSE" and "MESSAGE" in clauses:
+            reads += 1
+        self.warn_getlist(tokens.location, reads=reads + sum(clause in clauses for clause in send_to))
         for value in clauses.values():
             self.extend_expression(value)
         self.code.append(["MAKE_GUI_GET", kind, name, coordinates, list(clauses)])

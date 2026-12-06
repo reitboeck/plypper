@@ -1,0 +1,7 @@
+setup|5,8,10,20|records|browse|-|B
+before|             
+header|    Name     
+separator|-------------
+first|    One      
+second|    Two      
+after|2|unchanged|browse
