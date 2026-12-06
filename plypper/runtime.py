@@ -17,7 +17,7 @@ from .blob import BLOB_FUNCTIONS
 from .browse import TBR_CONTINUE, TBR_EXCEPTION, TBR_EXIT, TBROWSE_KEY_METHODS, CallbackBrowse, TBColumn, TBrowse
 from .choice import achoice
 from .clipper_national import NATIONAL_FUNCTIONS
-from .clipper_mouse import CLIPPER_MOUSE_FUNCTIONS, HTCELL, LEFT_CLICK, MOUSE_EVENT_MASK, MOUSE_SELECTION_KEYS, ClipperMouse
+from .clipper_mouse import CLIPPER_MOUSE_FUNCTIONS, HTCELL, HTCLIENT, LEFT_CLICK, MOUSE_EVENT_MASK, MOUSE_SELECTION_KEYS, ClipperMouse
 from .clipper_output import alert, device_output, device_picture, device_position, display_at, display_output, standard_output
 from .clipper_tools import SEARCH_FUNCTIONS, TOOLS_FUNCTIONS, TOOLS_REFERENCE_ARGUMENTS, Search, TokenEnvironment, char_arg, ct53_hex_bytes
 from .classy import (SCALAR_CLASSES, ClassDefinition, ClassInstance, ClassScopeError, ClassSymbol, SuperReceiver,
@@ -817,7 +817,9 @@ class Runtime:
                         self.form.read_message_snapshot = screen.capture_screen(row, left, row, right)
                 text_reader = None
                 text_fields = all(isinstance(field, Get) for field in bound)
-                legacy_listbox = text_fields and not has_message and not (self.event_mask & MOUSE_EVENT_MASK) and any(
+                has_mouse = bool(self.event_mask & MOUSE_EVENT_MASK)
+                has_caption = text_fields and any(caption_shortcut(field.caption) for field in bound)
+                legacy_listbox = text_fields and not (has_message or has_mouse or has_caption) and any(
                     isinstance(field.control, ControlHandle) and field.control.kind == "LISTBOX" for field in bound
                 ) and not any(
                     isinstance(field.reader, Block) and
@@ -828,8 +830,9 @@ class Runtime:
                     bound = [field.gui_field if field.gui_field is not None else field for field in bound]
                     if message is None:
                         message = self.read_message_options(None, None, None, None)
-                elif text_fields and (has_message or any(isinstance(field.reader, Block) or field.gui_field is not None
-                                                         for field in bound)):
+                elif text_fields and (has_message or has_mouse or has_caption or any(
+                    isinstance(field.reader, Block) or field.gui_field is not None for field in bound
+                )):
                     if message is None:
                         message = [False] + [None] * 9
 
@@ -1177,6 +1180,7 @@ class Runtime:
                         self.form.read_name = previous
                 case "MAKE_GET" | "MAKE_BOUND_GET":
                     bound = opcode == "MAKE_BOUND_GET"
+                    caption = stack.pop() if bound and len(operands) > 3 and operands[3] else None
                     message = stack.pop() if bound and len(operands) > 2 and operands[2] else None
                     color = stack.pop() if bound and len(operands) > 1 and operands[1] else None
                     when = stack.pop() if bound or (len(operands) > 1 and operands[1]) else None
@@ -1187,7 +1191,7 @@ class Runtime:
                     row = int(require_number(stack.pop()))
                     name = operands[0] if operands else ""
                     self.form.add(self.get_list(locals_), row, col, target, picture, valid, when, name, color,
-                                  message=message)
+                                  message=message, caption=caption)
                 case "MAKE_LISTBOX_GET":
                     color, caption, when, valid, items, target = (stack.pop() for _ in range(6))
                     bounds = tuple(int(require_number(value)) for value in stack[-4:])
@@ -2228,7 +2232,7 @@ class Runtime:
         indexed = kind in ("LISTBOX", "RADIOGROUP") and type(old) in NUMERIC_TYPES
         return self.get_member(control, "VALUE" if indexed else "BUFFER")
 
-    def get_apply_key(self, value=None, code=None, *_):
+    def get_apply_key(self, value=None, code=None, fields=None, menu=None, message=None, *_):
         if type(code) not in NUMERIC_TYPES:
             return None
         code = int(code)
@@ -2237,7 +2241,22 @@ class Runtime:
             return None
         field = value.native if isinstance(value, ClassInstance) else value
         if isinstance(field, Get):
-            self.form.apply_get_key(field, code)
+            target = self.get_caption_target(fields, code, message)
+            if target:
+                field.exit_state = GE_SHORTCUT
+                self.form.navigation.next_get = target
+            if code in MOUSE_SELECTION_KEYS:
+                row, col = self.clipper_mouse.read_position()
+                hit = self.get_member(value, "HITTEST", [row, col])
+                if hit == HTCLIENT and field.editor is not None:
+                    field.editor.click(col, self.terminal)
+                elif not hit:
+                    if fields is None:
+                        field.exit_state = GE_NOEXIT
+                    else:
+                        self.select_mouse_get(value, fields, message, row, col)
+            else:
+                self.form.apply_get_key(field, code)
         else:
             operation = GET_KEY_METHODS.get(code)
             if code in GET_KEY_EXITS:

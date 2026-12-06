@@ -1,0 +1,17 @@
+caption evaluated|N/1
+caption evaluated|N/1
+caption geometry|A/{C/A&bc}{N/2}{N/6}{N/0}{N/0}
+caption cells|A/{C/Abc }{A/{N/7}{N/15}{N/7}{N/7}}
+plain hit map|A/{N/0}{N/-1025}{N/-1025}{N/-1025}{N/-2049}{N/-2049}{N/0}{N/0}
+plain click|A/{N/4}{N/2}{N/13}{N/0}{L/F}{L/F}
+plain double click|A/{N/6}{N/2}{N/15}{N/0}{L/F}{L/F}
+caption keeps position|A/{N/6}{N/2}{N/15}{N/0}{L/F}{L/F}
+miss keeps position|A/{N/6}{N/2}{N/15}{N/0}{L/F}{L/F}
+set key consumes click|A/{N/6}{N/2}{N/15}{N/0}{L/F}{L/F}
+moved caption|A/{N/-1025}{N/-1025}{N/-1025}{N/0}{A/{C/Abc}{A/{N/7}{N/15}{N/7}}}
+mask literal from left|A/{N/4}{N/4}{N/13}{N/0}{L/F}{L/F}
+mask last position|A/{N/5}{N/4}{N/14}{N/0}{L/F}{L/F}
+mask literal from right|A/{N/4}{N/4}{N/13}{N/0}{L/F}{L/F}
+mask first position|A/{N/1}{N/4}{N/10}{N/0}{L/F}{L/F}
+scroll hit map|A/{N/0}{N/-2049}{N/-2049}{N/0}{N/0}
+scroll click|A/{N/2}{N/6}{N/11}{N/0}{L/F}{L/F}

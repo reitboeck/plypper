@@ -1,7 +1,9 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
-from plypper.compiler import FORMAT
-from plypper.runtime import Runtime
+from plypper.compiler import FORMAT, compile_module, link
+from plypper.runtime import BUILTIN_NAMES, Runtime
 from plypper.terminal import GraphicsPointer, Terminal
 
 
@@ -22,3 +24,32 @@ class ClipperMouseTests(unittest.TestCase):
         terminal.injected_keys.append(GraphicsPointer(5 * 8, 8 * 8, 0))
         self.assertEqual(runtime.invoke("INKEY", [0, 4]), 1003)
         self.assertFalse(runtime.invoke("MLEFTDOWN", []))
+
+    def test_read_dispatches_pointer_events_to_text_gets(self):
+        terminal = Terminal()
+        terminal.injected_keys.extend((
+            GraphicsPointer(13 * 8, 3 * 8, 1),
+            GraphicsPointer(13 * 8, 3 * 8, 0),
+            ("X", 88),
+            GraphicsPointer(7 * 8, 4 * 8, 1),
+            GraphicsPointer(7 * 8, 4 * 8, 0),
+            ("Y", 89),
+            ("enter", 13),
+            ("enter", 13),
+        ))
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "main.prg"
+            source.write_text(
+                'FUNCTION Main()\n'
+                'LOCAL GetList := {}, cFirst := "abcdef", cOther := "123"\n'
+                'SET EVENTMASK TO 130\n'
+                'SET CONFIRM ON\n'
+                '@ 3,10 GET cFirst\n'
+                '@ 4,12 GET cOther CAPTION "&Goto" MESSAGE "Status"\n'
+                'READ SAVE\n'
+                'RETURN {cFirst,cOther,GetList[2]:Message}\n',
+                encoding="ascii",
+            )
+            program = link(compile_module(source, (), [], ()), BUILTIN_NAMES)
+        runtime = Runtime(program, terminal)
+        self.assertEqual(runtime.invoke("MAIN", []), ["abcXef", "Y23", "Status"])

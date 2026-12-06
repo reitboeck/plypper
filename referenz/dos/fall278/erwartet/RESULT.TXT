@@ -1,0 +1,19 @@
+first VALID|A/{N/1}{C/zbc}{N/2}{N/-2049}{L/T}{L/F}
+mouse dispatch|A/{N/0}{N/0}{N/-2049}{C/zbc}
+first VALID|A/{N/2}{C/zbc}{N/2}{N/-2049}{L/T}{L/T}
+other WHEN|A/{C/cFirst}{N/2}{N/-2049}{L/F}
+mouse dispatch|A/{N/0}{N/0}{N/-2049}{C/zbc}
+first VALID|A/{N/3}{C/zbc}{N/2}{N/-1025}{L/T}{L/T}
+other WHEN|A/{C/cFirst}{N/2}{N/-1025}{L/F}
+mouse dispatch|A/{N/10}{N/2}{N/-1025}{C/zbc}
+first VALID|A/{N/4}{C/zbc}{N/2}{N/-1025}{L/T}{L/T}
+other WHEN|A/{C/cOther}{N/2}{N/-1025}{L/F}
+active field|A/{C/cOther}{N/1}{N/2}
+after mouse read|A/{C/zbc}{C/x23}{C/end}{L/T}{N/10}{N/5}{N/5}{N/3}
+first VALID|A/{N/5}{C/zbc}{N/0}{N/0}{L/F}{L/T}
+other WHEN|A/{C/cFirst}{N/0}{N/0}{L/T}
+alt dispatch|A/{N/9}{N/2}{N/0}
+first VALID|A/{N/6}{C/zbc}{N/2}{N/0}{L/F}{L/T}
+other WHEN|A/{C/cOther}{N/2}{N/0}{L/T}
+active field|A/{C/cOther}{N/1}{N/2}
+after alt read|A/{N/9}{N/5}{N/5}{L/F}

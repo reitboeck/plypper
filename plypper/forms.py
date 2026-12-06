@@ -1,5 +1,6 @@
 """GET editing, READ navigation, and text menus."""
 
+from bisect import bisect_left
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 from copy import copy
@@ -7,7 +8,7 @@ from decimal import Decimal
 import re
 
 from .dates import ClipperDate, DATE_PARTS, DateSettings
-from .clipper_mouse import HTCLIENT, HTNOWHERE
+from .clipper_mouse import HTCAPTION, HTCLIENT, HTNOWHERE
 from .get_controls import ControlEditor, ControlHandle, GetControl
 from .listbox import ListBox, ListBoxEditor, listbox_colors
 from .numeric import NUMERIC_TYPES, number_text, rounded_number
@@ -39,7 +40,8 @@ GET_KEY_METHODS = {
 CURRENT_VALUE = object()
 GET_PROPERTIES = {"ROW": "row", "COL": "col", "NAME": "name", "PICTURE": "picture", "EXITSTATE": "exit_state",
                   "TYPEOUT": "type_out", "READER": "reader", "PREBLOCK": "when", "POSTBLOCK": "valid",
-                  "SUBSCRIPT": "subscript", "MESSAGE": "message", "CONTROL": "control", "CAPTION": "caption"}
+                  "SUBSCRIPT": "subscript", "MESSAGE": "message", "CONTROL": "control", "CAPTION": "caption",
+                  "CAPROW": "cap_row", "CAPCOL": "cap_col"}
 
 
 @dataclass
@@ -79,6 +81,8 @@ class Get:
     message: str | None = None
     control: object = None
     caption: str = ""
+    cap_row: int = 0
+    cap_col: int = 0
     gui_field: object = field(default=None, repr=False, compare=False)
     subscript: list | None = None
     defer_value: bool = False
@@ -220,17 +224,32 @@ class Get:
         if name == "PICTURE":
             self.__post_init__()
 
+    def hit_test(self, row, col):
+        if isinstance(self.control, ControlHandle):
+            return self.control.hit_test(row, col)
+        if isinstance(self.gui_field, GetControl) and self.gui_field.browse is not None:
+            return self.gui_field.browse.hit_test(row, col)
+        width = getattr(self, "visible_width", None)
+        if width and row == self.row and self.col <= col < self.col + width:
+            return HTCLIENT
+        if isinstance(self.caption, str) and row == self.cap_row and self.cap_col <= col < self.cap_col + len(self.caption):
+            return HTCAPTION
+        return HTNOWHERE
+
+    def paint_caption(self, screen):
+        if not isinstance(self.caption, str) or not self.caption or not 0 <= self.cap_row < screen.row_count:
+            return
+        before, _, after = self.caption.partition("&")
+        caption = before + after
+        left = max(0, self.cap_col)
+        if left < screen.column_count:
+            screen.write(self.cap_row, left, caption[left - self.cap_col:])
+        if after and 0 <= self.cap_col + len(before) < screen.column_count:
+            screen.write(self.cap_row, self.cap_col + len(before), after[0], screen.standard | 8)
+
     def send(self, name, args, terminal):
         if name == "HITTEST" and len(args) == 2:
-            row, col = args
-            if isinstance(self.control, ControlHandle):
-                return self.control.hit_test(row, col)
-            if isinstance(self.gui_field, GetControl) and self.gui_field.browse is not None:
-                return self.gui_field.browse.hit_test(row, col)
-            width = getattr(self, "visible_width", None)
-            if width and row == self.row and self.col <= col < self.col + width:
-                return HTCLIENT
-            return HTNOWHERE
+            return self.hit_test(*args)
         if name == "VARGET":
             return self.cell.value
         if name == "VARPUT" and args:
@@ -341,8 +360,21 @@ class Editor:
         self.offset = max(0, min(self.offset, column), column - field.visible_width + 1)
         color = field.active_color if self.intensity else field.normal_color
         if not field.invisible:
+            field.paint_caption(screen)
             screen.write(field.row, field.col, self.buffer[self.offset:self.offset + field.visible_width], color)
         screen.cursor(field.row, field.col + column - self.offset)
+
+    def click(self, column, screen):
+        editable = self.field.editable
+        if not editable:
+            return
+        position = min(bisect_left(editable, column - self.field.col), len(editable) - 1)
+        if position != self.position:
+            self.position = position
+            self.offset = 0
+            self.clear_on_type = self.clear_on_digit = False
+            self.field.type_out = False
+            self.paint(screen)
 
     def close(self, screen):
         field = self.field
@@ -626,7 +658,7 @@ class Form:
         finally:
             screen.cursor(*previous_cursor)
 
-    def add(self, fields, row, col, cell, picture, valid, when=None, name="", color=None, *, message=None):
+    def add(self, fields, row, col, cell, picture, valid, when=None, name="", color=None, *, message=None, caption=None):
         normal = active = None
         if color is not None:
             if not isinstance(color, str):
@@ -641,8 +673,14 @@ class Form:
         if not 0 < field.visible_width <= self.terminal.column_count - field_col:
             raise ValueError("GET field must fit on one screen row")
         fields.append(field)
+        if caption is not None:
+            field.caption = self.evaluate(caption)
+            field.cap_row = row
+            label = self.evaluate(caption)
+            field.cap_col = field.col - len(label.replace("&", "", 1)) - 1
         if message is not None:
             field.message = self.evaluate(message)
+        field.paint_caption(self.terminal)
         text = field.display_value()[:field.visible_width]
         if self.delimiters:
             text = self.delimiter_chars[0] + text + self.delimiter_chars[1]

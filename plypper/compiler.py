@@ -761,7 +761,7 @@ class RoutineCompiler:
             kind = tokens.take()
             self.gui_get(tokens, kind, binding_name, 2)
             return
-        clauses = self.get_clauses(tokens, ("PICTURE", "VALID", "WHEN", "COLOR", "RANGE", "MESSAGE"))
+        clauses = self.get_clauses(tokens, ("PICTURE", "VALID", "WHEN", "COLOR", "RANGE", "MESSAGE", "CAPTION"))
         if self.dio_dialect:
             self.warn_getlist(tokens.location, reads=1)
         for clause in ("PICTURE", "VALID", "WHEN"):
@@ -770,8 +770,13 @@ class RoutineCompiler:
         colored = "COLOR" in clauses
         if colored:
             self.code.extend(clauses["COLOR"])
-        if "MESSAGE" in clauses:
+        has_message = "MESSAGE" in clauses
+        if has_message:
             self.code.append(["CLOSURE", [], [*clauses["MESSAGE"], ["RETURN"]]])
+        if "CAPTION" in clauses:
+            self.code.append(["CLOSURE", [], [*clauses["CAPTION"], ["RETURN"]]])
+            instruction.extend((colored, has_message, True))
+        elif has_message:
             instruction.extend((colored, True))
         elif colored:
             instruction.append(True)
