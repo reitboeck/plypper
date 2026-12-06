@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from .dates import ClipperDate
 from .numeric import NUMERIC_TYPES, number_text
-from .terminal import color_attribute
+from .terminal import KEY_CODES, color_attribute
 
 if TYPE_CHECKING:
     from .runtime import Block
@@ -32,8 +32,18 @@ PROPERTIES = {
     "STABLE": "stable",
     "HITTOP": "hit_top",
     "HITBOTTOM": "hit_bottom",
+    "AUTOLITE": "auto_lite",
 }
 VERTICAL_MOVES = {"UP", "DOWN", "PAGEUP", "PAGEDOWN", "GOTOP", "GOBOTTOM"}
+TBR_EXIT, TBR_CONTINUE, TBR_EXCEPTION = -1, 0, 1
+TBROWSE_KEY_METHODS = {
+    KEY_CODES[key]: method for key, method in (
+        ("up", "UP"), ("down", "DOWN"), ("pageup", "PAGEUP"), ("pagedown", "PAGEDOWN"),
+        ("ctrl-pageup", "GOTOP"), ("ctrl-pagedown", "GOBOTTOM"), ("left", "LEFT"), ("right", "RIGHT"),
+        ("home", "HOME"), ("end", "END"), ("ctrl-home", "PANHOME"), ("ctrl-end", "PANEND"),
+        ("ctrl-left", "PANLEFT"), ("ctrl-right", "PANRIGHT"),
+    )
+}
 
 
 @dataclass
@@ -85,7 +95,7 @@ class TBColumn:
 
 
 class TBrowse:
-    def __init__(self, database, terminal, evaluate, top, left, bottom, right, format_date):
+    def __init__(self, database, terminal, evaluate, top, left, bottom, right, format_date, *, key_blocks=None):
         if not (0 <= top <= bottom < terminal.row_count and 0 <= left <= right < terminal.column_count):
             raise ValueError("Invalid TBrowse rectangle")
         self.database = database
@@ -109,6 +119,9 @@ class TBrowse:
         self.refresh_requested = False
         self.cargo = None
         self.message = None
+        self.owner = None
+        self.auto_lite = True
+        self.key_blocks = dict(key_blocks or ())
         self.col_pos = 1
         self.hit_top = self.hit_bottom = False
         self.stable = False
@@ -167,7 +180,7 @@ class TBrowse:
         elif name == "FREEZE" and type(value) is int:
             self.freeze = min(max(value, 0), len(self.columns))
             self.left_visible = self.freeze + 1
-        elif name in ("HITTOP", "HITBOTTOM") and isinstance(value, bool):
+        elif name in ("HITTOP", "HITBOTTOM", "AUTOLITE") and isinstance(value, bool):
             setattr(self, PROPERTIES[name], value)
         elif name in ("COLSEP", "HEADSEP", "FOOTSEP") and isinstance(value, str):
             setattr(self, PROPERTIES[name], value)
@@ -175,6 +188,19 @@ class TBrowse:
             raise ValueError(f"Unsupported TBrowse property assignment: {name}")
 
     def send(self, name, args):
+        if name == "SETKEY":
+            return self.set_key(*args)
+        if name == "APPLYKEY":
+            code, = args
+            block = self.key_blocks.get(code) or self.key_blocks.get(0)
+            return self.evaluate(block, self.owner or self, code) if block is not None else TBR_EXCEPTION
+        if name in ("HILITE", "DEHILITE"):
+            previous, self.auto_lite = self.auto_lite, name == "HILITE"
+            try:
+                self.force_stable()
+            finally:
+                self.auto_lite = previous
+            return self
         if name == "ADDCOLUMN":
             if len(args) != 1 or not isinstance(args[0], TBColumn):
                 raise ValueError("TBrowse ADDCOLUMN requires a TBColumn")
@@ -212,6 +238,16 @@ class TBrowse:
         else:
             raise ValueError(f"Unsupported TBrowse method: {name}")
         return self
+
+    def set_key(self, code, *values):
+        previous = self.key_blocks.get(code)
+        if values:
+            block = values[0]
+            if block is None:
+                self.key_blocks.pop(code, None)
+            elif hasattr(block, "code"):
+                self.key_blocks[code] = block
+        return previous if previous is not None else self.key_blocks.get(code)
 
     def bounds(self, order):
         if self.row_count < 1:
@@ -404,7 +440,7 @@ class TBrowse:
                 cell = value[:size]
                 col = start + max(0, size - len(cell)) if self.numeric_fields[index] is not None else start
                 focused = offset == focus_row and index == self.col_pos - 1
-                color_index = self.columns[index].default_colors[int(focused)]
+                color_index = self.columns[index].default_colors[int(focused and self.auto_lite)]
                 self.terminal.write(row, col, cell, self.column_color(colors, color_index))
                 if focused:
                     cursor_col = col
@@ -426,8 +462,8 @@ class TBrowse:
 class CallbackBrowse(TBrowse):
     callbacks = {"SKIPBLOCK": "skip_block", "GOTOPBLOCK": "go_top_block", "GOBOTTOMBLOCK": "go_bottom_block"}
 
-    def __init__(self, *args, database_navigation=False):
-        super().__init__(*args)
+    def __init__(self, *args, database_navigation=False, key_blocks=None):
+        super().__init__(*args, key_blocks=key_blocks)
         self.database_navigation = database_navigation
         self.skip_block = self.go_top_block = self.go_bottom_block = None
 

@@ -47,6 +47,10 @@ class ControlHandle:
             return self.message
         if name == "CAPTION":
             return self.field.caption or ""
+        if name == "HASFOCUS":
+            return self.focused
+        if name == "TYPEOUT":
+            return False
         if name == "VALUE" and self.choices:
             return self.selection + 1
         if name == "BUFFER":
@@ -67,6 +71,9 @@ class ControlHandle:
             self.selection = self.select_position(args[0])
         if name in ("SETFOCUS", "KILLFOCUS"):
             self.focused = name == "SETFOCUS"
+            focus = getattr(self.field, "focus", None)
+            if self.focused and focus is not None:
+                self.field.evaluate(focus)
         if name in ("SELECT", "DISPLAY", "SETFOCUS", "KILLFOCUS"):
             if self.kind == "LISTBOX":
                 self.field.scroll_to(self.selection)

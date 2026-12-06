@@ -20,6 +20,8 @@ python3 referenz/fall93.py --dos
 
 Besides numeric positions, the run checks character values with and without distinct display text, an empty list that raises error 1132, truncated text and captions, color attributes, a skipped field, rejected validation, and switching to a text field. The [CA-Clipper reference entry](https://www.itlnet.net/programming/program/reference/c53g01c/ngb388e.html) describes additional options in the original.
 
+A fresh DOS run differs from the stored reference for numeric lists. It assigns the selected value during editing and reports a different `UPDATED()` value. Plypper's plain READ with default readers continues to follow the stored reference. [Case 271](../fall271/README.md) checks the current DOS behavior in a READ with a status area.
+
 For the three individual-key sequences, Plypper uses the same project file in the CLI and with the text panel protocol. To reproduce them manually in the IDE, copy `CHECK.PRG` and `plypper.project.json` into a working directory, create an empty `LIVE.TXT` there, and start with Ctrl+F9.
 
 | Sequence | Input |

@@ -29,6 +29,13 @@ Feld, eine abgelehnte Validierung und den Wechsel in ein Textfeld.
 Der [CA-Clipper-Referenzeintrag](https://www.itlnet.net/programming/program/reference/c53g01c/ngb388e.html)
 beschreibt die weiteren Optionen des Originals.
 
+Ein frischer DOS-Lauf unterscheidet sich bei numerischen Listen von der
+gespeicherten Referenz. Er übernimmt die Auswahl bereits während der
+Bearbeitung und meldet dafür einen anderen `UPDATED()`-Wert. Das gewöhnliche
+Plypper-READ mit Standard-Readern folgt weiterhin der gespeicherten
+Referenz. [Fall 271](../fall271/README.de.md) prüft den aktuellen DOS-Ablauf
+bei einem READ mit Meldungsbereich.
+
 Für die drei Einzeltastenfolgen nutzt Plypper dieselbe Projektdatei in
 der CLI und am Textpanel-Protokoll. Zum manuellen Nachvollziehen in der
 IDE `CHECK.PRG` und `plypper.project.json` in einen Arbeitsordner kopieren,

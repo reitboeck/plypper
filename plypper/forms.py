@@ -640,8 +640,9 @@ class Form:
     def add_listbox(self, fields, bounds, cell, items, valid, when, name, caption, color):
         field = ListBox(*bounds, cell, items, valid, when, name, caption, listbox_colors(self.terminal, color))
         control = ControlHandle(field, "LISTBOX", field.selection, field.values)
-        self.add_control(fields, field, control, bounds)
+        get = self.add_control(fields, field, control, bounds)
         control.send("DISPLAY", (), self.terminal)
+        return get
 
     def add_control(self, fields, field, control, bounds):
         row, col = bounds[:2]
@@ -649,6 +650,7 @@ class Form:
                   control=control, gui_field=field, defer_value=True)
         field.owner = get
         fields.append(get)
+        return get
 
     def post_active_get(self, field):
         self.active_get = getattr(field, "owner", None) or field

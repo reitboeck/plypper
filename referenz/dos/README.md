@@ -232,6 +232,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 268 · CLIPPER · Validating selection and TBrowse GETs](fall268/README.md)
 - [Case 269 · CLIPPER · Applying keys to GUI GETs](fall269/README.md)
 - [Case 270 · CLIPPER · TBrowse GET exit keys and GET accelerators](fall270/README.md)
+- [Case 271 · CLIPPER · GUIReader in a mixed GET list](fall271/README.md)
+- [Case 272 · CLIPPER · TBReader and the TBrowse key dictionary](fall272/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

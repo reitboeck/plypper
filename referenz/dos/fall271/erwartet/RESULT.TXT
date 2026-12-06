@@ -1,0 +1,17 @@
+default readers|A/{C/B}{C/B}{C/U}
+reader entry|A/{C/lCheck}{C/lCheck}{N/3}{C/U}{L/T}
+checkbox WHEN|A/{C/lCheck}{C/LCHECK}{L/F}
+visible status|A/{C/  toggle  +}{N/71}{N/7}
+checkbox VALID|A/{L/T}{L/T}{L/T}
+checkbox VALID|A/{L/T}{L/T}{L/T}
+reader exit|A/{N/5}{L/F}{L/T}
+skip WHEN|A/{C/lSkip}{C/LSKIP}{L/T}
+after mixed read|A/{L/T}{L/F}{C/xbc}{N/2}{N/3}{L/T}{N/5}{N/8}{A/{C/          +}{N/7}{N/7}}
+reader entry|A/{C/lCheck}{C/lCheck}{N/1}{C/U}{L/T}
+checkbox WHEN|A/{C/lCheck}{C/LCHECK}{L/F}
+reader exit|A/{N/7}{L/F}{L/F}
+escape modal|L/F
+escape state|A/{L/F}{N/7}{L/F}{A/{C/          +}{N/7}{N/7}}
+selection before exit|A/{C/NLIST}{N/2}{N/1}{N/2}{L/F}
+selection before exit|A/{C/NRADIO}{N/2}{N/2}{N/2}{L/F}
+after choices|A/{N/2}{N/2}{L/F}

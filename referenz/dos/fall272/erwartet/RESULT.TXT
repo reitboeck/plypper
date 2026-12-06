@@ -1,0 +1,19 @@
+default browse|A/{C/B}{C/B}{L/T}
+install browse keys|A/{C/B}{C/B}{C/B}
+browse reader entry|A/{C/uBrowse}{C/uBrowse}{N/1}{L/T}
+browse WHEN|A/{C/uBrowse}{N/1}
+browse continue|A/{N/115}{N/2}{L/T}{A/{C/  browse  +}{N/71}{N/7}}
+browse exception|A/{N/101}{N/2}{L/T}{A/{C/  browse  +}{N/71}{N/7}}
+global SET KEY|A/{N/2}{C/UBROWSE}
+browse VALID|A/{N/2}{C/U}{L/F}
+browse reader exit|A/{N/5}{L/F}{L/F}
+browse read|L/F
+after browse read|A/{N/2}{C/U}{L/F}{N/5}{L/F}{A/{C/          +}{N/7}{N/7}}
+browse reader entry|A/{C/uBrowse}{C/uBrowse}{N/1}{L/T}
+browse WHEN|A/{C/uBrowse}{N/2}
+browse exit|A/{N/113}{N/2}{L/T}{A/{C/  browse  +}{N/71}{N/7}}
+browse reader exit|A/{N/7}{L/F}{L/F}
+stop browse read|L/F
+after browse stop|A/{N/2}{L/F}{N/7}{L/F}
+remove local key|A/{C/B}{C/U}{N/1}
+default key handler|N/63

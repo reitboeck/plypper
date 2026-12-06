@@ -14,7 +14,7 @@ from .arrays import ARRAY_FUNCTIONS
 from .basecls import BASECLS_FUNCTIONS
 from .basecls_mouse import BaseMouse, enable_driver, mouse_record_pointer
 from .blob import BLOB_FUNCTIONS
-from .browse import CallbackBrowse, TBColumn, TBrowse
+from .browse import TBR_CONTINUE, TBR_EXCEPTION, TBR_EXIT, TBROWSE_KEY_METHODS, CallbackBrowse, TBColumn, TBrowse
 from .choice import achoice
 from .clipper_national import NATIONAL_FUNCTIONS
 from .clipper_output import alert, device_output, device_picture, device_position, display_at, display_output, standard_output
@@ -154,6 +154,21 @@ class Block:
     parameters: list
     code: list
     locals: dict
+
+
+def control_reader_block(reader):
+    parameters = ["GET", "GETLIST", "MENU", "MSG"]
+    code = [["GET_LOCAL", name] for name in parameters]
+    return Block(parameters, [*code, ["CALL", reader, 4], ["RETURN"]], {})
+
+
+CONTROL_READERS = {name: control_reader_block(name) for name in ("GUIREADER", "TBREADER")}
+TBROWSE_DEFAULT_KEYS = {
+    key: Block(["BROWSE", "KEY"], [["GET_LOCAL", "BROWSE"], ["CALL_MEMBER", method, 0], ["POP"],
+                                   ["CONST", TBR_CONTINUE], ["RETURN"]], {})
+    for key, method in TBROWSE_KEY_METHODS.items()
+}
+TBROWSE_DEFAULT_KEYS[KEY_CODES["esc"]] = Block(["BROWSE", "KEY"], [["CONST", TBR_EXIT], ["RETURN"]], {})
 
 
 BINARY_OPERATORS = {
@@ -784,11 +799,6 @@ class Runtime:
                 bound = fields
                 if any(isinstance(field, ClassInstance) for field in fields):
                     bound = [field.native if isinstance(field, ClassInstance) else field for field in fields]
-                if any(isinstance(field, Get) and field.gui_field is not None for field in bound):
-                    bound = [field.gui_field if isinstance(field, Get) and field.gui_field is not None else field
-                             for field in bound]
-                    if message is None:
-                        message = self.read_message_options(None, None, None, None)
                 has_message = message is not None and message[0]
                 if has_message:
                     row, left, right = map(int, message[1:4])
@@ -798,8 +808,20 @@ class Runtime:
                         screen.cursor(row, left)
                         self.form.read_message_snapshot = screen.capture_screen(row, left, row, right)
                 text_reader = None
-                if all(isinstance(field, Get) for field in bound) and (
-                        has_message or any(isinstance(field.reader, Block) for field in bound)):
+                text_fields = all(isinstance(field, Get) for field in bound)
+                legacy_listbox = text_fields and not has_message and any(
+                    isinstance(field.control, ControlHandle) and field.control.kind == "LISTBOX" for field in bound
+                ) and not any(
+                    isinstance(field.reader, Block) and
+                    all(field.reader is not reader for reader in CONTROL_READERS.values()) for field in bound
+                )
+                if legacy_listbox:
+                    # Preserve the numeric binding and UPDATED() behavior of plain listbox READs.
+                    bound = [field.gui_field if field.gui_field is not None else field for field in bound]
+                    if message is None:
+                        message = self.read_message_options(None, None, None, None)
+                elif text_fields and (has_message or any(isinstance(field.reader, Block) or field.gui_field is not None
+                                                         for field in bound)):
                     if message is None:
                         message = [False] + [None] * 9
 
@@ -807,6 +829,10 @@ class Runtime:
                         value = field.owner or field
                         if isinstance(field.reader, Block):
                             self.eval(field.reader, value, fields, menu, message)
+                        elif isinstance(field.control, ControlHandle):
+                            self.gui_reader(value, fields, menu, message)
+                        elif field.gui_field is not None:
+                            self.tb_reader(value, fields, menu, message)
                         else:
                             self.get_reader(value, fields, menu, message)
 
@@ -1160,8 +1186,9 @@ class Runtime:
                     del stack[-4:]
                     if not isinstance(items, list) or not items:
                         self.array_get(items, 1)
-                    self.form.add_listbox(self.get_list(locals_), bounds, target, items, valid, when,
-                                          operands[0], caption, color)
+                    get = self.form.add_listbox(self.get_list(locals_), bounds, target, items, valid, when,
+                                                operands[0], caption, color)
+                    get.reader = CONTROL_READERS["GUIREADER"]
                 case "MAKE_GUI_GET":
                     kind, name, count, settings = operands
                     values = [stack.pop() for _ in settings][::-1]
@@ -1170,7 +1197,8 @@ class Runtime:
                     native = data.native if isinstance(data, ClassInstance) and kind == "TBROWSE" else data
                     field = GetControl(kind, bounds, target, name, native, dict(zip(settings, values)), self.eval)
                     control = data if field.browse is not None else field.control_handle()
-                    self.form.add_control(self.get_list(locals_), field, control, bounds)
+                    get = self.form.add_control(self.get_list(locals_), field, control, bounds)
+                    get.reader = CONTROL_READERS["GUIREADER" if field.browse is None else "TBREADER"]
                     if field.browse is None:
                         control.send("DISPLAY", (), self.terminal)
                 case "READ_GETS":
@@ -2153,8 +2181,7 @@ class Runtime:
         kind = self.get_member(control, "CLASSNAME", [])
         if kind != "TBROWSE" and not assigned:
             old = self.get_member(get, "VARGET", [])
-            indexed = kind in ("LISTBOX", "RADIOGROUP") and type(old) in NUMERIC_TYPES
-            new = self.get_member(control, "VALUE" if indexed else "BUFFER")
+            new = self.gui_control_value(control, kind, old)
             if not self.apply_binary("EQUAL", old, new):
                 self.get_member(get, "VARPUT", [new])
                 self.form.updated = True
@@ -2172,6 +2199,10 @@ class Runtime:
             self.member_reference(get, "EXITSTATE", None).assign(GE_ESCAPE)
             return True
         return result
+
+    def gui_control_value(self, control, kind, old):
+        indexed = kind in ("LISTBOX", "RADIOGROUP") and type(old) in NUMERIC_TYPES
+        return self.get_member(control, "VALUE" if indexed else "BUFFER")
 
     def get_apply_key(self, value=None, code=None, *_):
         if type(code) not in NUMERIC_TYPES:
@@ -2307,10 +2338,7 @@ class Runtime:
                     key = self.inkey(0)
                     screen.set_cursor_style(0)
                     self.get_apply_key(value, key, fields, menu, message)
-                    if message:
-                        cursor = screen.row, screen.col
-                        self.show_get_message(value, message)
-                        screen.cursor(*cursor)
+                    self.refresh_get_message(value, message)
                 if not self.validate_get(value, message, before=False):
                     field.exit_state = GE_NOEXIT
         finally:
@@ -2320,6 +2348,75 @@ class Runtime:
             if not field.unbound and width is not None:
                 screen.cursor(field.row, field.col + width)
             self.erase_get_message(value, message)
+
+    def refresh_get_message(self, get, message):
+        if message:
+            screen = self.terminal
+            cursor = screen.row, screen.col
+            self.show_get_message(get, message)
+            screen.cursor(*cursor)
+
+    def gui_reader(self, get=None, fields=None, menu=None, message=None):
+        control = self.get_member(get, "CONTROL")
+        if not self.gui_pre_validate(get, control, message) or self.valtype(control) != "O":
+            return
+        kind = self.get_member(control, "CLASSNAME", [])
+        self.show_get_message(get, message)
+        self.get_member(control, "SELECT", [self.get_member(get, "VARGET", [])])
+        self.get_member(control, "SETFOCUS", [])
+        self.form.navigation.hit_code = 0
+        exit_state = self.member_reference(get, "EXITSTATE", None)
+        try:
+            while exit_state.value == GE_NOEXIT and not self.form.read_killed:
+                if self.get_member(control, "TYPEOUT"):
+                    exit_state.assign(GE_ENTER)
+                while exit_state.value == GE_NOEXIT and not self.form.read_killed:
+                    self.apply_control_get_key(get, control, fields, self.inkey(0), menu, message, browse=False)
+                    self.refresh_get_message(get, message)
+                if not self.gui_post_validate(get, control, message, assigned=False):
+                    exit_state.assign(GE_NOEXIT)
+            value = self.gui_control_value(control, kind, self.get_member(get, "VARGET", []))
+            self.get_member(get, "VARPUT", [value])
+        finally:
+            self.get_member(control, "KILLFOCUS", [])
+            self.erase_get_message(get, message)
+
+    def tb_reader(self, get=None, fields=None, menu=None, message=None):
+        control = self.get_member(get, "CONTROL")
+        if not self.gui_pre_validate(get, control, message) or self.valtype(control) != "O":
+            return
+        self.show_get_message(get, message)
+        screen = self.terminal
+        cursor_style = screen.set_cursor_style(0)
+        auto_lite = self.member_reference(control, "AUTOLITE", None)
+        previous_lite = auto_lite.value
+        exit_state = self.member_reference(get, "EXITSTATE", None)
+        try:
+            auto_lite.assign(True)
+            self.get_member(control, "HILITE", [])
+            self.form.navigation.hit_code = 0
+            while exit_state.value == GE_NOEXIT and not self.form.read_killed:
+                while exit_state.value == GE_NOEXIT and not self.form.read_killed:
+                    key = 0
+                    while not key and not self.get_member(control, "STABILIZE", []):
+                        key = self.inkey()
+                    if not key:
+                        key = self.inkey(0)
+                    action = self.get_member(control, "APPLYKEY", [key])
+                    if action == TBR_EXIT:
+                        exit_state.assign(GE_ESCAPE)
+                    elif action == TBR_EXCEPTION:
+                        self.apply_control_get_key(get, control, fields, key, menu, message, browse=True)
+                        self.refresh_get_message(get, message)
+                if not self.gui_post_validate(get, control, message, assigned=False):
+                    exit_state.assign(GE_NOEXIT)
+        finally:
+            auto_lite.assign(previous_lite)
+            try:
+                self.get_member(control, "DEHILITE", [])
+                self.erase_get_message(get, message)
+            finally:
+                screen.set_cursor_style(cursor_style)
 
     def chr(self, number):
         if type(number) not in NUMERIC_TYPES:
@@ -2334,7 +2431,8 @@ class Runtime:
         number = self.work_areas.selected
         area.area()
         return CallbackBrowse(area, self.terminal, lambda block, *args: self.eval_in_area(number, block, *args),
-                              top, left, bottom, right, self.dates.render, database_navigation=True)
+                              top, left, bottom, right, self.dates.render, database_navigation=True,
+                              key_blocks=TBROWSE_DEFAULT_KEYS)
 
     def dbedit(self, *args):
         area = self.work_areas.current
@@ -3019,7 +3117,9 @@ class Runtime:
             instance.native.owner = instance
         elif definition.name == "TBROWSE":
             bounds = values or (0, 0, self.terminal.row_count - 1, self.terminal.column_count - 1)
-            instance.native = CallbackBrowse(Database(), self.terminal, self.eval, *bounds, self.dates.render)
+            instance.native = CallbackBrowse(Database(), self.terminal, self.eval, *bounds, self.dates.render,
+                                             key_blocks=TBROWSE_DEFAULT_KEYS)
+            instance.native.owner = instance
         elif definition.name == "GET":
             row, col, block, name, *options = values
             cell = GetBinding(block, self.eval)
@@ -3435,6 +3535,8 @@ BUILTINS = {
     "GUIAPPLYKEY": lambda vm, *args: vm.apply_control_get_key(*args, browse=False),
     "GUIAPPLYKE": lambda vm, *args: vm.apply_control_get_key(*args, browse=False),
     "TBAPPLYKEY": lambda vm, *args: vm.apply_control_get_key(*args, browse=True),
+    "GUIREADER": Runtime.gui_reader,
+    "TBREADER": Runtime.tb_reader,
     "GETAPPLYKEY": Runtime.get_apply_key,
     "GETAPPLYKE": Runtime.get_apply_key,
     "GETDOSETKEY": Runtime.get_do_set_key,

@@ -232,6 +232,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 268 · CLIPPER · Auswahllisten, Optionsgruppen und TBrowse-GETs validieren](fall268/README.de.md)
 - [Fall 269 · CLIPPER · Tasten für GUI-GETs anwenden](fall269/README.de.md)
 - [Fall 270 · CLIPPER · Abschlusstasten für TBrowse und GET-Alt-Kürzel](fall270/README.de.md)
+- [Fall 271 · CLIPPER · GUIReader in einer gemischten GetList](fall271/README.de.md)
+- [Fall 272 · CLIPPER · TBReader und die TBrowse-Tastenbelegung](fall272/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools
