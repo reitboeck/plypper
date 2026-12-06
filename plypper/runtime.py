@@ -52,7 +52,7 @@ from .oop_system import system_option
 from .objectdb import OBJECTDB_FUNCTIONS, release_user
 from .printer import Printer
 from .print_forms import LabelLayout, ReportLayout
-from .terminal import GraphicsPointer, KEY_CODES, Terminal, color_attribute
+from .terminal import GraphicsPointer, KEY_CODES, Terminal, color_attribute, color_text
 from .tool_settings import TOOLS_SETTINGS, ToolsSettings, device_switch
 from .tool_printer import PRINTER_FUNCTIONS
 from .tool_fat import disk_check, set_volume
@@ -2024,6 +2024,33 @@ class Runtime:
             self.form.active_get = values[0]
         return previous
 
+    def get_new(self, row=None, col=None, block=None, name=None, picture=None, *colors):
+        row = int(row) if type(row) in NUMERIC_TYPES else 0
+        col = int(col) if type(col) in NUMERIC_TYPES else 0
+        name = "" if name is None else name
+        if colors and colors[0] is not None:
+            pairs = colors[0].split(",")[:4] if isinstance(colors[0], str) else ["N/N"]
+            pairs = [color_text(color_attribute(pair.strip() or "N/N")) for pair in pairs]
+            pairs += [pairs[0]] * (4 - len(pairs))
+        else:
+            pairs = [color_text(self.terminal.colors[slot]) for slot in (4, 1, 0, 3)]
+        instance = ClassInstance(self.native_classes["GET"])
+        instance.native = Get(row, col, GetBinding(block, self.eval), picture, None, dates=self.dates,
+                              name=name, exit_state=None, defer_value=True)
+        instance.native.owner = instance
+        instance.native.set("COLORSPEC", ",".join(pairs))
+        return instance
+
+    def validate_get(self, value=None, message=None, *_, before):
+        field = value.native if isinstance(value, ClassInstance) else value
+        if not isinstance(field, Get):
+            operation = "PREBLOCK" if before else "EXITSTATE"
+            return self.signal_error(operation, 1004, [value], description="No exported method", gencode=13)
+        if before:
+            result = self.form.pre_validate_get(field, message)
+            return result if type(result) is bool else self.signal_error(".NOT.", 1077, [result])
+        return self.form.post_validate_get(field, message)
+
     def chr(self, number):
         if type(number) not in NUMERIC_TYPES:
             return self.signal_error("CHR", 1104, [number])
@@ -2738,7 +2765,8 @@ class Runtime:
         if isinstance(native, Get):
             values = [arg.value if isinstance(arg, Cell) else arg for arg in (args or ())]
             try:
-                return native.send(name, values, self.terminal)
+                result = native.send(name, values, self.terminal)
+                return instance if result is native else result
             except KeyError:
                 raise UnknownMessage(name)
         if args and isinstance(native, TBrowse) and name == "ADDCOLUMN":
@@ -3115,6 +3143,11 @@ BUILTINS = {
     "READUPDATE": Runtime.read_updated,
     "READVAR": Runtime.read_var,
     "GETACTIVE": Runtime.get_active,
+    "GETNEW": Runtime.get_new,
+    "GETPREVALIDATE": lambda vm, *args: vm.validate_get(*args, before=True),
+    "GETPREVALI": lambda vm, *args: vm.validate_get(*args, before=True),
+    "GETPOSTVALIDATE": lambda vm, *args: vm.validate_get(*args, before=False),
+    "GETPOSTVAL": lambda vm, *args: vm.validate_get(*args, before=False),
     "GETFLDROW": lambda vm, field=None: vm.tools_get_field(field, "row", -1),
     "GETFLDCOL": lambda vm, field=None: vm.tools_get_field(field, "col", -1),
     "GETFLDVAR": lambda vm, field=None: vm.tools_get_field(field, "name", ""),

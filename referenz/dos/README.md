@@ -218,6 +218,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 254 · CLIPPER · Console device modes](fall254/README.md)
 - [Case 255 · CLIPPER · GET and MENU state](fall255/README.md)
 - [Case 256 · CLIPPER · READ format blocks](fall256/README.md)
+- [Case 257 · CLIPPER · Creating text GET objects](fall257/README.md)
+- [Case 258 · CLIPPER · Direct GET prevalidation and postvalidation](fall258/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

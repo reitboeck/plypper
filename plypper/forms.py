@@ -19,6 +19,8 @@ if TYPE_CHECKING:
 NEXT_FIELD = ("tab", "down")
 PREVIOUS_FIELD = ("backtab", "up")
 FINISH_CONTROL_READ = frozenset(KEY_CODES[key] for key in ("pageup", "pagedown", "ctrl-end"))
+GE_NOEXIT, GE_ESCAPE, GE_WHEN = 0, 7, 8
+CURRENT_VALUE = object()
 GET_PROPERTIES = {"ROW": "row", "COL": "col", "NAME": "name", "PICTURE": "picture", "EXITSTATE": "exit_state",
                   "TYPEOUT": "type_out", "READER": "reader", "PREBLOCK": "when", "POSTBLOCK": "valid",
                   "SUBSCRIPT": "subscript"}
@@ -31,11 +33,12 @@ class GetBinding:
 
     @property
     def value(self):
-        return self.evaluate(self.block)
+        return self.evaluate(self.block) if self.block is not None else None
 
     @value.setter
     def value(self, value):
-        self.evaluate(self.block, value)
+        if self.block is not None:
+            self.evaluate(self.block, value)
 
 
 @dataclass
@@ -54,17 +57,23 @@ class Get:
     color_spec: str | None = None
     binding_arguments: tuple = ()
     assign_on_undo: bool = False
-    exit_state: int = 0
+    exit_state: int | None = 0
     type_out: bool = False
     reader: object = None
     subscript: list | None = None
+    defer_value: bool = False
     owner: object = field(default=None, init=False, repr=False, compare=False)
     editor: "Editor | None" = field(default=None, init=False, repr=False, compare=False)
+    unbound_focus: bool = field(default=False, init=False)
 
     def __post_init__(self):
-        self.numeric = type(self.cell.value) in NUMERIC_TYPES
-        self.logical = type(self.cell.value) is bool
-        self.date = isinstance(self.cell.value, ClipperDate)
+        if not self.defer_value:
+            self.prepare(self.cell.value)
+
+    def prepare(self, value):
+        self.numeric = type(value) in NUMERIC_TYPES
+        self.logical = type(value) is bool
+        self.date = isinstance(value, ClipperDate)
         self.mask = None
         self.decimals = 0
         self.decimal_slot = None
@@ -77,10 +86,14 @@ class Get:
                 self.clear_on_type = True
                 picture = picture[3:]
             scrolling = re.fullmatch(r"@(!?)S([1-9][0-9]*)(?: +(.+))?", picture, re.IGNORECASE)
-            if scrolling and isinstance(self.cell.value, str):
+            if scrolling and isinstance(value, str):
                 self.uppercase = bool(scrolling[1])
                 self.visible_width = int(scrolling[2])
                 picture = scrolling[3]
+        if self.numeric and not picture:
+            default = number_text(value)
+            whole, separator, fraction = default.partition(".")
+            picture = "9" * len(whole) + separator + "9" * len(fraction)
         if self.numeric and isinstance(picture, str) and re.fullmatch(r"9+(?:\.9+)?", picture):
             self.width = len(picture)
             if "." in picture:
@@ -101,9 +114,9 @@ class Get:
             self.mask = tuple(char if char is not None else literal
                               for char, literal in zip(fixed, self.dates.format))
             self.editable = tuple(i for i, marker in enumerate(fixed) if marker is not None)
-        elif isinstance(self.cell.value, str):
+        elif isinstance(value, str):
             if picture in (None, "@!"):
-                self.width = len(self.cell.value)
+                self.width = len(value)
             elif picture and not picture.startswith("@"):
                 self.mask = tuple(picture)
                 self.width = len(self.mask)
@@ -117,17 +130,22 @@ class Get:
         if not self.editable:
             raise ValueError("GET requires at least one editable position")
         self.visible_width = min(self.width, self.visible_width or self.width)
+        self.defer_value = False
 
-    def display_value(self):
+    def display_value(self, value=CURRENT_VALUE):
+        if value is CURRENT_VALUE:
+            value = self.cell.value
+        if self.defer_value:
+            self.prepare(value)
         if self.numeric:
-            return number_text(self.cell.value, self.width, self.decimals)
+            return number_text(value, self.width, self.decimals)
         if self.logical:
             if self.logical_mask == "Y":
-                return "Y" if self.cell.value else "N"
-            return "T" if self.cell.value else "F"
+                return "Y" if value else "N"
+            return "T" if value else "F"
         if self.date:
-            return self.dates.render(self.cell.value)
-        text = self.cell.value[:self.width].ljust(self.width)
+            return self.dates.render(value)
+        text = value[:self.width].ljust(self.width)
         if self.mask is not None:
             positions = set(self.editable)
             return "".join((upper_char(char) if marker == "!" else char) if index in positions else marker
@@ -140,15 +158,24 @@ class Get:
         self.editor = Editor(self, intensity=intensity)
         return self.editor
 
+    @property
+    def unbound(self):
+        return isinstance(self.cell, GetBinding) and self.cell.block is None
+
     def get(self, name):
         if name == "BLOCK" and isinstance(self.cell, GetBinding):
             return self.cell.block
         if name == "COLORSPEC":
             return self.color_spec
         if name == "TYPE":
+            if self.defer_value:
+                value = self.cell.value
+                if type(value) in NUMERIC_TYPES:
+                    return "N"
+                return {str: "C", bool: "L", ClipperDate: "D"}.get(type(value), "U")
             return "N" if self.numeric else "D" if self.date else "L" if self.logical else "C"
         if name == "HASFOCUS":
-            return self.editor is not None
+            return self.editor is not None or self.unbound_focus
         if name == "BUFFER":
             return self.editor.buffer if self.editor is not None else None
         if name == "CHANGED":
@@ -177,17 +204,23 @@ class Get:
             return args[0]
         if name == "SETFOCUS":
             if self.editor is None:
-                self.open_editor().paint(terminal)
+                self.unbound_focus = self.unbound
+                if not self.unbound_focus:
+                    self.open_editor().paint(terminal)
                 self.type_out = False
+            return self
         elif name == "KILLFOCUS":
             if self.editor is not None:
                 self.editor.close(terminal)
             self.type_out = False
+            return self
         elif name == "BADDATE":
-            return bool(self.date and self.editor and any(c.isdigit() for c in self.editor.buffer)
+            return bool(self.editor and self.date and any(c.isdigit() for c in self.editor.buffer)
                         and not self.dates.parse(self.editor.buffer).julian)
         elif name == "DISPLAY":
-            (self.editor or Editor(self)).paint(terminal)
+            if not self.unbound:
+                (self.editor or Editor(self, intensity=False)).paint(terminal)
+            return self
         elif name in ("INSERT", "OVERSTRIKE", "ASSIGN", "RESET", "UPDATEBUFFER", "UNDO", "LEFT", "RIGHT",
                        "HOME", "END", "DELETE", "BACKSPACE", "TODECPOS", "WORDLEFT", "WORDRIGHT",
                        "DELEND", "DELWORDLEFT", "DELWORDRIGHT"):
@@ -245,10 +278,10 @@ class Editor:
         self.field = field
         self.intensity = intensity
         self.original = field.cell.value
-        self.reset()
+        self.reset(self.original)
 
-    def reset(self):
-        self.buffer = self.field.display_value()
+    def reset(self, value=CURRENT_VALUE):
+        self.buffer = self.field.display_value(value)
         self.position = 0
         self.offset = 0
         self.changed = False
@@ -564,11 +597,7 @@ class Form:
             when = field.when
             if when is None:
                 return position
-            previous = self.updated
-            try:
-                result = self.evaluate(when, field)
-            finally:
-                self.updated = previous
+            result = self.evaluate_validation(when, field)
             if type(result) is not bool:
                 raise ValueError("GET WHEN must return a logical value")
             if result:
@@ -602,6 +631,7 @@ class Form:
     def clear_read(self):
         self.active_fields = None
         self.active_index = 0
+        self.read_killed = True
 
     def read_fields(self, fields, save, insert_indicator, start):
         self.updated = False
@@ -761,11 +791,70 @@ class Form:
     def check_valid(self, field):
         if field.valid is None:
             return True
-        previous = self.updated
-        try:
-            result = self.evaluate(field.valid, field)
-        finally:
-            self.updated = previous
+        result = self.evaluate_validation(field.valid, field)
         if type(result) is not bool:
             raise ValueError("GET VALID must return a logical value")
+        return result
+
+    def evaluate_validation(self, block, field, *arguments):
+        previous = self.updated
+        try:
+            return self.evaluate(block, field, *arguments)
+        finally:
+            self.updated = previous
+
+    def pre_validate_get(self, field, message):
+        result = True
+        if field.when is not None:
+            result = self.evaluate_validation(field.when, field.owner or field, message)
+            field.send("DISPLAY", (), self.terminal)
+            self.paint_insert_indicator()
+        if self.read_killed:
+            field.exit_state = GE_ESCAPE
+            return False
+        if type(result) is bool:
+            field.exit_state = GE_NOEXIT if result else GE_WHEN
+        return result
+
+    def post_validate_get(self, field, message):
+        if field.exit_state == GE_ESCAPE:
+            return True
+        screen, editor = self.terminal, field.editor
+        if editor is not None:
+            changed = editor.changed
+            if changed and not editor.assign():
+                editor.position = 0
+                editor.paint(screen)
+                if field.date and self.scoreboard:
+                    self.show_range_message("Invalid date")
+                    try:
+                        screen.peek_event(wait=True)
+                    finally:
+                        self.clear_range_message()
+                    self.paint_insert_indicator()
+                return False
+            if changed:
+                self.updated = True
+            editor.reset()
+            editor.changed = changed
+            editor.paint(screen)
+        else:
+            field.send("DISPLAY", (), screen)
+        if field.valid is None:
+            return True
+        if editor is not None:
+            screen.cursor(field.row, field.col + len(editor.buffer))
+        result = self.evaluate_validation(field.valid, field.owner or field, message)
+        if editor is not None and field.editor is editor:
+            changed = editor.changed
+            editor.reset()
+            editor.changed = changed
+            editor.paint(screen)
+            if changed:
+                self.updated = True
+        screen.cursor(field.row, field.col)
+        self.paint_insert_indicator()
+        if self.read_killed:
+            field.exit_state = GE_ESCAPE
+            return True
         return result

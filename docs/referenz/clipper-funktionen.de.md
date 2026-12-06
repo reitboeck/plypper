@@ -165,6 +165,8 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `READVAR([cName])`, `GETACTIVE([oGet])` | Geben den Namen der GET- oder MENU-Variablen bzw. das aktive GET zurück. Ein optionaler Wert ändert den jeweiligen Zustand. [DOS-Vergleich](../../referenz/dos/fall255/README.de.md) |
 | `READUPDATED([lGeändert])`, `UPDATED()` | Melden den Änderungsstatus des READ. `READUPDATED()` kann ihn auch setzen. [DOS-Vergleich](../../referenz/dos/fall255/README.de.md) |
 | `READFORMAT([bFormat])`, `READMODAL(aGetList [, nStart])` | Lesen oder setzen den Formatblock bzw. bearbeiten die angegebene GetList und liefern den Änderungsstatus. [DOS-Vergleich](../../referenz/dos/fall256/README.de.md) |
+| `GETNEW([nZeile [, nSpalte [, bBindung [, cName [, cPicture [, cFarben]]]]]])` | Erzeugt ein Text-GET. Der Bindungsblock wird beim Zugriff ausgewertet. [DOS-Vergleich](../../referenz/dos/fall257/README.de.md) |
+| `GETPREVALIDATE(oGet [, aMeldung])`, `GETPOSTVALIDATE(oGet [, aMeldung])` | Führen `WHEN` bzw. `VALID` für ein Text-GET direkt aus und berücksichtigen dessen Exitstatus. [DOS-Vergleich](../../referenz/dos/fall258/README.de.md) |
 | `SETKEY(nTaste [, bAktion])` | Liest bzw. ändert die Zuordnung eines Tastencodes. `NIL` als zweites Argument löscht sie. |
 | `READINSERT([lAktiv])`, `READKILL([lAktiv])` | Lesen oder ändern den Einfüge- und Abbruchzustand. |
 | `ACHOICE(nOben, nLinks, nUnten, nRechts, aTexte [, xAuswahl [, cFunktion, …]])` | Gibt die einsbasierte Auswahl in einer Textliste zurück. Ohne Benutzerfunktion liefert Esc 0. [Callback-Profil](../../referenz/dos/fall88/README.de.md) |

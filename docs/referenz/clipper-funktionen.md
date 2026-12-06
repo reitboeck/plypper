@@ -165,6 +165,8 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `READVAR([cName])`, `GETACTIVE([oGet])` | Return the GET or MENU variable name or the active GET. An optional value changes the corresponding state. [DOS comparison](../../referenz/dos/fall255/README.md) |
 | `READUPDATED([lChanged])`, `UPDATED()` | Return the READ change flag. `READUPDATED()` can also set it. [DOS comparison](../../referenz/dos/fall255/README.md) |
 | `READFORMAT([bFormat])`, `READMODAL(aGetList [, nStart])` | Read or set the format block or edit a GetList and return the change flag. [DOS comparison](../../referenz/dos/fall256/README.md) |
+| `GETNEW([nRow [, nColumn [, bBinding [, cName [, cPicture [, cColors]]]]]])` | Creates a text GET. The binding block is evaluated on access. [DOS comparison](../../referenz/dos/fall257/README.md) |
+| `GETPREVALIDATE(oGet [, aMessage])`, `GETPOSTVALIDATE(oGet [, aMessage])` | Run `WHEN` or `VALID` directly for a text GET and honor its exit state. [DOS comparison](../../referenz/dos/fall258/README.md) |
 | `SETKEY(nKey [, bAction])` | Reads or changes a key binding. Passing `NIL` as the second argument clears it. |
 | `READINSERT([lEnabled])`, `READKILL([lEnabled])` | Read or modify insert mode and the read-abort flag. |
 | `ACHOICE(nTop, nLeft, nBottom, nRight, aItems [, xSelection [, cFunction, …]])` | Returns the one-based selection in a text list. With no callback, Esc returns 0. [Callback profile](../../referenz/dos/fall88/README.md) |

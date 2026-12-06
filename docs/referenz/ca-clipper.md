@@ -25,12 +25,13 @@ These cases use the libraries supplied with CA-Clipper 5.3. The [EXTEND.LIB OMF 
 | `CLIPPER.LIB` | National messages and yes/no responses from `NATMSGS` | [Case 252](../../referenz/dos/fall252/README.md) |
 | `CLIPPER.LIB` | File, NUL, and console device modes from `PHILES` | [Case 253](../../referenz/dos/fall253/README.md) · [Case 254](../../referenz/dos/fall254/README.md) |
 | `CLIPPER.LIB` | GET state, update status, and READ format blocks | [Case 255](../../referenz/dos/fall255/README.md) · [Case 256](../../referenz/dos/fall256/README.md) |
+| `CLIPPER.LIB` | Text GET construction and direct validation | [Case 257](../../referenz/dos/fall257/README.md) · [Case 258](../../referenz/dos/fall258/README.md) |
 
 `DBRLOCKLIST()` returns individually locked records in the order they were locked. `DBRUNLOCK(n)` releases a single record. `LUPDATE()` reads the DBF header date using 1900 as the base year, as CA-Clipper 5.3 does. `ADIR()` returns the number of matches and fills only existing slots in the supplied arrays. `MAKEDIR()` returns positive DOS error codes.
 
 ```sh
-python3 referenz/programm.py fall219 fall220 fall221 fall222 fall223 fall224 fall225 fall226 fall227 fall228 fall229 fall230 fall231 fall232 fall233 fall234 fall235 fall236 fall237 fall238 fall239 fall240 fall241 fall242 fall243 fall244 fall245 fall246 fall247 fall248 fall249 fall250 fall251 fall252 fall253 fall254 fall255 fall256
-python3 referenz/programm.py --dos fall219 fall220 fall221 fall222 fall223 fall224 fall225 fall226 fall227 fall228 fall229 fall230 fall231 fall232 fall233 fall234 fall235 fall236 fall237 fall238 fall239 fall240 fall241 fall242 fall243 fall244 fall245 fall246 fall247 fall248 fall249 fall250 fall251 fall252 fall253 fall254 fall255 fall256
+python3 referenz/programm.py fall219 fall220 fall221 fall222 fall223 fall224 fall225 fall226 fall227 fall228 fall229 fall230 fall231 fall232 fall233 fall234 fall235 fall236 fall237 fall238 fall239 fall240 fall241 fall242 fall243 fall244 fall245 fall246 fall247 fall248 fall249 fall250 fall251 fall252 fall253 fall254 fall255 fall256 fall257 fall258
+python3 referenz/programm.py --dos fall219 fall220 fall221 fall222 fall223 fall224 fall225 fall226 fall227 fall228 fall229 fall230 fall231 fall232 fall233 fall234 fall235 fall236 fall237 fall238 fall239 fall240 fall241 fall242 fall243 fall244 fall245 fall246 fall247 fall248 fall249 fall250 fall251 fall252 fall253 fall254 fall255 fall256 fall257 fall258
 ```
 
 `RddList([nType])` returns the visible drivers in registration order. `RDDSYS.CH` defines `RDT_FULL`, `RDT_TRANSFER` and `RDT_HIDDEN`. The standard startup registers `DBF` and `DBFNTX`. `REQUEST` and text transfer statements can add drivers at startup. [Startup order and filters](../../referenz/dos/fall228/README.md) · [Text transfer](../../referenz/dos/fall231/README.md)

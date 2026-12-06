@@ -1,0 +1,5 @@
+343K available
+Compiling CHECK.PRG
+CHECK.PRG(80)  Warning C1004  Ambiguous reference, assuming memvar: 'GETLIST'
+1 warning                 
+Code size 2534, Symbols 672, Constants 410

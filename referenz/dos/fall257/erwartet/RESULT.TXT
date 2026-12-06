@@ -1,0 +1,20 @@
+create|A/{C/O}{C/GET}{N/2}{N/4}{C/mixedName}{C/@!}{C/W+/B,R/G,W+/B,W+/B}{C/B}{L/F}{L/F}{U/}{N/0}{N/6}{N/7}
+screen before display|A/{C/   }{A/{N/23}{N/23}{N/23}}
+display|A/{A/{C/ABC}{A/{N/31}{N/31}{N/31}}}{N/1}{C/abc}
+focus|A/{L/T}{C/ABC}{L/F}{A/{C/ABC}{A/{N/36}{N/36}{N/36}}}{N/2}
+editing|A/{C/ZBC}{L/T}{C/abc}
+binding|A/{C/ZBC}{C/ZBC}{L/F}
+optional|A/{C/plain}{U/}{C/R/B,R/G,W/B,B/R}{N/4}{N/5}
+default coordinates|A/{N/0}{N/0}{C/position}
+default name|A/{C/}{U/}{C/R/B,R/G,W/B,B/R}
+empty get|A/{C/}{C/U}{U/}{C/U}
+unbound display|A/{C/O}{L/F}{C/U}
+unbound focus|A/{C/O}{L/T}{C/U}{C/U}
+unbound release|A/{C/O}{L/T}
+explicit nil color|A/{N/0}{N/0}{N/7}{U/}{C/R/B,R/G,W/B,B/R}
+numeric before display|A/{C/N}{L/F}{L/F}
+numeric display|A/{C/N}{A/{C/       123.45 }{A/{N/20}{N/20}{N/20}{N/20}{N/20}{N/20}{N/20}{N/20}{N/20}{N/20}{N/20}{N/20}{N/20}{N/23}}}
+numeric buffer|A/{C/N}{C/       123.45}{L/F}
+one color|C/G/N,G/N,G/N,G/N
+three colors|C/G/N,W/B,R/N,G/N
+four colors|C/G/N,W/B,R/N,N/W

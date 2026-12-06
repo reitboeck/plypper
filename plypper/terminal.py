@@ -986,12 +986,15 @@ class Terminal:
                 return event
         return None
 
-    def peek_event(self):
+    def peek_event(self, *, wait=False):
         if not self.typeahead:
             return None
         self.pump_bios()
         if not self.injected_keys:
-            event = self.poll_unbuffered_event(update_last=False)
+            if wait:
+                event = next(self.read_events(self.buffered_keys(), update_last=False), None)
+            else:
+                event = self.poll_unbuffered_event(update_last=False)
             if event is not None:
                 key, _ = event
                 self.injected_keys.append(key if isinstance(key, GraphicsPointer) else event)

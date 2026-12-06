@@ -1,0 +1,22 @@
+no WHEN|A/{L/T}{N/0}{C/before}{C/U}{L/F}
+pre callback|A/{C/cData}{C/A}{L/F}{C/before}{C/U}
+WHEN true|A/{L/T}{N/0}{L/F}
+pre callback|A/{C/cData}{C/U}{L/F}{C/before}{C/U}
+WHEN false|A/{L/F}{N/8}{L/F}
+pre callback|A/{C/cData}{C/U}{L/F}{C/before}{C/U}
+WHEN kill|A/{L/F}{N/7}{L/T}
+post callback|A/{C/cData}{C/A}{L/T}{C/xbc}{L/T}{C/xbc}{N/2}{N/13}
+VALID accept|A/{L/T}{C/xbc}{C/xbc}{L/T}{N/5}{L/T}{N/2}{N/10}
+post callback|A/{C/cData}{C/U}{L/T}{C/ybc}{L/T}{C/ybc}{N/2}{N/13}
+VALID reject|A/{L/F}{C/ybc}{C/ybc}{L/T}{N/5}{L/T}
+escape skips VALID|A/{L/T}{C/ybc}{C/zbc}{L/T}{N/7}{L/F}
+post callback|A/{C/cData}{C/U}{L/T}{C/zbc}{L/T}{C/zbc}{N/2}{N/13}
+VALID kill|A/{L/T}{C/zbc}{C/zbc}{L/T}{N/7}{L/T}{L/T}
+CLEAR GETS|A/{L/T}{N/7}{L/T}
+no VALID|A/{L/T}{C/other}{N/5}{L/T}
+invalid date|A/{L/F}{C/19260228}{C/32/28/26}{L/T}{N/5}{L/F}
+invalid date key|A/{L/F}{N/65}{N/0}{N/65}{N/65}
+invalid pre|ERROR/BASE/1004/PREBLOCK/13
+invalid post|ERROR/BASE/1004/EXITSTATE/13
+missing pre|ERROR/BASE/1004/PREBLOCK/13
+invalid when result|ERROR/BASE/1077/.NOT./1
