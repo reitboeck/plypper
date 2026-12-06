@@ -173,6 +173,8 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `GETAPPLYKEY(oGet, nKey)` | Applies a key code to a text GET and updates its buffer, cursor, or exit state. [DOS comparison](../../referenz/dos/fall259/README.md) |
 | `GETDOSETKEY(bKey, oGet)` | Executes a `SET KEY` block with the READ context. `.F.` lets normal key handling continue. [DOS comparison](../../referenz/dos/fall260/README.md) |
 | `GETREADER(oGet [, aGetList [, oMenu [, aMessage]]])` | Edits a single text GET. Custom `Get:Reader` blocks can call it to perform standard editing. [DOS comparison](../../referenz/dos/fall261/README.md) · [Custom readers](../../referenz/dos/fall262/README.md) |
+| `GUIPREVALIDATE(oGet, oControl [, aMessage])` | Runs the GUI GET's WHEN block and sets the GET exit state. Also exported as `GUIPREVALI()`. [Case 267](../../referenz/dos/fall267/README.md) · [Case 268](../../referenz/dos/fall268/README.md) |
+| `GUIPOSTVALIDATE(oGet, oControl [, aMessage])` | Transfers the control value and runs the GUI GET's VALID block. Also exported as `GUIPOSTVAL()`. [Case 267](../../referenz/dos/fall267/README.md) · [Case 268](../../referenz/dos/fall268/README.md) |
 | `SHOWGETMSG(oGet, aMessage)` | Shows the GET or control message centered in the text status row. [Case 263](../../referenz/dos/fall263/README.md) |
 | `ERASEGETMSG(oGet, aMessage)` | Restores the status row saved by the active READ. Also exported as `ERASEGETMS()`. [Case 264](../../referenz/dos/fall264/README.md) |
 | `SETKEY(nKey [, bAction])` | Reads or changes a key binding. Passing `NIL` as the second argument clears it. |

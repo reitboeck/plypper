@@ -228,6 +228,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 264 · CLIPPER · Restoring status rows in custom GET readers](fall264/README.md)
 - [Case 265 · CLIPPER · READ state through ReadStats()](fall265/README.md)
 - [Case 266 · CLIPPER · READ format and stop services](fall266/README.md)
+- [Case 267 · CLIPPER · Validating checkbox and push-button GETs](fall267/README.md)
+- [Case 268 · CLIPPER · Validating selection and TBrowse GETs](fall268/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

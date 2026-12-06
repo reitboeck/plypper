@@ -1,0 +1,30 @@
+identity|A/{C/lCheck}{C/GET}{C/CHECKBOX}{N/2}{N/4}{L/F}{U/}{L/F}
+WHEN|A/{C/lCheck}{C/A}{L/F}
+pre true|L/T
+after pre true|A/{N/0}{L/F}
+WHEN|A/{C/lCheck}{C/A}{L/F}
+pre false alias|L/F
+after pre false|A/{N/8}{L/F}
+pre kill|L/F
+after pre kill|A/{N/7}{L/T}
+select true|A/{C/O}{L/T}{L/F}
+VALID|A/{C/lCheck}{L/T}{C/A}{L/T}
+post rejects|L/F
+after post rejects|A/{L/F}{L/F}{N/5}{L/T}{N/2}{N/4}
+VALID|A/{C/lCheck}{L/T}{C/A}{L/T}
+post accepts alias|L/T
+after post accepts|A/{L/F}{L/F}{N/5}{L/T}
+post escape|L/T
+after escape|A/{L/F}{L/F}{L/T}
+post kill|L/T
+after post kill|A/{L/F}{N/7}{L/T}{L/T}
+pre nonlogical|ERROR/BASE/1077/.NOT./1
+post nonlogical|C/raw
+missing get|ERROR/BASE/1004/PREBLOCK/13
+ordinary WHEN|A/{C/lCheck}{C/CHECKBOX}{L/F}{L/F}{L/F}
+ordinary VALID|A/{C/lCheck}{C/CHECKBOX}{L/T}{L/T}{L/T}
+after ordinary|A/{L/T}{L/T}{L/T}
+VALID retry|A/{L/T}{L/T}{L/F}
+VALID retry|A/{L/T}{L/T}{L/T}
+after retry|A/{L/T}{L/T}{L/T}{L/T}
+pushbutton|A/{C/PUSHBUTTON}{L/F}{L/T}{L/F}

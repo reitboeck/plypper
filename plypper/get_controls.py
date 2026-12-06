@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from .browse import TBrowse
+from .numeric import NUMERIC_TYPES
 from .terminal import KEY_CODES, color_attribute
 
 
@@ -17,6 +18,50 @@ class RadioButton:
 BROWSE_KEYS = {KEY_CODES[key]: key.upper() for key in (
     "up", "down", "left", "right", "home", "end", "pageup", "pagedown",
 )}
+
+
+class ControlHandle:
+    def __init__(self, field, kind, select_position, choices=(), message=None):
+        self.field = field
+        self.kind = kind
+        self.select_position = select_position
+        self.choices = choices
+        self.numeric = type(field.cell.value) in NUMERIC_TYPES
+        self.selection = select_position(field.cell.value)
+        self.message = message
+        self.focused = False
+
+    def get(self, name):
+        if name == "CLASSNAME":
+            return self.kind
+        if name == "MESSAGE":
+            return self.message
+        if name == "VALUE" and self.choices:
+            return self.selection + 1
+        if name == "BUFFER":
+            if not self.choices:
+                return self.selection
+            if self.numeric:
+                return self.selection + 1
+            return self.choices[self.selection] if self.selection >= 0 else None
+        raise KeyError(name)
+
+    def set(self, name, value):
+        if name != "MESSAGE":
+            raise KeyError(name)
+        self.message = value
+
+    def send(self, name, args, screen):
+        if name == "SELECT" and args:
+            self.selection = self.select_position(args[0])
+        if name in ("SELECT", "DISPLAY"):
+            if self.kind == "LISTBOX":
+                self.field.scroll_to(self.selection)
+            self.field.paint(screen, self.selection, focused=self.focused)
+            return self
+        if args:
+            self.set(name, args[0])
+        return self.get(name)
 
 
 class GetControl:
@@ -41,12 +86,20 @@ class GetControl:
             if not isinstance(data, TBrowse):
                 raise ValueError("GET TBROWSE needs a TBrowse object")
             self.browse = data
+            if "MESSAGE" in options:
+                self.browse.message = self.message
         elif kind == "CHECKBOX" and type(cell.value) is not bool:
             raise ValueError(f"GET {kind} needs a logical variable")
 
+    def control_handle(self):
+        if self.buttons:
+            return ControlHandle(self, self.kind, self.selected, tuple(button.value for button in self.buttons),
+                                 self.message)
+        return ControlHandle(self, self.kind, bool, message=self.message)
+
     def selected(self, value):
-        if type(value) is int:
-            return max(0, min(len(self.buttons) - 1, value - 1))
+        if type(value) in NUMERIC_TYPES:
+            return max(0, min(len(self.buttons) - 1, int(value) - 1))
         return next((i for i, button in enumerate(self.buttons) if button.value == value), 0)
 
     def paint(self, screen, value, *, focused=False):
@@ -94,13 +147,19 @@ class ControlEditor:
         self.original = field.cell.value
         self.value = field.selected(self.original) if field.buttons else self.original
         self.cursor_style = screen.set_cursor_style(0)
+        if field.browse is None:
+            field.owner.control.focused = True
         if field.focus is not None:
             field.evaluate(field.focus)
 
     def paint(self, screen):
+        if self.field.browse is None:
+            self.field.owner.control.selection = self.value
         self.field.paint(screen, self.value, focused=True)
 
     def close(self, screen):
+        if self.field.browse is None:
+            self.field.owner.control.focused = False
         self.field.paint(screen, self.value)
         screen.set_cursor_style(self.cursor_style)
 
@@ -127,6 +186,7 @@ class ControlEditor:
         field = self.field
         if field.kind in ("CHECKBOX", "PUSHBUTTON"):
             self.value = not self.value if field.kind == "CHECKBOX" else False
+            field.owner.control.selection = self.value
             field.cell.value = self.value
             if field.state is not None:
                 field.evaluate(field.state)
@@ -136,6 +196,6 @@ class ControlEditor:
         if self.field.kind == "PUSHBUTTON":
             value = False
         elif self.field.buttons:
-            value = value + 1 if type(self.original) is int else self.field.buttons[value].value
+            value = value + 1 if type(self.original) in NUMERIC_TYPES else self.field.buttons[value].value
         self.field.cell.value = value
         return value != self.original

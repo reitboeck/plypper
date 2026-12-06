@@ -109,12 +109,15 @@ class ListBoxEditor:
         self.original = field.cell.value
         self.position = field.selection(self.original)
         self.cursor_style = screen.set_cursor_style(0)
+        field.owner.control.focused = True
         field.scroll_to(self.position)
 
     def paint(self, screen):
+        self.field.owner.control.selection = self.position
         self.field.paint(screen, self.position, focused=True)
 
     def close(self, screen):
+        self.field.owner.control.focused = False
         self.field.paint(screen, self.position)
         screen.set_cursor_style(self.cursor_style)
 

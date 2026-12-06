@@ -228,6 +228,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 264 · CLIPPER · Statuszeilen in eigenen GET-Readern wiederherstellen](fall264/README.de.md)
 - [Fall 265 · CLIPPER · READ-Zustand mit ReadStats()](fall265/README.de.md)
 - [Fall 266 · CLIPPER · READ-Format setzen und READ abbrechen](fall266/README.de.md)
+- [Fall 267 · CLIPPER · Checkbox- und Drucktasten-GETs validieren](fall267/README.de.md)
+- [Fall 268 · CLIPPER · Auswahllisten, Optionsgruppen und TBrowse-GETs validieren](fall268/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

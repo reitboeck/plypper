@@ -7,7 +7,7 @@ from decimal import Decimal
 import re
 
 from .dates import ClipperDate, DATE_PARTS, DateSettings
-from .get_controls import ControlEditor
+from .get_controls import ControlEditor, ControlHandle
 from .listbox import ListBox, ListBoxEditor, listbox_colors
 from .numeric import NUMERIC_TYPES, number_text, rounded_number
 from .terminal import KEY_CODES, color_attribute
@@ -76,6 +76,7 @@ class Get:
     reader: object = None
     message: str | None = None
     control: object = None
+    gui_field: object = field(default=None, repr=False, compare=False)
     subscript: list | None = None
     defer_value: bool = False
     owner: object = field(default=None, init=False, repr=False, compare=False)
@@ -179,6 +180,8 @@ class Get:
         return isinstance(self.cell, GetBinding) and self.cell.block is None
 
     def get(self, name):
+        if name == "CLASSNAME":
+            return "GET"
         if name == "BLOCK" and isinstance(self.cell, GetBinding):
             return self.cell.block
         if name == "COLORSPEC":
@@ -471,10 +474,11 @@ class ReadNavigation:
 
 
 class Form:
-    def __init__(self, terminal, evaluate, dates, key_binding=None):
+    def __init__(self, terminal, evaluate, dates, key_binding=None, *, gui_validate=None):
         self.terminal = terminal
         self.evaluate = evaluate
         self.key_binding = key_binding
+        self.gui_validate = gui_validate
         self.active_fields = None
         self.navigation = ReadNavigation()
         self.active_get = None
@@ -633,22 +637,35 @@ class Form:
 
     def add_listbox(self, fields, bounds, cell, items, valid, when, name, caption, color):
         field = ListBox(*bounds, cell, items, valid, when, name, caption, listbox_colors(self.terminal, color))
-        position = field.selection(cell.value)
-        field.scroll_to(position)
-        field.paint(self.terminal, position)
-        fields.append(field)
+        control = ControlHandle(field, "LISTBOX", field.selection, field.values)
+        self.add_control(fields, field, control, bounds)
+        control.send("DISPLAY", (), self.terminal)
+
+    def add_control(self, fields, field, control, bounds):
+        row, col = bounds[:2]
+        get = Get(row, col, field.cell, None, field.valid, field.when, dates=self.dates, name=field.name,
+                  control=control, gui_field=field, defer_value=True)
+        field.owner = get
+        fields.append(get)
 
     def post_active_get(self, field):
         self.active_get = getattr(field, "owner", None) or field
         subscripts = getattr(field, "subscript", getattr(field.cell, "subscripts", ())) or ()
         self.read_name = field.name.upper() + "".join(f"[{int(index)}]" for index in subscripts)
 
-    def eligible_field(self, fields, start, step):
+    def eligible_field(self, fields, start, step, message):
         stop = len(fields) if step == 1 else -1
         for position in range(start, stop, step):
             field = fields[position]
             self.navigation.position = position + 1
             self.post_active_get(field)
+            if self.gui_validate is not None and not isinstance(field, Get):
+                get = field.owner
+                if self.gui_validate(get, get.control, message, before=True):
+                    return position
+                if self.read_killed:
+                    return None
+                continue
             when = field.when
             if when is None:
                 return position
@@ -670,14 +687,14 @@ class Form:
     def active_index(self):
         return self.navigation.position or 0
 
-    def read(self, fields, *, save=False, insert_indicator=False, start=None, text_reader=None):
+    def read(self, fields, *, save=False, insert_indicator=False, start=None, text_reader=None, message=None):
         previous = self.active_fields, self.navigation, self.read_killed, self.active_get
         self.active_fields = fields
         self.navigation = ReadNavigation(read_var_slot=self.navigation.read_var_slot, next_get=0, hit_code=0, position=0)
         self.read_killed = False
         try:
             if text_reader is None:
-                self.read_fields(fields, save, insert_indicator, start)
+                self.read_fields(fields, save, insert_indicator, start, message)
             else:
                 self.read_text_fields(fields, start, text_reader)
                 if not save:
@@ -752,11 +769,11 @@ class Form:
             screen.cursor(screen.row_count - 2, 0)
             screen.set_cursor_style(cursor_style)
 
-    def read_fields(self, fields, save, insert_indicator, start):
+    def read_fields(self, fields, save, insert_indicator, start, message):
         self.updated = False
         self.navigation.record_exit(0 if start is None else start + 1, GE_DOWN if start is None else GE_NOEXIT)
         has_listbox = any(isinstance(field, ListBox) for field in fields)
-        position = self.eligible_field(fields, start or 0, 1)
+        position = self.eligible_field(fields, start or 0, 1, message)
         if self.active_fields is None or self.read_killed:
             return
         if position is None:
@@ -818,9 +835,18 @@ class Form:
                         editor.paint(screen)
                         continue
                     self.updated = editor.assign() or self.updated
-                    valid = self.check_valid(editor.field)
+                    get = editor.field.owner
+                    get.exit_state = (GE_WRITE if finish else GE_ENTER if key == "enter" else
+                                      GE_UP if key == "backtab" else GE_DOWN)
+                    valid = self.gui_validate(get, get.control, message, before=False, assigned=True)
                     if self.active_fields is None or self.read_killed:
                         return
+                    if isinstance(editor, ListBoxEditor):
+                        editor.position = get.control.selection
+                    elif editor.field.browse is None:
+                        editor.value = get.control.selection
+                    if type(valid) is not bool:
+                        raise ValueError("GET VALID must return a logical value")
                     if not valid:
                         editor.paint(screen)
                         continue
@@ -846,7 +872,7 @@ class Form:
                 direction = GE_UP if step == -1 else GE_ENTER if key == "enter" else GE_DOWN
                 self.navigation.record_exit(position + 1, direction)
                 previous = self.active_get, self.read_name
-                candidate = self.eligible_field(fields, position + step, step)
+                candidate = self.eligible_field(fields, position + step, step, message)
                 if self.active_fields is None or self.read_killed:
                     return
                 if candidate is not None:

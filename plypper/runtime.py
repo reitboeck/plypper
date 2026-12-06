@@ -32,8 +32,8 @@ from .file_io import (
     DirectoryTools, FileCopies, FileHandles, FileSearch, binary_to_integer, delete_files, file_check,
     erase_file, file_exists, file_valid, integer_to_binary, move_file, rename_file, set_file_attributes, set_file_datetime, true_name,
 )
-from .forms import GE_ENTER, GE_NOEXIT, GET_KEY_EXITS, GET_KEY_METHODS, Form, Get, GetBinding
-from .get_controls import GetControl, RadioButton
+from .forms import GE_ENTER, GE_ESCAPE, GE_NOEXIT, GE_WHEN, GET_KEY_EXITS, GET_KEY_METHODS, Form, Get, GetBinding
+from .get_controls import ControlHandle, GetControl, RadioButton
 from .flipper import BIOS_MODE, FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper, GraphicsScreen
 from .memo import MemoText, character_value
 from .memoedit import memoedit
@@ -378,7 +378,8 @@ class Runtime:
         self.tools_key_names = {}
         self.tools_key_symbols = tuple(self.routines)
         self.key_bindings = {}
-        self.form = Form(self.terminal, self.eval, self.dates, self.key_bindings.get)
+        self.form = Form(self.terminal, self.eval, self.dates, self.key_bindings.get,
+                         gui_validate=self.validate_gui_get)
         self.screen_buffer = None
         self.format_procedure = None
 
@@ -782,6 +783,11 @@ class Runtime:
                 bound = fields
                 if any(isinstance(field, ClassInstance) for field in fields):
                     bound = [field.native if isinstance(field, ClassInstance) else field for field in fields]
+                if any(isinstance(field, Get) and field.gui_field is not None for field in bound):
+                    bound = [field.gui_field if isinstance(field, Get) and field.gui_field is not None else field
+                             for field in bound]
+                    if message is None:
+                        message = self.read_message_options(None, None, None, None)
                 has_message = message is not None and message[0]
                 if has_message:
                     row, left, right = map(int, message[1:4])
@@ -804,7 +810,7 @@ class Runtime:
                             self.get_reader(value, fields, menu, message)
 
                 self.form.read(bound, save=save, insert_indicator=insert_indicator, start=start,
-                               text_reader=text_reader)
+                               text_reader=text_reader, message=message)
                 if bound is not fields and not bound:
                     fields.clear()
             return self.form.updated
@@ -1160,10 +1166,12 @@ class Runtime:
                     values = [stack.pop() for _ in settings][::-1]
                     data, target = stack.pop(), stack.pop()
                     bounds = tuple(int(require_number(stack.pop())) for _ in range(count))[::-1]
-                    field = GetControl(kind, bounds, target, name, data, dict(zip(settings, values)), self.eval)
+                    native = data.native if isinstance(data, ClassInstance) and kind == "TBROWSE" else data
+                    field = GetControl(kind, bounds, target, name, native, dict(zip(settings, values)), self.eval)
+                    control = data if field.browse is not None else field.control_handle()
+                    self.form.add_control(self.get_list(locals_), field, control, bounds)
                     if field.browse is None:
-                        field.paint(self.terminal, field.selected(target.value) if field.buttons else target.value)
-                    self.get_list(locals_).append(field)
+                        control.send("DISPLAY", (), self.terminal)
                 case "READ_GETS":
                     options = []
                     if len(operands) > 1 and operands[1]:
@@ -2117,6 +2125,53 @@ class Runtime:
             return result if type(result) is bool else self.signal_error(".NOT.", 1077, [result])
         return self.form.post_validate_get(field, message)
 
+    def validate_gui_get(self, get=None, control=None, message=None, *_, before, assigned=False):
+        if before:
+            return self.gui_pre_validate(get, control, message)
+        return self.gui_post_validate(get, control, message, assigned=assigned)
+
+    def gui_pre_validate(self, get, control, message):
+        block = self.get_member(get, "PREBLOCK")
+        allowed = True
+        if block is not None:
+            allowed = self.form.evaluate_validation(block, get, message)
+            if self.get_member(control, "CLASSNAME", []) != "TBROWSE":
+                self.get_member(control, "DISPLAY", [])
+            self.form.paint_insert_indicator()
+        if self.form.read_killed:
+            self.member_reference(get, "EXITSTATE", None).assign(GE_ESCAPE)
+            return False
+        if type(allowed) is not bool:
+            return self.signal_error(".NOT.", 1077, [allowed])
+        self.member_reference(get, "EXITSTATE", None).assign(GE_NOEXIT if allowed else GE_WHEN)
+        return allowed
+
+    def gui_post_validate(self, get, control, message, *, assigned):
+        if self.get_member(get, "EXITSTATE") == GE_ESCAPE:
+            return True
+        kind = self.get_member(control, "CLASSNAME", [])
+        if kind != "TBROWSE" and not assigned:
+            old = self.get_member(get, "VARGET", [])
+            indexed = kind in ("LISTBOX", "RADIOGROUP") and type(old) in NUMERIC_TYPES
+            new = self.get_member(control, "VALUE" if indexed else "BUFFER")
+            if not self.apply_binary("EQUAL", old, new):
+                self.get_member(get, "VARPUT", [new])
+                self.form.updated = True
+        block = self.get_member(get, "POSTBLOCK")
+        if block is None:
+            return True
+        result = self.form.evaluate_validation(block, get, message)
+        self.terminal.cursor(self.get_member(get, "ROW"), self.get_member(get, "COL"))
+        self.form.paint_insert_indicator()
+        if kind != "TBROWSE":
+            self.get_member(control, "SELECT", [self.get_member(get, "VARGET", [])])
+        if self.get_member(get, "CHANGED"):
+            self.form.updated = True
+        if self.form.read_killed:
+            self.member_reference(get, "EXITSTATE", None).assign(GE_ESCAPE)
+            return True
+        return result
+
     def get_apply_key(self, value=None, code=None, *_):
         if type(code) not in NUMERIC_TYPES:
             return None
@@ -2151,8 +2206,6 @@ class Runtime:
         return enabled
 
     def get_status_message(self, value):
-        if isinstance(value, GetControl):
-            return value.message
         control = self.get_member(value, "CONTROL")
         return self.get_member(control if self.valtype(control) == "O" else value, "MESSAGE")
 
@@ -2937,7 +2990,7 @@ class Runtime:
         return instance if result is native else result
 
     def member_reference(self, owner, name, scope):
-        if isinstance(owner, Get):
+        if isinstance(owner, (Get, ControlHandle)):
             return Accessor(lambda: owner.get(name), lambda value: owner.set(name, value))
         if isinstance(owner, SuperObject):
             definition = owner.definition
@@ -3010,6 +3063,12 @@ class Runtime:
     def get_member(self, owner, name, args=None, scope=None):
         if isinstance(owner, Get):
             return owner.get(name) if args is None else owner.send(name, args, self.terminal)
+        if isinstance(owner, ControlHandle):
+            try:
+                return owner.send(name, args or (), self.terminal)
+            except KeyError:
+                return self.signal_error(name[:10], 1004, [owner, *(args or ())],
+                                         description="No exported method", gencode=13)
         if isinstance(owner, (ClassDefinition, ClassInstance, SuperReceiver)):
             try:
                 return self.class_member(owner, name, args, scope.value if scope is not None else None)
@@ -3312,6 +3371,10 @@ BUILTINS = {
     "GETPREVALI": lambda vm, *args: vm.validate_get(*args, before=True),
     "GETPOSTVALIDATE": lambda vm, *args: vm.validate_get(*args, before=False),
     "GETPOSTVAL": lambda vm, *args: vm.validate_get(*args, before=False),
+    "GUIPREVALIDATE": lambda vm, *args: vm.validate_gui_get(*args, before=True),
+    "GUIPREVALI": lambda vm, *args: vm.validate_gui_get(*args, before=True),
+    "GUIPOSTVALIDATE": lambda vm, *args: vm.validate_gui_get(*args, before=False),
+    "GUIPOSTVAL": lambda vm, *args: vm.validate_gui_get(*args, before=False),
     "GETAPPLYKEY": Runtime.get_apply_key,
     "GETAPPLYKE": Runtime.get_apply_key,
     "GETDOSETKEY": Runtime.get_do_set_key,

@@ -108,6 +108,7 @@ class TBrowse:
         self.displayed_row = None
         self.refresh_requested = False
         self.cargo = None
+        self.message = None
         self.col_pos = 1
         self.hit_top = self.hit_bottom = False
         self.stable = False
@@ -147,12 +148,18 @@ class TBrowse:
         return range(self.database.record_count())
 
     def get(self, name):
+        if name == "CLASSNAME":
+            return "TBROWSE"
+        if name == "MESSAGE":
+            return self.message
         if name not in PROPERTIES:
             raise KeyError(name)
         return getattr(self, PROPERTIES[name])
 
     def set(self, name, value):
-        if name == "CARGO":
+        if name == "MESSAGE":
+            self.message = value
+        elif name == "CARGO":
             self.cargo = value
         elif name == "COLORSPEC" and isinstance(value, str):
             self.colors = tuple(color_attribute(part) for part in value.split(","))
@@ -178,7 +185,7 @@ class TBrowse:
         if name == "GETCOLUMN" and len(args) == 1:
             index = args[0]
             return self.columns[index - 1] if type(index) is int and 1 <= index <= len(self.columns) else None
-        if name in PROPERTIES and not args:
+        if (name in PROPERTIES or name in ("CLASSNAME", "MESSAGE")) and not args:
             return self.get(name)
         if args:
             raise ValueError(f"Unexpected arguments for TBrowse {name}")

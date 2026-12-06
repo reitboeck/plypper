@@ -173,6 +173,8 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `GETAPPLYKEY(oGet, nTaste)` | Verarbeitet einen Tastencode für ein Text-GET und aktualisiert Bearbeitungspuffer, Cursor oder Exitstatus. [DOS-Vergleich](../../referenz/dos/fall259/README.de.md) |
 | `GETDOSETKEY(bTaste, oGet)` | Führt einen `SET KEY`-Block mit dem READ-Kontext aus. `.F.` gibt die Taste zur Standardverarbeitung frei. [DOS-Vergleich](../../referenz/dos/fall260/README.de.md) |
 | `GETREADER(oGet [, aGetList [, oMenu [, aMeldung]]])` | Bearbeitet ein einzelnes Text-GET. Ein Block in `Get:Reader` kann die Standardbearbeitung aufrufen. [DOS-Vergleich](../../referenz/dos/fall261/README.de.md) · [Eigene Reader](../../referenz/dos/fall262/README.de.md) |
+| `GUIPREVALIDATE(oGet, oControl [, aMeldung])` | Führt WHEN aus und setzt den Abschlusscode des GUI-GETs. Auch als `GUIPREVALI()` exportiert. [Fall 267](../../referenz/dos/fall267/README.de.md) · [Fall 268](../../referenz/dos/fall268/README.de.md) |
+| `GUIPOSTVALIDATE(oGet, oControl [, aMeldung])` | Übernimmt den Wert des Steuerelements und führt VALID aus. Auch als `GUIPOSTVAL()` exportiert. [Fall 267](../../referenz/dos/fall267/README.de.md) · [Fall 268](../../referenz/dos/fall268/README.de.md) |
 | `SHOWGETMSG(oGet, aMeldung)` | Zeigt die Meldung des GETs oder Steuerelements zentriert in der Text-Statuszeile an. [Fall 263](../../referenz/dos/fall263/README.de.md) |
 | `ERASEGETMSG(oGet, aMeldung)` | Stellt den vom aktiven READ gespeicherten Meldungsbereich wieder her. Auch als `ERASEGETMS()` exportiert. [Fall 264](../../referenz/dos/fall264/README.de.md) |
 | `SETKEY(nTaste [, bAktion])` | Liest bzw. ändert die Zuordnung eines Tastencodes. `NIL` als zweites Argument löscht sie. |
