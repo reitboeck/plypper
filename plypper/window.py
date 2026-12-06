@@ -184,18 +184,25 @@ class WindowTerminal(Terminal):
         self.canvas.configure(cursor="" if visible else "none")
 
     def poll_text_pointer(self):
-        if self.text_pointer_handler is not None and not self.closed:
+        if (self.text_pointer_handler is not None or self.clipper_pointer_handler is not None) and not self.closed:
             self.root.update()
 
     def pointer_changed(self, event):
-        if self.text_pointer_handler is None or self.viewport is None or self.finished:
+        if self.viewport is None or self.finished:
+            return
+        if self.text_pointer_handler is None and self.clipper_pointer_handler is None:
             return
         rows, columns = self.video.grid
         left = (self.viewport[0] - columns * self.cell_width) // 2
         top = (self.viewport[1] - rows * self.cell_height) // 2
         col = min(max((event.x - left) // self.cell_width, 0), columns - 1)
         row = min(max((event.y - top) // self.cell_height, 0), rows - 1)
-        self.text_pointer_handler(GraphicsPointer(col * 8, row * 8, self.pointer_buttons))
+        pointer = GraphicsPointer(col * 8, row * 8, self.pointer_buttons)
+        if self.text_pointer_handler is not None:
+            self.text_pointer_handler(pointer)
+        if self.clipper_pointer_handler is not None and self.clipper_pointer_handler(pointer):
+            self.queue.append(pointer)
+            self.wake.set(True)
 
     def pointer_down(self, event):
         self.pointer_buttons |= {1: 1, 2: 4, 3: 2}.get(event.num, 0)

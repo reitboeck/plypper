@@ -1,0 +1,21 @@
+initial|A/{L/T}{L/F}{L/F}{L/F}{N/24}{N/79}{A/{N/12}{N/40}{N/1}{N/2}}
+show|A/{L/F}{L/T}
+hide|A/{L/T}{L/F}
+query with NIL or character|A/{L/F}{L/F}
+position|A/{U/}{A/{N/7}{N/12}{N/1}{N/2}}
+fractional|A/{U/}{A/{N/7}{N/12}{N/1}{N/2}}
+negative|A/{U/}{A/{N/0}{N/0}{N/1}{N/2}}
+overflow|A/{U/}{A/{N/24}{N/79}{N/1}{N/2}}
+row only|A/{U/}{A/{N/24}{N/79}{N/1}{N/2}}
+column only|A/{U/}{A/{N/24}{N/79}{N/1}{N/2}}
+non-numeric row|A/{U/}{A/{N/24}{N/79}{N/1}{N/2}}
+restrict|A/{U/}{A/{N/15}{N/20}{N/1}{N/2}}
+clip top left|A/{U/}{A/{N/5}{N/8}{N/1}{N/2}}
+clip bottom right|A/{U/}{A/{N/15}{N/20}{N/1}{N/2}}
+position within bounds|A/{U/}{A/{N/11}{N/14}{N/1}{N/2}}
+partial bounds|A/{U/}{U/}{A/{N/5}{N/8}{N/1}{N/2}}
+reset|A/{U/}{U/}{A/{N/0}{N/0}{N/1}{N/2}}
+negative bounds|A/{U/}{U/}{A/{N/4}{N/7}{N/1}{N/2}}
+inverted bounds|A/{U/}{U/}{A/{N/4}{N/7}{N/1}{N/2}}
+inverted bounds with high position|A/{U/}{A/{N/20}{N/30}{N/1}{N/2}}
+bounds restored|A/{U/}{U/}{A/{N/9}{N/18}{N/1}{N/2}}

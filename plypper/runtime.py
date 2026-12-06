@@ -17,6 +17,7 @@ from .blob import BLOB_FUNCTIONS
 from .browse import TBR_CONTINUE, TBR_EXCEPTION, TBR_EXIT, TBROWSE_KEY_METHODS, CallbackBrowse, TBColumn, TBrowse
 from .choice import achoice
 from .clipper_national import NATIONAL_FUNCTIONS
+from .clipper_mouse import CLIPPER_MOUSE_FUNCTIONS, MOUSE_EVENT_MASK, MOUSE_SELECTION_KEYS, ClipperMouse
 from .clipper_output import alert, device_output, device_picture, device_position, display_at, display_output, standard_output
 from .clipper_tools import SEARCH_FUNCTIONS, TOOLS_FUNCTIONS, TOOLS_REFERENCE_ARGUMENTS, Search, TokenEnvironment, char_arg, ct53_hex_bytes
 from .classy import (SCALAR_CLASSES, ClassDefinition, ClassInstance, ClassScopeError, ClassSymbol, SuperReceiver,
@@ -32,7 +33,7 @@ from .file_io import (
     DirectoryTools, FileCopies, FileHandles, FileSearch, binary_to_integer, delete_files, file_check,
     erase_file, file_exists, file_valid, integer_to_binary, move_file, rename_file, set_file_attributes, set_file_datetime, true_name,
 )
-from .forms import (GE_ENTER, GE_ESCAPE, GE_NOEXIT, GE_SHORTCUT, GE_WHEN, GET_KEY_EXITS, GET_KEY_METHODS,
+from .forms import (GE_ENTER, GE_ESCAPE, GE_MOUSEHIT, GE_NOEXIT, GE_SHORTCUT, GE_WHEN, GET_KEY_EXITS, GET_KEY_METHODS,
                     TBROWSE_GET_EXIT_KEYS, Form, Get, GetBinding)
 from .get_controls import CAPTION_SHORTCUTS, ControlHandle, GetControl, RadioButton, caption_shortcut
 from .flipper import BIOS_MODE, FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper, GraphicsScreen
@@ -374,7 +375,10 @@ class Runtime:
             self.terminal.typeahead = 15
         self.terminal.local_now = self.dos_clock.now
         self.event_mask = 128
+        self.mouse_input_mask = None
         self.mouse_pointer = None
+        self.clipper_mouse = ClipperMouse(self.terminal)
+        self.terminal.clipper_pointer_handler = self.record_text_pointer
         self.basecls_mouse = BaseMouse() if self.library_profile == "basecls" else None
         if self.basecls_mouse is not None and program.get("basecls_mouse"):
             enable_driver(self)
@@ -809,14 +813,14 @@ class Runtime:
                         self.form.read_message_snapshot = screen.capture_screen(row, left, row, right)
                 text_reader = None
                 text_fields = all(isinstance(field, Get) for field in bound)
-                legacy_listbox = text_fields and not has_message and any(
+                legacy_listbox = text_fields and not has_message and not (self.event_mask & MOUSE_EVENT_MASK) and any(
                     isinstance(field.control, ControlHandle) and field.control.kind == "LISTBOX" for field in bound
                 ) and not any(
                     isinstance(field.reader, Block) and
                     all(field.reader is not reader for reader in CONTROL_READERS.values()) for field in bound
                 )
                 if legacy_listbox:
-                    # Preserve the numeric binding and UPDATED() behavior of plain listbox READs.
+                    # Preserve the numeric binding and UPDATED() behavior of keyboard-only listbox READs.
                     bound = [field.gui_field if field.gui_field is not None else field for field in bound]
                     if message is None:
                         message = self.read_message_options(None, None, None, None)
@@ -1980,6 +1984,18 @@ class Runtime:
             raise RuntimeFault("Class(y) inspector methods cannot read keyboard input")
         self.input_started = True
         mask = self.event_mask if mask is None else int(mask)
+        previous, self.mouse_input_mask = self.mouse_input_mask, mask
+        try:
+            return self.read_inkey(timeout, mask)
+        finally:
+            self.mouse_input_mask = previous
+
+    def record_text_pointer(self, pointer):
+        self.clipper_mouse.record_pointer(pointer)
+        mask = self.event_mask if self.mouse_input_mask is None else self.mouse_input_mask
+        return bool(mask & MOUSE_EVENT_MASK)
+
+    def read_inkey(self, timeout, mask):
         deadline = monotonic() + abs(float(timeout)) if timeout else None
         caller, line, previous_line = self.input_site
         self.keys.before_input(caller, previous_line)
@@ -2001,6 +2017,10 @@ class Runtime:
                     mouse_record_pointer(self, key)
                 code = self.pointer_key_code(key, mask)
                 self.mouse_pointer = key
+                if self.terminal.graphics is None:
+                    self.clipper_mouse.record_pointer(key)
+                    if code:
+                        self.terminal.last_key = code
                 if code:
                     return code
             elif mask & 128:
@@ -2239,20 +2259,40 @@ class Runtime:
             source = control if has_control and self.get_member(control, "CLASSNAME", []) != "TBROWSE" else candidate
             if caption_shortcut(self.get_member(source, "CAPTION")) != letter:
                 continue
-            current = fields[index]
-            current_control = self.get_member(current, "CONTROL")
-            if self.valtype(current_control) == "O":
-                accepted = self.gui_post_validate(current, current_control, message, assigned=False)
-            else:
-                accepted = self.validate_get(current, message, before=False)
-            if not accepted:
-                return 0
-            if has_control:
-                allowed = self.gui_pre_validate(candidate, control, message)
-            else:
-                allowed = self.validate_get(candidate, message, before=True)
-            return target + 1 if allowed else 0
+            return target + 1 if self.can_transfer_get(fields[index], candidate, message) else 0
         return 0
+
+    def can_transfer_get(self, current, target, message):
+        for field, before in ((current, False), (target, True)):
+            control = self.get_member(field, "CONTROL")
+            if self.valtype(control) == "O":
+                accepted = self.validate_gui_get(field, control, message, before=before)
+            else:
+                accepted = self.validate_get(field, message, before=before)
+            if not accepted:
+                return False
+        return True
+
+    def select_mouse_get(self, get, control, fields, message):
+        row, col = self.clipper_mouse.read_position()
+        hit = control.hit_test(row, col)
+        if hit:
+            control.select_hit(hit, self.terminal)
+            return
+        state = self.form.navigation
+        state.next_get = state.hit_code = 0
+        if isinstance(fields, list):
+            position = state.position
+            valid_position = type(position) in NUMERIC_TYPES and 1 <= int(position) <= len(fields)
+            for index, field in enumerate(fields, 1):
+                state.hit_code = self.get_member(field, "HITTEST", [row, col])
+                if state.hit_code:
+                    state.next_get = index
+                    if not valid_position or not self.can_transfer_get(fields[int(position) - 1], field, message):
+                        state.next_get = 0
+                    break
+        direction = GE_MOUSEHIT if state.next_get else GE_NOEXIT
+        self.member_reference(get, "EXITSTATE", None).assign(direction)
 
     def apply_control_get_key(self, get=None, control=None, fields=None, code=None, menu=None, message=None, *, browse):
         if type(code) not in NUMERIC_TYPES:
@@ -2271,6 +2311,9 @@ class Runtime:
                 code = control.apply_key(code, self.terminal)
                 if kind in ("LISTBOX", "RADIOGROUP") and type(self.get_member(get, "VARGET", [])) in NUMERIC_TYPES:
                     self.get_member(get, "VARPUT", [control.get("VALUE")])
+                if code in MOUSE_SELECTION_KEYS:
+                    self.select_mouse_get(get, control, fields, message)
+                    return
         if browse and code not in TBROWSE_GET_EXIT_KEYS:
             return
         direction = GET_KEY_EXITS.get(code)
@@ -2364,6 +2407,8 @@ class Runtime:
         self.show_get_message(get, message)
         self.get_member(control, "SELECT", [self.get_member(get, "VARGET", [])])
         self.get_member(control, "SETFOCUS", [])
+        if isinstance(control, ControlHandle):
+            control.select_hit(self.form.navigation.hit_code or 0, self.terminal)
         self.form.navigation.hit_code = 0
         exit_state = self.member_reference(get, "EXITSTATE", None)
         try:
@@ -3329,6 +3374,7 @@ class Runtime:
 
 # The linker and VM use the same names.
 BUILTINS = {
+    **CLIPPER_MOUSE_FUNCTIONS,
     **NATIONAL_FUNCTIONS,
     **EXTEND_FUNCTIONS,
     **BLOB_FUNCTIONS,

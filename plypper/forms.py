@@ -7,7 +7,7 @@ from decimal import Decimal
 import re
 
 from .dates import ClipperDate, DATE_PARTS, DateSettings
-from .get_controls import ControlEditor, ControlHandle
+from .get_controls import HTCLIENT, HTNOWHERE, ControlEditor, ControlHandle
 from .listbox import ListBox, ListBoxEditor, listbox_colors
 from .numeric import NUMERIC_TYPES, number_text, rounded_number
 from .terminal import KEY_CODES, color_attribute
@@ -220,6 +220,14 @@ class Get:
             self.__post_init__()
 
     def send(self, name, args, terminal):
+        if name == "HITTEST" and len(args) == 2:
+            row, col = args
+            if isinstance(self.control, ControlHandle):
+                return self.control.hit_test(row, col)
+            width = getattr(self, "visible_width", None)
+            if width and row == self.row and self.col <= col < self.col + width:
+                return HTCLIENT
+            return HTNOWHERE
         if name == "VARGET":
             return self.cell.value
         if name == "VARPUT" and args:

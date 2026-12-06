@@ -161,6 +161,9 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `SCROLL(nTop, nLeft, nBottom, nRight [, nRows [, nColumns]])` | Scrolls content inside the rectangle or clears it when both offsets are 0. |
 | `SAVESCREEN([nTop, nLeft, nBottom, nRight])`, `RESTSCREEN(nTop, nLeft, nBottom, nRight, cScreen)` | Save and restore characters with their VGA attributes. |
 | `INKEY()`, `INKEY(0 [, nMask])`, `LASTKEY()` | Read a key code or return the last key code read. `INKEY(0)` waits for input. Positive timeouts are open. |
+| `MPRESENT()`, `MLEFTDOWN()`, `MRIGHTDOWN()` | Reports the virtual mouse and the state of its buttons. [Case 273](../../referenz/dos/fall273/README.md) |
+| `MROW()`, `MCOL()`, `MSETPOS(nRow, nCol)`, `MSETBOUNDS()`, `MSETBOUNDS(nTop, nLeft, nBottom, nRight)` | Reads or sets the mouse coordinates and resets or sets their bounds. [Case 273](../../referenz/dos/fall273/README.md) |
+| `MSETCURSOR([lVisible])` | Reads or changes the mouse cursor visibility and returns its previous state. [Case 273](../../referenz/dos/fall273/README.md) |
 | `NEXTKEY()` | Reads the pending key code without consuming the key or changing `LASTKEY()`. [DOS comparison](../../referenz/dos/fall250/README.md) · [DOS input](../../referenz/dos/fall251/README.md) |
 | `READVAR([cName])`, `GETACTIVE([oGet])` | Return the GET or MENU variable name or the active GET. An optional value changes the corresponding state. [DOS comparison](../../referenz/dos/fall255/README.md) |
 | `READUPDATED([lChanged])`, `UPDATED()` | Return the READ change flag. `READUPDATED()` can also set it. [DOS comparison](../../referenz/dos/fall255/README.md) |

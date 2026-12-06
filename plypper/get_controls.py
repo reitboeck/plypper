@@ -23,6 +23,11 @@ CAPTION_SHORTCUTS = {
     **{scan + 256: letter for letter, scan in ALT_LETTER_SCANS.items()},
     **dict(enumerate("1234567890", 376)),
 }
+HTNOWHERE, HTCAPTION, HTCLIENT = 0, -1025, -2049
+RECTANGLE_BORDERS = {
+    (-1, -1): -1, (-1, 0): -2, (-1, 1): -3, (0, 1): -4,
+    (1, 1): -5, (1, 0): -6, (1, -1): -7, (0, -1): -8,
+}
 
 
 def caption_shortcut(caption):
@@ -67,6 +72,8 @@ class ControlHandle:
         self.message = value
 
     def send(self, name, args, screen):
+        if name == "HITTEST" and len(args) == 2:
+            return self.hit_test(*args)
         if name == "SELECT" and args:
             self.selection = self.select_position(args[0])
         if name in ("SETFOCUS", "KILLFOCUS"):
@@ -82,6 +89,34 @@ class ControlHandle:
         if args:
             self.set(name, args[0])
         return self.get(name)
+
+    def hit_test(self, row, col):
+        field = self.field
+        caption = (field.caption or "").replace("&", "", 1)
+        if self.kind == "LISTBOX":
+            top, left, bottom, right = field.row, field.col, field.bottom, field.right
+            if row == top and left - len(caption) - 1 <= col < left - 1:
+                return HTCAPTION
+            if not (top <= row <= bottom and left <= col <= right):
+                return HTNOWHERE
+            border = ((row == bottom) - (row == top), (col == right) - (col == left))
+            if border in RECTANGLE_BORDERS:
+                return RECTANGLE_BORDERS[border]
+            item = field.first + row - top
+            return item if item <= len(self.choices) else HTCLIENT
+        top, left = field.bounds[:2]
+        if self.kind == "CHECKBOX" and row == top:
+            if left <= col < left + 3:
+                return HTCLIENT
+            if left + 4 <= col < left + 4 + len(caption):
+                return HTCAPTION
+        return HTNOWHERE
+
+    def select_hit(self, hit, screen):
+        if self.choices and 1 <= hit <= len(self.choices):
+            self.send("SELECT", [hit], screen)
+        elif self.kind == "CHECKBOX" and hit in (HTCLIENT, HTCAPTION):
+            self.apply_key(32, screen)
 
     def apply_key(self, code, screen):
         if self.choices:

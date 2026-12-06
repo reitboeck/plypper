@@ -161,6 +161,9 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `SCROLL(nOben, nLinks, nUnten, nRechts [, nZeilen [, nSpalten]])` | Verschiebt Inhalte im Rechteck oder leert es mit den Verschiebungen 0. |
 | `SAVESCREEN([nOben, nLinks, nUnten, nRechts])`, `RESTSCREEN(nOben, nLinks, nUnten, nRechts, cBild)` | Sichern und restaurieren Zeichen mit VGA-Attributen. |
 | `INKEY()`, `INKEY(0 [, nMaske])`, `LASTKEY()` | Lesen den Tastencode bzw. den zuletzt gelesenen Code. `INKEY(0)` wartet auf Eingabe. Positive Wartezeiten sind offen. |
+| `MPRESENT()`, `MLEFTDOWN()`, `MRIGHTDOWN()` | Fragt die virtuelle Maus und den Zustand ihrer Tasten ab. [Fall 273](../../referenz/dos/fall273/README.de.md) |
+| `MROW()`, `MCOL()`, `MSETPOS(nZeile, nSpalte)`, `MSETBOUNDS()`, `MSETBOUNDS(nOben, nLinks, nUnten, nRechts)` | Liest oder setzt die Mauskoordinaten und setzt oder entfernt ihre Begrenzung. [Fall 273](../../referenz/dos/fall273/README.de.md) |
+| `MSETCURSOR([lSichtbar])` | Fragt die Sichtbarkeit des Mauszeigers ab oder ändert sie und liefert den bisherigen Zustand. [Fall 273](../../referenz/dos/fall273/README.de.md) |
 | `NEXTKEY()` | Liest den vorgemerkten Tastencode ohne ihn zu entnehmen oder `LASTKEY()` zu ändern. [DOS-Vergleich](../../referenz/dos/fall250/README.de.md) · [DOS-Eingabe](../../referenz/dos/fall251/README.de.md) |
 | `READVAR([cName])`, `GETACTIVE([oGet])` | Geben den Namen der GET- oder MENU-Variablen bzw. das aktive GET zurück. Ein optionaler Wert ändert den jeweiligen Zustand. [DOS-Vergleich](../../referenz/dos/fall255/README.de.md) |
 | `READUPDATED([lGeändert])`, `UPDATED()` | Melden den Änderungsstatus des READ. `READUPDATED()` kann ihn auch setzen. [DOS-Vergleich](../../referenz/dos/fall255/README.de.md) |

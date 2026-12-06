@@ -1,0 +1,14 @@
+checkbox hit map|A/{N/-2049}{N/-2049}{N/-2049}{N/0}{N/-1025}{N/-1025}{N/0}
+list hit map|A/{N/-1}{N/1}{N/2}{N/3}{N/-8}{N/-4}{N/-6}{N/0}
+click current checkbox|A/{N/0}{N/0}{N/0}{L/F}{L/T}
+click current caption|A/{N/0}{N/0}{N/0}{L/F}{L/F}
+click outside|A/{N/0}{N/0}{N/0}{L/F}{L/F}
+click list|A/{N/10}{N/2}{N/2}{L/F}{L/F}
+candidate during WHEN|A/{N/2}{N/2}
+click list rejected by WHEN|A/{N/0}{N/0}{N/2}{L/F}{L/F}
+click text field|A/{N/10}{N/3}{N/-2049}{L/F}{L/F}
+click second item|A/{N/0}{N/0}{N/0}{N/1}{N/2}
+double click third item|A/{N/0}{N/0}{N/0}{N/2}{N/3}
+click border|A/{N/0}{N/0}{N/0}{N/3}{N/3}
+posted mouse hit|A/{N/10}{N/2}{N/3}{L/F}{L/F}
+mouse read|A/{L/F}{N/3}{N/10}{N/5}{N/3}{L/F}

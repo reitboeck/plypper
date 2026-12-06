@@ -191,6 +191,7 @@ class Terminal:
         self.cursor_style = 1
         self.last_key = 0
         self.text_pointer_handler = None
+        self.clipper_pointer_handler = None
         self.bell_settings = (880, 30)
         self.graphics = None
         self.clock = None
