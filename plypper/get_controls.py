@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from .browse import TBrowse
 from .choice import letter_selection
+from .clipper_mouse import HTCAPTION, HTCLIENT, HTNOWHERE
 from .numeric import NUMERIC_TYPES
 from .terminal import ALT_LETTER_SCANS, KEY_CODES, color_attribute
 
@@ -23,7 +24,6 @@ CAPTION_SHORTCUTS = {
     **{scan + 256: letter for letter, scan in ALT_LETTER_SCANS.items()},
     **dict(enumerate("1234567890", 376)),
 }
-HTNOWHERE, HTCAPTION, HTCLIENT = 0, -1025, -2049
 RECTANGLE_BORDERS = {
     (-1, -1): -1, (-1, 0): -2, (-1, 1): -3, (0, 1): -4,
     (1, 1): -5, (1, 0): -6, (1, -1): -7, (0, -1): -8,
@@ -93,15 +93,25 @@ class ControlHandle:
     def hit_test(self, row, col):
         field = self.field
         caption = (field.caption or "").replace("&", "", 1)
-        if self.kind == "LISTBOX":
-            top, left, bottom, right = field.row, field.col, field.bottom, field.right
-            if row == top and left - len(caption) - 1 <= col < left - 1:
+        if self.kind in ("LISTBOX", "RADIOGROUP"):
+            if self.kind == "LISTBOX":
+                top, left, bottom, right = field.row, field.col, field.bottom, field.right
+            else:
+                top, left, bottom, right = field.bounds
+            if self.kind == "LISTBOX" and row == top and left - len(caption) - 1 <= col < left - 1:
                 return HTCAPTION
             if not (top <= row <= bottom and left <= col <= right):
                 return HTNOWHERE
             border = ((row == bottom) - (row == top), (col == right) - (col == left))
             if border in RECTANGLE_BORDERS:
                 return RECTANGLE_BORDERS[border]
+            if self.kind == "RADIOGROUP":
+                for index, button in enumerate(field.buttons, 1):
+                    label = button.caption.replace("&", "", 1)
+                    if row == button.row and (button.col <= col < button.col + 3 or
+                                              button.col + 4 <= col < button.col + 4 + len(label)):
+                        return index
+                return HTCLIENT
             item = field.first + row - top
             return item if item <= len(self.choices) else HTCLIENT
         top, left = field.bounds[:2]
@@ -110,6 +120,8 @@ class ControlHandle:
                 return HTCLIENT
             if left + 4 <= col < left + 4 + len(caption):
                 return HTCAPTION
+        if self.kind == "PUSHBUTTON" and row == top and left <= col < left + len(caption) + 2:
+            return HTCLIENT
         return HTNOWHERE
 
     def select_hit(self, hit, screen):
@@ -117,6 +129,8 @@ class ControlHandle:
             self.send("SELECT", [hit], screen)
         elif self.kind == "CHECKBOX" and hit in (HTCLIENT, HTCAPTION):
             self.apply_key(32, screen)
+        elif self.kind == "PUSHBUTTON" and hit == HTCLIENT:
+            self.activate_pushbutton(screen)
 
     def apply_key(self, code, screen):
         if self.choices:
@@ -126,11 +140,21 @@ class ControlHandle:
             self.send("DISPLAY", (), screen)
             self.run_state_block()
         elif self.kind == "PUSHBUTTON" and code in (32, KEY_CODES["enter"]):
-            if self.focused:
-                self.run_state_block()
+            self.activate_pushbutton(screen)
             if code == KEY_CODES["enter"]:
                 return 0
         return code
+
+    def activate_pushbutton(self, screen):
+        if not self.focused:
+            return
+        self.selection = True
+        self.send("DISPLAY", (), screen)
+        try:
+            self.run_state_block()
+        finally:
+            self.selection = False
+            self.send("DISPLAY", (), screen)
 
     def run_state_block(self):
         if self.field.state is not None:

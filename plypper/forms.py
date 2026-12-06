@@ -7,7 +7,8 @@ from decimal import Decimal
 import re
 
 from .dates import ClipperDate, DATE_PARTS, DateSettings
-from .get_controls import HTCLIENT, HTNOWHERE, ControlEditor, ControlHandle
+from .clipper_mouse import HTCLIENT, HTNOWHERE
+from .get_controls import ControlEditor, ControlHandle, GetControl
 from .listbox import ListBox, ListBoxEditor, listbox_colors
 from .numeric import NUMERIC_TYPES, number_text, rounded_number
 from .terminal import KEY_CODES, color_attribute
@@ -224,6 +225,8 @@ class Get:
             row, col = args
             if isinstance(self.control, ControlHandle):
                 return self.control.hit_test(row, col)
+            if isinstance(self.gui_field, GetControl) and self.gui_field.browse is not None:
+                return self.gui_field.browse.hit_test(row, col)
             width = getattr(self, "visible_width", None)
             if width and row == self.row and self.col <= col < self.col + width:
                 return HTCLIENT

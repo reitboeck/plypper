@@ -17,7 +17,7 @@ from .blob import BLOB_FUNCTIONS
 from .browse import TBR_CONTINUE, TBR_EXCEPTION, TBR_EXIT, TBROWSE_KEY_METHODS, CallbackBrowse, TBColumn, TBrowse
 from .choice import achoice
 from .clipper_national import NATIONAL_FUNCTIONS
-from .clipper_mouse import CLIPPER_MOUSE_FUNCTIONS, MOUSE_EVENT_MASK, MOUSE_SELECTION_KEYS, ClipperMouse
+from .clipper_mouse import CLIPPER_MOUSE_FUNCTIONS, HTCELL, LEFT_CLICK, MOUSE_EVENT_MASK, MOUSE_SELECTION_KEYS, ClipperMouse
 from .clipper_output import alert, device_output, device_picture, device_position, display_at, display_output, standard_output
 from .clipper_tools import SEARCH_FUNCTIONS, TOOLS_FUNCTIONS, TOOLS_REFERENCE_ARGUMENTS, Search, TokenEnvironment, char_arg, ct53_hex_bytes
 from .classy import (SCALAR_CLASSES, ClassDefinition, ClassInstance, ClassScopeError, ClassSymbol, SuperReceiver,
@@ -170,6 +170,10 @@ TBROWSE_DEFAULT_KEYS = {
     for key, method in TBROWSE_KEY_METHODS.items()
 }
 TBROWSE_DEFAULT_KEYS[KEY_CODES["esc"]] = Block(["BROWSE", "KEY"], [["CONST", TBR_EXIT], ["RETURN"]], {})
+TBROWSE_DEFAULT_KEYS[LEFT_CLICK] = Block(
+    ["BROWSE", "KEY"], [["GET_LOCAL", "BROWSE"], ["CALL", "MROW", 0], ["CALL", "MCOL", 0],
+                       ["CALL", "TBMOUSE", 3], ["RETURN"]], {},
+)
 
 
 BINARY_OPERATORS = {
@@ -2273,12 +2277,7 @@ class Runtime:
                 return False
         return True
 
-    def select_mouse_get(self, get, control, fields, message):
-        row, col = self.clipper_mouse.read_position()
-        hit = control.hit_test(row, col)
-        if hit:
-            control.select_hit(hit, self.terminal)
-            return
+    def select_mouse_get(self, get, fields, message, row, col):
         state = self.form.navigation
         state.next_get = state.hit_code = 0
         if isinstance(fields, list):
@@ -2311,9 +2310,14 @@ class Runtime:
                 code = control.apply_key(code, self.terminal)
                 if kind in ("LISTBOX", "RADIOGROUP") and type(self.get_member(get, "VARGET", [])) in NUMERIC_TYPES:
                     self.get_member(get, "VARPUT", [control.get("VALUE")])
-                if code in MOUSE_SELECTION_KEYS:
-                    self.select_mouse_get(get, control, fields, message)
-                    return
+        if code in MOUSE_SELECTION_KEYS:
+            row, col = self.clipper_mouse.read_position()
+            hit = self.get_member(control, "HITTEST", [row, col])
+            if not hit:
+                self.select_mouse_get(get, fields, message, row, col)
+            elif not browse and isinstance(control, ControlHandle):
+                control.select_hit(hit, self.terminal)
+            return
         if browse and code not in TBROWSE_GET_EXIT_KEYS:
             return
         direction = GET_KEY_EXITS.get(code)
@@ -2439,6 +2443,11 @@ class Runtime:
         try:
             auto_lite.assign(True)
             self.get_member(control, "HILITE", [])
+            if self.form.navigation.hit_code == HTCELL:
+                for position in ("ROWPOS", "COLPOS"):
+                    value = self.get_member(control, "M" + position)
+                    self.member_reference(control, position, None).assign(value)
+                self.get_member(control, "INVALIDATE", [])
             self.form.navigation.hit_code = 0
             while exit_state.value == GE_NOEXIT and not self.form.read_killed:
                 while exit_state.value == GE_NOEXIT and not self.form.read_killed:
@@ -2477,7 +2486,14 @@ class Runtime:
         area.area()
         return CallbackBrowse(area, self.terminal, lambda block, *args: self.eval_in_area(number, block, *args),
                               top, left, bottom, right, self.dates.render, database_navigation=True,
-                              key_blocks=TBROWSE_DEFAULT_KEYS)
+                              key_blocks=TBROWSE_DEFAULT_KEYS, mouse_position=self.clipper_mouse.read_position)
+
+    def tb_mouse(self, value=None, row=None, col=None):
+        browse = value.native if isinstance(value, ClassInstance) else value
+        if not isinstance(browse, TBrowse):
+            return self.signal_error("HITTEST", 1004, [value, row, col],
+                                     description="No exported method", gencode=13)
+        return browse.apply_mouse(row, col)
 
     def dbedit(self, *args):
         area = self.work_areas.current
@@ -3163,7 +3179,8 @@ class Runtime:
         elif definition.name == "TBROWSE":
             bounds = values or (0, 0, self.terminal.row_count - 1, self.terminal.column_count - 1)
             instance.native = CallbackBrowse(Database(), self.terminal, self.eval, *bounds, self.dates.render,
-                                             key_blocks=TBROWSE_DEFAULT_KEYS)
+                                             key_blocks=TBROWSE_DEFAULT_KEYS,
+                                             mouse_position=self.clipper_mouse.read_position)
             instance.native.owner = instance
         elif definition.name == "GET":
             row, col, block, name, *options = values
@@ -3581,6 +3598,7 @@ BUILTINS = {
     "GUIAPPLYKEY": lambda vm, *args: vm.apply_control_get_key(*args, browse=False),
     "GUIAPPLYKE": lambda vm, *args: vm.apply_control_get_key(*args, browse=False),
     "TBAPPLYKEY": lambda vm, *args: vm.apply_control_get_key(*args, browse=True),
+    "TBMOUSE": Runtime.tb_mouse,
     "GUIREADER": Runtime.gui_reader,
     "TBREADER": Runtime.tb_reader,
     "GETAPPLYKEY": Runtime.get_apply_key,

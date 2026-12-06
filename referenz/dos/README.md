@@ -236,6 +236,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 272 · CLIPPER · TBReader and the TBrowse key dictionary](fall272/README.md)
 - [Case 273 · CLIPPER · Mouse position, bounds and visibility](fall273/README.md)
 - [Case 274 · CLIPPER · Mouse hits in a GET list](fall274/README.md)
+- [Case 275 · CLIPPER · RadioGroup and PushButton clicks](fall275/README.md)
+- [Case 276 · CLIPPER · Mouse hits and navigation in TBrowse](fall276/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

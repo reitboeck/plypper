@@ -4,6 +4,7 @@ from bisect import bisect_left
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from .clipper_mouse import HTCELL, HTFOOTING, HTFOOTSEP, HTHEADING, HTHEADSEP, HTNOWHERE
 from .dates import ClipperDate
 from .numeric import NUMERIC_TYPES, number_text
 from .terminal import KEY_CODES, color_attribute
@@ -33,6 +34,8 @@ PROPERTIES = {
     "HITTOP": "hit_top",
     "HITBOTTOM": "hit_bottom",
     "AUTOLITE": "auto_lite",
+    "MROWPOS": "mouse_row_pos",
+    "MCOLPOS": "mouse_col_pos",
 }
 VERTICAL_MOVES = {"UP", "DOWN", "PAGEUP", "PAGEDOWN", "GOTOP", "GOBOTTOM"}
 TBR_EXIT, TBR_CONTINUE, TBR_EXCEPTION = -1, 0, 1
@@ -95,7 +98,8 @@ class TBColumn:
 
 
 class TBrowse:
-    def __init__(self, database, terminal, evaluate, top, left, bottom, right, format_date, *, key_blocks=None):
+    def __init__(self, database, terminal, evaluate, top, left, bottom, right, format_date, *,
+                 key_blocks=None, mouse_position=None):
         if not (0 <= top <= bottom < terminal.row_count and 0 <= left <= right < terminal.column_count):
             raise ValueError("Invalid TBrowse rectangle")
         self.database = database
@@ -122,6 +126,8 @@ class TBrowse:
         self.owner = None
         self.auto_lite = True
         self.key_blocks = dict(key_blocks or ())
+        self.mouse_position = mouse_position
+        self.row_position_override = None
         self.col_pos = 1
         self.hit_top = self.hit_bottom = False
         self.stable = False
@@ -149,8 +155,48 @@ class TBrowse:
 
     @property
     def row_pos(self):
+        if self.row_position_override is not None:
+            return self.row_position_override + 1
         position = bisect_left(self.record_order(), self.database.position)
         return max(0, position - self.first_record) + 1
+
+    def hit_test(self, row, col):
+        if not (self.top <= row <= self.bottom and self.left <= col <= self.right):
+            return HTNOWHERE
+        if row < self.first_row:
+            return HTHEADING if row == self.top else HTHEADSEP
+        if row > self.last_row:
+            return HTFOOTSEP if self.footing_separator and row == self.last_row + 1 else HTFOOTING
+        return HTCELL
+
+    @property
+    def mouse_row_pos(self):
+        if self.mouse_position is None:
+            return 0
+        row, col = self.mouse_position()
+        return row - self.first_row + 1 if self.hit_test(row, col) == HTCELL else 0
+
+    @property
+    def mouse_col_pos(self):
+        if self.mouse_position is None or not self.columns:
+            return 0
+        row, col = self.mouse_position()
+        if self.hit_test(row, col) == HTNOWHERE:
+            return 0
+        layout = self.prepare_layout()
+        return next((index + 1 for index, start, _ in reversed(layout) if col >= start), layout[0][0] + 1)
+
+    def apply_mouse(self, row, col):
+        if self.hit_test(row, col) != HTCELL:
+            return TBR_EXCEPTION
+        row_delta = self.mouse_row_pos - self.row_pos
+        for _ in range(abs(row_delta)):
+            self.move_vertical("DOWN" if row_delta > 0 else "UP")
+        col_delta = self.mouse_col_pos - self.col_pos
+        for _ in range(abs(col_delta)):
+            self.send("RIGHT" if col_delta > 0 else "LEFT", [])
+        self.stable = False
+        return TBR_CONTINUE
 
     def record_order(self):
         if self.database.table is None:
@@ -180,6 +226,12 @@ class TBrowse:
         elif name == "FREEZE" and type(value) is int:
             self.freeze = min(max(value, 0), len(self.columns))
             self.left_visible = self.freeze + 1
+        elif name == "ROWPOS" and type(value) in NUMERIC_TYPES and 1 <= value <= self.row_count:
+            self.row_position_override = int(value) - 1
+            self.stable = False
+        elif name == "COLPOS" and type(value) in NUMERIC_TYPES and 1 <= value <= self.column_count:
+            self.col_pos = int(value)
+            self.stable = False
         elif name in ("HITTOP", "HITBOTTOM", "AUTOLITE") and isinstance(value, bool):
             setattr(self, PROPERTIES[name], value)
         elif name in ("COLSEP", "HEADSEP", "FOOTSEP") and isinstance(value, str):
@@ -188,6 +240,8 @@ class TBrowse:
             raise ValueError(f"Unsupported TBrowse property assignment: {name}")
 
     def send(self, name, args):
+        if name == "HITTEST" and len(args) == 2:
+            return self.hit_test(*args)
         if name == "SETKEY":
             return self.set_key(*args)
         if name == "APPLYKEY":
@@ -266,8 +320,12 @@ class TBrowse:
         return max(0, count - self.row_count)
 
     def move_vertical(self, name):
+        cursor_row = self.row_position_override
+        self.row_position_override = None
         order = self.record_order()
         position, last, last_window = self.bounds(order)
+        if cursor_row is not None:
+            position = min(self.first_record + cursor_row, last)
         self.hit_top = self.hit_bottom = False
         if name in ("GOTOP", "GOBOTTOM"):
             self.first_record = 0 if name == "GOTOP" else last_window
@@ -391,7 +449,8 @@ class TBrowse:
                     yield empty_fields if current == 0 else [" " * len(value) for value in empty_fields]
 
         try:
-            self.paint(layout, fields(), focus_row)
+            cursor_row = focus_row if self.row_position_override is None else self.row_position_override
+            self.paint(layout, fields(), cursor_row)
         finally:
             self.database.position = record
         return True
@@ -462,8 +521,8 @@ class TBrowse:
 class CallbackBrowse(TBrowse):
     callbacks = {"SKIPBLOCK": "skip_block", "GOTOPBLOCK": "go_top_block", "GOBOTTOMBLOCK": "go_bottom_block"}
 
-    def __init__(self, *args, database_navigation=False, key_blocks=None):
-        super().__init__(*args, key_blocks=key_blocks)
+    def __init__(self, *args, database_navigation=False, **options):
+        super().__init__(*args, **options)
         self.database_navigation = database_navigation
         self.skip_block = self.go_top_block = self.go_bottom_block = None
 
@@ -471,6 +530,8 @@ class CallbackBrowse(TBrowse):
     def row_pos(self):
         if self.database_navigation and self.skip_block is None:
             return super().row_pos
+        if self.row_position_override is not None:
+            return self.row_position_override + 1
         return (self.displayed_row or 0) + 1
 
     def get(self, name):
@@ -507,6 +568,7 @@ class CallbackBrowse(TBrowse):
     def move_vertical(self, name):
         if self.database_navigation and self.skip_block is None:
             return super().move_vertical(name)
+        self.row_position_override = None
         self.hit_top = self.hit_bottom = False
         if name in ("GOTOP", "GOBOTTOM"):
             top = name == "GOTOP"
@@ -540,5 +602,6 @@ class CallbackBrowse(TBrowse):
         finally:
             if self.skip(-position) != -position:
                 raise ValueError("TBrowse SkipBlock could not restore the current row")
-        self.paint(layout, rows, focus_row)
+        cursor_row = focus_row if self.row_position_override is None else self.row_position_override
+        self.paint(layout, rows, cursor_row)
         return True

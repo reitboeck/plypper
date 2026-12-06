@@ -180,6 +180,7 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `GUIPOSTVALIDATE(oGet, oControl [, aMeldung])` | Übernimmt den Wert des Steuerelements und führt VALID aus. Auch als `GUIPOSTVAL()` exportiert. [Fall 267](../../referenz/dos/fall267/README.de.md) · [Fall 268](../../referenz/dos/fall268/README.de.md) |
 | `GUIAPPLYKEY(oGet, oControl, aGetList, nTaste [, oMenu [, aMeldung]])` | Wendet ein Tastaturereignis auf ein GUI-GET an. Auch als `GUIAPPLYKE()` exportiert. [Fall 269](../../referenz/dos/fall269/README.de.md) |
 | `TBAPPLYKEY(oGet, oBrowse, aGetList, nTaste [, oMenu [, aMeldung]])` | Verarbeitet GET-Abschlusstasten und Alt-Kürzel bei einem TBrowse. [Fall 270](../../referenz/dos/fall270/README.de.md) |
+| `TBMOUSE(oBrowse, nZeile, nSpalte)` | Verarbeitet einen Mausklick in einer sichtbaren TBrowse-Zelle und meldet, ob er verarbeitet wurde. [Fall 276](../../referenz/dos/fall276/README.de.md) |
 | `GUIREADER(oGet [, aGetList [, oMenu [, aMeldung]]])` | Führt die Tastatureingabe für ein GUI-GET mit WHEN und VALID aus. [Fall 271](../../referenz/dos/fall271/README.de.md) |
 | `TBREADER(oGet [, aGetList [, oMenu [, aMeldung]]])` | Führt die Tastatureingabe für ein TBrowse-GET aus und reicht unbehandelte Tasten an das GET-System weiter. [Fall 272](../../referenz/dos/fall272/README.de.md) |
 | `SHOWGETMSG(oGet, aMeldung)` | Zeigt die Meldung des GETs oder Steuerelements zentriert in der Text-Statuszeile an. [Fall 263](../../referenz/dos/fall263/README.de.md) |

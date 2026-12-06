@@ -236,6 +236,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 272 · CLIPPER · TBReader und die TBrowse-Tastenbelegung](fall272/README.de.md)
 - [Fall 273 · CLIPPER · Mausposition, Begrenzung und Sichtbarkeit](fall273/README.de.md)
 - [Fall 274 · CLIPPER · Mauszuordnung in der GetList](fall274/README.de.md)
+- [Fall 275 · CLIPPER · Mausklicks bei RadioGroup und PushButton](fall275/README.de.md)
+- [Fall 276 · CLIPPER · Maustreffer und Navigation im TBrowse](fall276/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

@@ -180,6 +180,7 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `GUIPOSTVALIDATE(oGet, oControl [, aMessage])` | Transfers the control value and runs the GUI GET's VALID block. Also exported as `GUIPOSTVAL()`. [Case 267](../../referenz/dos/fall267/README.md) · [Case 268](../../referenz/dos/fall268/README.md) |
 | `GUIAPPLYKEY(oGet, oControl, aGetList, nKey [, oMenu [, aMessage]])` | Applies a keyboard event to a GUI GET. Also exported as `GUIAPPLYKE()`. [Case 269](../../referenz/dos/fall269/README.md) |
 | `TBAPPLYKEY(oGet, oBrowse, aGetList, nKey [, oMenu [, aMessage]])` | Applies GET exit keys and caption shortcuts around a TBrowse. [Case 270](../../referenz/dos/fall270/README.md) |
+| `TBMOUSE(oBrowse, nRow, nColumn)` | Processes a mouse click in a visible TBrowse cell and reports whether it handled the click. [Case 276](../../referenz/dos/fall276/README.md) |
 | `GUIREADER(oGet [, aGetList [, oMenu [, aMessage]]])` | Runs the keyboard reader for a GUI GET with its validation blocks. [Case 271](../../referenz/dos/fall271/README.md) |
 | `TBREADER(oGet [, aGetList [, oMenu [, aMessage]]])` | Runs the keyboard reader for a TBrowse GET and delegates unhandled keys to the GET system. [Case 272](../../referenz/dos/fall272/README.md) |
 | `SHOWGETMSG(oGet, aMessage)` | Shows the GET or control message centered in the text status row. [Case 263](../../referenz/dos/fall263/README.md) |

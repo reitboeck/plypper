@@ -1,0 +1,15 @@
+radio hit map|A/{N/-1}{N/-2}{N/-8}{N/1}{N/-2049}{N/1}{N/2}{N/-2049}{N/-5}{N/0}
+push hit map|A/{N/0}{N/-2049}{N/-2049}{N/-2049}{N/-2049}{N/0}{N/0}
+radio click item two|A/{N/0}{N/0}{N/0}{N/1}{N/2}
+radio blank|A/{N/0}{N/0}{N/0}{N/2}{N/2}
+radio double click item one|A/{N/0}{N/0}{N/0}{N/2}{N/1}
+outgoing push hit|A/{N/10}{N/2}{N/-2049}{N/1}{N/1}
+push click unfocused|A/{N/0}{N/0}{N/0}{L/F}{L/F}
+state block|A/{N/1}{L/F}{L/T}{L/T}
+push click focused|A/{N/0}{N/0}{N/0}{L/F}{L/F}
+state block|A/{N/2}{L/F}{L/T}{L/T}
+push double click|A/{N/0}{N/0}{N/0}{L/F}{L/F}
+after direct|A/{N/1}{L/F}{N/2}
+posted push hit|A/{N/10}{N/2}{N/-2049}{N/1}{N/1}
+state block|A/{N/3}{L/F}{L/T}{L/T}
+after read|A/{N/10}{N/7}{N/1}{L/F}{N/3}
