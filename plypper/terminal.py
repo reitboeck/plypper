@@ -3,7 +3,7 @@
 import codecs
 from collections import deque
 from contextlib import ExitStack, contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from itertools import groupby, islice
 from operator import itemgetter
@@ -126,6 +126,7 @@ class GraphicsPointer:
     x: int
     y: int
     buttons: int
+    received_at: float = field(default_factory=monotonic, compare=False)
 
 
 @dataclass

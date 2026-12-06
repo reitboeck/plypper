@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from .clipper_mouse import LEFT_CLICK, MOUSE_SELECTION_KEYS
 from .get_controls import CAPTION_SHORTCUTS, RECTANGLE_BORDERS, caption_shortcut
 from .numeric import NUMERIC_TYPES
-from .terminal import KEY_CODES, color_attribute
+from .terminal import KEY_CODES, color_attribute, color_text
 
 DEFAULT_COLORS = "N/W,W/N,W+/W,W+/N,N+/W,W/N"
 DEFAULT_BORDER = "┌─┐│┘─└│├─┤"
@@ -294,14 +294,14 @@ def menu_item(vm, caption=None, data=None, shortcut=None, message=None, id=None,
                     enabled=not separator)
 
 
-def find_shortcut(menu, code, ancestors=()):
+def find_shortcut(menu, code, ancestors=(), *, from_current=False):
     if menu in ancestors:
         return None
-    if not menu.bar:
+    if not from_current:
         item = menu.item(menu.shortcut(code))
         if item is not None:
             return (menu, item) if item.selectable and not item.is_popup else None
-    start = max(menu.current - 1, 0) if menu.bar else 0
+    start = max(menu.current - 1, 0) if from_current else 0
     for item in menu.items[start:] + menu.items[:start]:
         if item.selectable and item.is_popup:
             result = find_shortcut(item.data, code, (*ancestors, menu))
@@ -310,8 +310,16 @@ def find_shortcut(menu, code, ancestors=()):
     return None
 
 
-def run_shortcut(vm, menu, code):
-    result = find_shortcut(menu, code)
+def run_shortcut(vm, menu=None, code=None, *, quick=False):
+    if not isinstance(menu, ClipperMenu):
+        return None
+    from_current = menu.bar and not quick
+    if from_current and (item := menu.item(menu.shortcut(code))) is not None:
+        # CA-Clipper sends ISPOPUP to the result of reading ENABLED on this route.
+        if item.enabled:
+            vm.signal_error("ISPOPUP", 1004, [item.enabled], description="No exported method", gencode=13)
+        return None
+    result = find_shortcut(menu, code, from_current=from_current)
     if result is None:
         return None
     parent, item = result
@@ -323,7 +331,37 @@ def run_shortcut(vm, menu, code):
 def menu_modal(vm, menu=None, position=None, msg_row=None, msg_left=None, msg_right=None, msg_color=None, *_):
     if not isinstance(menu, ClipperMenu):
         return 0
-    return MenuSession(vm, menu, msg_row, msg_left, msg_right, msg_color).run(position)
+    previous = vm.menu_session
+    session = MenuSession(vm, menu, msg_row, msg_left, msg_right, msg_color)
+    vm.menu_session = session
+    try:
+        return session.run(position)
+    finally:
+        vm.menu_session = previous
+
+
+def message_area(screen, row, left, right, color):
+    if all(type(value) in NUMERIC_TYPES for value in (row, left, right)):
+        row, left, right = int(row), int(left), int(right)
+        if 0 <= row < screen.row_count and 0 <= left <= right < screen.column_count:
+            attr = color_attribute(color) if isinstance(color, str) else screen.standard
+            return row, left, right - left + 1, attr
+    return None
+
+
+def show_msg(vm, options=None, enabled=None, *_):
+    if not isinstance(options, list) or len(options) < 5:
+        return vm.signal_error("array access", 1132, [options], description="Bound error", gencode=2)
+    if enabled is True and not isinstance(options[4], str):
+        options[4] = color_text(vm.terminal.colors[0])
+    if vm.menu_session is not None:
+        area = message_area(vm.terminal, *options[1:5])
+        menu = vm.menu_session.current
+        item = menu.item(menu.current) if enabled is True and options[0] is True else None
+        vm.menu_session.paint_message(area, item)
+    elif enabled is True and options[0] is True:
+        return vm.signal_error("CURRENT", 1004, [None], description="No exported method", gencode=13)
+    return True
 
 
 class MenuSession:
@@ -331,25 +369,24 @@ class MenuSession:
         self.vm = vm
         self.screen = vm.terminal
         self.stack = [menu]
-        self.message = None
+        self.message = message_area(self.screen, row, left, right, color)
+        self.message_background = self.screen.standard
         self.left_down = False
-        if all(type(value) in NUMERIC_TYPES for value in (row, left, right)):
-            row, left, right = int(row), int(left), int(right)
-            if 0 <= row < self.screen.row_count and 0 <= left <= right < self.screen.column_count:
-                attr = color_attribute(color) if isinstance(color, str) else self.screen.standard
-                self.message = row, left, right - left + 1, attr
 
     @property
     def current(self):
         return self.stack[-1]
 
     def show_message(self, item=None):
-        if self.message is not None:
-            row, left, width, attr = self.message
+        self.paint_message(self.message, item)
+
+    def paint_message(self, area, item):
+        if area is not None:
+            row, left, width, attr = area
             text = item.message[:width] if item is not None else ""
             padding = width - len(text)
             self.screen.write(row, left, " " * (padding // 2) + text + " " * ((padding + 1) // 2),
-                              attr if text else self.screen.standard)
+                              attr if text else self.message_background)
 
     def push(self, menu, item):
         child = item.data

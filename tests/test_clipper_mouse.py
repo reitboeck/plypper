@@ -25,6 +25,43 @@ class ClipperMouseTests(unittest.TestCase):
         self.assertEqual(runtime.invoke("INKEY", [0, 4]), 1003)
         self.assertFalse(runtime.invoke("MLEFTDOWN", []))
 
+    def test_double_click_uses_event_time_and_preserves_a_peek(self):
+        terminal = Terminal()
+        runtime = Runtime({"format": FORMAT, "version": 1, "entry": "MAIN", "routines": {}}, terminal)
+        runtime.event_mask = 30
+        runtime.invoke("MDBLCLK", [200])
+        terminal.injected_keys.extend((
+            GraphicsPointer(32, 48, 1, received_at=1.00),
+            GraphicsPointer(32, 48, 0, received_at=1.03),
+            GraphicsPointer(32, 48, 1, received_at=1.10),
+            GraphicsPointer(32, 48, 0, received_at=1.13),
+            GraphicsPointer(32, 48, 1, received_at=1.18),
+            GraphicsPointer(32, 48, 0, received_at=1.20),
+            GraphicsPointer(32, 48, 1, received_at=1.41),
+        ))
+        self.assertEqual(runtime.invoke("INKEY", [0]), 1002)
+        self.assertEqual(runtime.invoke("INKEY", [0]), 1003)
+        self.assertEqual(runtime.invoke("NEXTKEY", []), 1006)
+        self.assertEqual(runtime.invoke("NEXTKEY", []), 1006)
+        self.assertEqual(runtime.invoke("LASTKEY", []), 1003)
+        self.assertEqual(runtime.invoke("INKEY", [0]), 1006)
+        self.assertEqual(runtime.invoke("LASTKEY", []), 1006)
+        self.assertEqual([runtime.invoke("INKEY", [0]) for _ in range(4)], [1003, 1002, 1003, 1002])
+
+    def test_right_double_click_and_zero_threshold(self):
+        terminal = Terminal()
+        runtime = Runtime({"format": FORMAT, "version": 1, "entry": "MAIN", "routines": {}}, terminal)
+        runtime.event_mask = 24
+        for threshold, codes in ((168, [1004, 1005, 1007, 1005]), (0, [1004, 1005, 1004, 1005])):
+            runtime.invoke("MDBLCLK", [threshold])
+            terminal.injected_keys.extend((
+                GraphicsPointer(32, 48, 2, received_at=1.00),
+                GraphicsPointer(32, 48, 0, received_at=1.03),
+                GraphicsPointer(32, 48, 2, received_at=1.10),
+                GraphicsPointer(32, 48, 0, received_at=1.13),
+            ))
+            self.assertEqual([runtime.invoke("INKEY", [0]) for _ in codes], codes)
+
     def test_read_dispatches_pointer_events_to_text_gets(self):
         terminal = Terminal()
         terminal.injected_keys.extend((

@@ -1,0 +1,23 @@
+direct bar lookup|N/3
+direct bar shortcut|ERROR/BASE/1004/ISPOPUP/13
+quick lookup missing|A/{L/F}{N/-9}{N/0}
+quick lookup disabled duplicate|A/{L/F}{N/-9}{N/0}
+action|A/{N/20}{C/&Open}{N/1}
+quick lookup direct|A/{L/T}{N/20}{N/1}{N/1}
+action|A/{N/30}{C/&Save}{N/2}
+quick lookup nested|A/{L/T}{N/30}{N/1}{N/1}{N/2}
+action|A/{N/0}{C/&Zero}{N/3}
+quick lookup zero|A/{L/T}{N/0}{N/2}{N/3}
+action|A/{N/20}{C/&Open}{N/4}
+shortcut first|A/{L/T}{N/20}{N/0}{N/1}{N/4}
+action|A/{N/40}{C/S&econd}{N/5}
+shortcut from current|A/{L/T}{N/40}{N/2}{N/1}{N/5}
+action|A/{N/30}{C/&Save}{N/6}
+shortcut wraps without reference|A/{L/T}{N/40}{N/2}{N/1}{N/6}
+hide message outside menu|A/{L/T}{C/               }
+message before|A/{C/   Open file   }{N/23}
+erase message|A/{L/T}{C/               }{N/7}
+show custom message|A/{L/T}{C/   Open file   }{N/78}{C/GR+/R}
+show default message|A/{L/T}{C/   Open file   }{N/120}{C/N+/W}
+restore original status background|A/{L/T}{C/               }{N/7}
+menu status session|A/{N/-1}{C/               }{N/6}

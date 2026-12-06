@@ -16,9 +16,10 @@ from .basecls_mouse import BaseMouse, enable_driver, mouse_record_pointer
 from .blob import BLOB_FUNCTIONS
 from .browse import TBR_CONTINUE, TBR_EXCEPTION, TBR_EXIT, TBROWSE_KEY_METHODS, CallbackBrowse, TBColumn, TBrowse
 from .choice import achoice
-from .clipper_menu import ClipperMenu, MenuItem, menu_item, menu_modal, popup, run_shortcut, top_bar
+from .clipper_menu import ClipperMenu, MenuItem, menu_item, menu_modal, popup, run_shortcut, show_msg, top_bar
 from .clipper_national import NATIONAL_FUNCTIONS
-from .clipper_mouse import CLIPPER_MOUSE_FUNCTIONS, HTCELL, HTCLIENT, LEFT_CLICK, MOUSE_EVENT_MASK, MOUSE_SELECTION_KEYS, ClipperMouse
+from .clipper_mouse import (CLIPPER_MOUSE_FUNCTIONS, HTCELL, HTCLIENT, LEFT_CLICK, LEFT_DOUBLE_CLICK, MOUSE_EVENT_MASK,
+                            MOUSE_SELECTION_KEYS, RIGHT_DOUBLE_CLICK, ClipperMouse)
 from .clipper_output import alert, device_output, device_picture, device_position, display_at, display_output, standard_output
 from .clipper_tools import SEARCH_FUNCTIONS, TOOLS_FUNCTIONS, TOOLS_REFERENCE_ARGUMENTS, Search, TokenEnvironment, char_arg, ct53_hex_bytes
 from .classy import (SCALAR_CLASSES, ClassDefinition, ClassInstance, ClassScopeError, ClassSymbol, SuperReceiver,
@@ -380,6 +381,7 @@ class Runtime:
             self.terminal.typeahead = 15
         self.terminal.local_now = self.dos_clock.now
         self.event_mask = 128
+        self.menu_session = None
         self.mouse_input_mask = None
         self.mouse_pointer = None
         self.clipper_mouse = ClipperMouse(self.terminal)
@@ -501,6 +503,13 @@ class Runtime:
             if initialized:
                 cell.value = self.tokens.text
             return initialized
+        if name in ("ISSHORTCUT", "ISQUICK"):
+            result = run_shortcut(self, *values[:2], quick=name == "ISQUICK")
+            if result is None:
+                return False
+            if len(args) > 2 and isinstance(args[2], (Cell, Accessor)):
+                args[2].assign(result)
+            return True
         if self.library_profile == "objectdb" and name in OBJECTDB_FUNCTIONS:
             return OBJECTDB_FUNCTIONS[name](self, *args)
         if self.library_profile == "basecls" and name in BASECLS_FUNCTIONS:
@@ -2028,11 +2037,12 @@ class Runtime:
                 if self.basecls_mouse is not None:
                     mouse_record_pointer(self, key)
                 code = self.pointer_key_code(key, mask)
-                self.mouse_pointer = key
                 if self.terminal.graphics is None:
+                    self.clipper_mouse.record_clicks(key, self.mouse_pointer)
                     self.clipper_mouse.record_pointer(key)
                     if code:
                         self.terminal.last_key = code
+                self.mouse_pointer = key
                 if code:
                     return code
             elif mask & 128:
@@ -2044,6 +2054,8 @@ class Runtime:
             if (pointer.buttons ^ previous.buttons) & button:
                 changed = down if pointer.buttons & button else up
                 if mask & changed:
+                    if changed == down and self.terminal.graphics is None and self.clipper_mouse.is_double_click(button, pointer):
+                        return LEFT_DOUBLE_CLICK if button == 1 else RIGHT_DOUBLE_CLICK
                     return 1001 + changed.bit_length() - 1
         if mask & 1 and (previous.x, previous.y) != (pointer.x, pointer.y):
             return 1001
@@ -3627,6 +3639,7 @@ BUILTINS = {
     "POPUP": lambda vm, *args: TPC_FUNCTIONS["POPUP"](vm, *args) if args and isinstance(args[0], str) else popup(*args),
     "MENUITEM": menu_item,
     "MENUMODAL": menu_modal,
+    "SHOWMSG": show_msg,
     "READFORMAT": Runtime.read_format,
     "READSTATS": Runtime.read_stats,
     "__SETFORMAT": Runtime.set_format,
@@ -3847,6 +3860,6 @@ BUILTINS = {
     "TOKENEND": lambda vm: vm.tokens.ended(),
 }
 
-BUILTIN_NAMES = ({"_PLYPPER_DIO52_SCOREBOARD"} | DIO_RUNTIME.keys() | set().union(*DIO_PROFILES.values()) | REICOM_FUNCTIONS.keys() | RCOOP_FUNCTIONS.keys() | BUILTINS.keys() | {"FREAD", "STRSWAP", "TOKENINIT", "DATATYPE"} | DATABASE_FUNCTIONS.keys() | WORK_AREA_FUNCTIONS.keys()
+BUILTIN_NAMES = ({"_PLYPPER_DIO52_SCOREBOARD"} | DIO_RUNTIME.keys() | set().union(*DIO_PROFILES.values()) | REICOM_FUNCTIONS.keys() | RCOOP_FUNCTIONS.keys() | BUILTINS.keys() | {"FREAD", "STRSWAP", "TOKENINIT", "DATATYPE", "ISSHORTCUT", "ISQUICK"} | DATABASE_FUNCTIONS.keys() | WORK_AREA_FUNCTIONS.keys()
                  | TOOLS_FUNCTIONS.keys() | SEARCH_FUNCTIONS.keys() | SCREEN_FUNCTIONS.keys() | TRIGONOMETRY.keys()
                  | BASECLS_FUNCTIONS.keys() | OBJECTDB_FUNCTIONS.keys() | SUPERCLASS_FUNCTIONS.keys() | FLIPPER_FUNCTIONS.keys() | {"SUPERBLOCK"})

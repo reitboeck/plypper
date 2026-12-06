@@ -1,14 +1,19 @@
 """Mouse state for the CA-Clipper text-mode runtime."""
 
+from struct import Struct
+
 from .numeric import NUMERIC_TYPES
 
 
 LEFT_CLICK = 1002
 LEFT_DOUBLE_CLICK = 1006
+RIGHT_DOUBLE_CLICK = 1007
 MOUSE_EVENT_MASK = 31
 MOUSE_SELECTION_KEYS = frozenset((LEFT_CLICK, LEFT_DOUBLE_CLICK))
 HTNOWHERE, HTCAPTION, HTCLIENT = 0, -1025, -2049
 HTCELL, HTHEADING, HTFOOTING, HTHEADSEP, HTFOOTSEP = -5121, -5122, -5123, -5124, -5125
+MOUSE_STATE = Struct("<4s6H?")
+MOUSE_STATE_TAG = b"PLYM"
 
 
 def whole_number(value):
@@ -23,6 +28,8 @@ class ClipperMouse:
         self.position = self.grid[0] // 2, self.grid[1] // 2
         self.visible = False
         self.buttons = 0
+        self.double_click_ms = 168
+        self.last_click = {}
 
     def screen_bounds(self):
         return 0, 0, self.grid[0] - 1, self.grid[1] - 1
@@ -63,6 +70,43 @@ class ClipperMouse:
             self.terminal.text_pointer_visibility(visible)
         return previous
 
+    def double_click_speed(self, speed=None, *_):
+        if type(speed) in NUMERIC_TYPES and 0 <= speed <= 32767:
+            self.double_click_ms = int(speed)
+        return self.double_click_ms
+
+    def save_state(self, *_):
+        row, col = self.read_position()
+        return MOUSE_STATE.pack(MOUSE_STATE_TAG, *self.bounds, row, col, self.visible).decode("cp437")
+
+    def restore_state(self, state=None, *_):
+        if not isinstance(state, str) or len(state) != MOUSE_STATE.size:
+            return
+        try:
+            data = state.encode("cp437")
+        except UnicodeEncodeError:
+            return
+        tag, top, left, bottom, right, row, col, visible = MOUSE_STATE.unpack(data)
+        if tag == MOUSE_STATE_TAG:
+            self.set_bounds(top, left, bottom, right)
+            self.set_position(row, col)
+            self.set_cursor(visible)
+
+    def is_double_click(self, button, pointer):
+        previous = self.last_click.get(button)
+        return (self.double_click_ms > 0 and previous is not None
+                and (previous.x, previous.y) == (pointer.x, pointer.y)
+                and 0 <= pointer.received_at - previous.received_at <= self.double_click_ms / 1000)
+
+    def record_clicks(self, pointer, previous):
+        pressed = pointer.buttons & ~(previous.buttons if previous is not None else 0)
+        for button in (1, 2):
+            if pressed & button:
+                if self.is_double_click(button, pointer):
+                    del self.last_click[button]
+                else:
+                    self.last_click[button] = pointer
+
     def read_position(self):
         self.terminal.poll_text_pointer()
         self.check_grid()
@@ -87,4 +131,7 @@ CLIPPER_MOUSE_FUNCTIONS = {
     "MSETCURSOR": lambda vm, *args: vm.clipper_mouse.set_cursor(*args),
     "MLEFTDOWN": lambda vm, *_: vm.clipper_mouse.button_down(1),
     "MRIGHTDOWN": lambda vm, *_: vm.clipper_mouse.button_down(2),
+    "MDBLCLK": lambda vm, *args: vm.clipper_mouse.double_click_speed(*args),
+    "MSAVESTATE": lambda vm, *args: vm.clipper_mouse.save_state(*args),
+    "MRESTSTATE": lambda vm, *args: vm.clipper_mouse.restore_state(*args),
 }

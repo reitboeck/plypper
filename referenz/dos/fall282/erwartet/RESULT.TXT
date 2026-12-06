@@ -1,0 +1,15 @@
+double click defaults|A/{N/168}{N/168}{N/168}
+double click change|A/{N/275}{N/275}{N/0}{N/0}{N/148}{N/148}
+double click range|A/{N/148}{N/148}{N/148}{N/148}{N/148}{N/148}{N/148}{N/148}{N/148}
+double click thresholds|A/{N/500}{N/999}{N/1000}{N/1001}{N/2000}{N/5000}{N/10000}{N/148}
+double click upper limit|A/{N/20000}{N/30000}{N/32766}{N/32767}{N/32767}{N/148}
+snapshot|A/{C/C}{L/T}
+second snapshot|A/{C/C}{L/T}{L/T}
+restore first|A/{U/}{N/11}{N/37}{L/T}{N/250}
+restored upper bounds|A/{N/2}{N/7}
+restored lower bounds|A/{N/18}{N/53}
+restore second|A/{U/}{N/9}{N/13}{L/F}
+omitted lower bounds|A/{N/12}{N/29}
+optional upper bounds|A/{N/4}{N/5}
+omitted upper bounds|A/{N/12}{N/29}
+optional lower bounds|A/{N/4}{N/5}
