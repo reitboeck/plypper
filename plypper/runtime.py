@@ -16,6 +16,7 @@ from .basecls_mouse import BaseMouse, enable_driver, mouse_record_pointer
 from .blob import BLOB_FUNCTIONS
 from .browse import CallbackBrowse, TBColumn, TBrowse
 from .choice import achoice
+from .clipper_national import NATIONAL_FUNCTIONS
 from .clipper_output import alert, device_output, device_picture, device_position, display_at, display_output, standard_output
 from .clipper_tools import SEARCH_FUNCTIONS, TOOLS_FUNCTIONS, TOOLS_REFERENCE_ARGUMENTS, Search, TokenEnvironment, char_arg, ct53_hex_bytes
 from .classy import (SCALAR_CLASSES, ClassDefinition, ClassInstance, ClassScopeError, ClassSymbol, SuperReceiver,
@@ -2873,6 +2874,7 @@ class Runtime:
 
 # The linker and VM use the same names.
 BUILTINS = {
+    **NATIONAL_FUNCTIONS,
     **EXTEND_FUNCTIONS,
     **BLOB_FUNCTIONS,
     **RDD_INFO_FUNCTIONS,

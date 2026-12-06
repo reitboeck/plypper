@@ -10,12 +10,6 @@ from .tool_printer import print_ready
 from .tool_sound import sound
 
 
-NATION = (
-    "Database Files    # Records    Last Update     Size", "Do you want more samples?", "Page No.",
-    "** Subtotal **", "* Subsubtotal *", "*** Total ***", "Ins", "   ", "Invalid date", "Range: ", " - ", "Y/N",
-)
-
-
 def close_area(vm):
     area = vm.work_areas.current
     result = None
@@ -92,7 +86,6 @@ DIO_RUNTIME = {
     "ISALPHA": lambda vm, s: isinstance(s, str) and s[:1].isascii() and s[:1].isalpha(),
     "ISDIGIT": lambda vm, s: isinstance(s, str) and s[:1].isascii() and s[:1].isdigit(),
     "ISPRINTER": print_ready,
-    "NATIONMSG": lambda vm, n: NATION[int(n)-1] if 1 <= n <= len(NATION) else "",
     "PCOL": lambda vm: vm.printer.col, "PROW": lambda vm: vm.printer.row,
     "PROCLINE": partial(proc_info, field=1), "PROCNAME": partial(proc_info, field=0),
     "READVAR": read_var, "STUFF": stuff, "MLCOUNT": memo_count,

@@ -38,6 +38,8 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `REPLICATE(cText, nCount)`, `SPACE(nCount)` | Repeat a string or generate a string of spaces, respectively. |
 | `TRANSFORM(xValue, cMask)` | Formats a value with a Clipper picture mask. The documented formats also work in `SAY` and `GET`. |
 | `EMPTY(xValue)` | Checks for a type-specific empty value, such as empty text, zero, false, or an empty date. |
+| `NATIONMSG([nMessage])` | Returns a message from the English CA-Clipper profile. [DOS comparison](../../referenz/dos/fall252/README.md) |
+| `ISAFFIRM(cReply)`, `ISNEGATIVE(cReply)` | Check for an initial `Y` or `N`, respectively, ignoring case. [DOS comparison](../../referenz/dos/fall252/README.md) |
 
 [String functions](../../referenz/dos/fall06) · [Numeric formats](../../referenz/dos/fall31)
 

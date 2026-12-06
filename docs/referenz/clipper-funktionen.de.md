@@ -38,6 +38,8 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `REPLICATE(cText, nAnzahl)`, `SPACE(nAnzahl)` | Wiederholen eine Zeichenkette oder erzeugen eine Folge von Leerzeichen. |
 | `TRANSFORM(xWert, cMaske)` | Formatiert den Wert nach der Clipper-Picture-Maske. Die dokumentierten Formen sind auch in `SAY` und `GET` nutzbar. |
 | `EMPTY(xWert)` | Prüft typabhängig auf leeren Text, 0, falsche Logik, leeres Datum oder einen anderen leeren Wert. |
+| `NATIONMSG([nMeldung])` | Liefert den englischen Meldungstext des CA-Clipper-Profils. [DOS-Vergleich](../../referenz/dos/fall252/README.de.md) |
+| `ISAFFIRM(cAntwort)`, `ISNEGATIVE(cAntwort)` | Prüfen die Antwort auf den Anfangsbuchstaben `Y` bzw. `N`, unabhängig von der Groß- und Kleinschreibung. [DOS-Vergleich](../../referenz/dos/fall252/README.de.md) |
 
 [Textfunktionen](../../referenz/dos/fall06) · [Zahlenformate](../../referenz/dos/fall31)
 

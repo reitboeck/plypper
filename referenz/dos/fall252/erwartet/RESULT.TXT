@@ -1,0 +1,31 @@
+message 0|C|0|
+message 1|C|51|Database Files    # Records    Last Update     Size
+message 2|C|25|Do you want more samples?
+message 3|C|8|Page No.
+message 4|C|14|** Subtotal **
+message 5|C|15|* Subsubtotal *
+message 6|C|13|*** Total ***
+message 7|C|3|Ins
+message 8|C|3|   
+message 9|C|12|Invalid date
+message 10|C|7|Range: 
+message 11|C|3| - 
+message 12|C|3|Y/N
+message 13|C|18|INVALID EXPRESSION
+message 14|C|0|
+message 15|C|0|
+message 16|C|0|
+message omitted|C|16|Invalid argument
+message NIL|C|0|
+message string|C|0|
+message logical|C|0|
+message empty array|C|0|
+message block|C|0|
+message date|C|0|
+message fractional|C|3|Ins
+message negative fraction|C|0|
+message word wrap|C|3|Ins
+default exact setting|TF TF TF FF TF TF TF FT FT FT FF FT FT FF FF FF FF FT FF FF FF FF FF FF FF
+exact on|TF TF TF FF TF TF TF FT FT FT FF FT FT FF FF FF FF FT FF FF FF FF FF FF FF
+prompt with German date setting|C|3|Y/N
+omitted responses|FF
