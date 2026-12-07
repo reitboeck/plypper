@@ -266,6 +266,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 302 · CLIPPER und LLIBG · Komprimierte BMPs mit RLE4 und RLE8](fall302/README.de.md)
 - [Fall 303 · CLIPPER und LLIBG · GBMPLOAD und GBMPDISP](fall303/README.de.md)
 - [Fall 304 · CLIPPER und LLIBG · GSETCLIP und GPUTPIXEL](fall304/README.de.md)
+- [Fall 305 · CLIPPER und LLIBG · GLINE](fall305/README.de.md)
+- [Fall 306 · CLIPPER und LLIBG · GRECT](fall306/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

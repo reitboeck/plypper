@@ -60,7 +60,7 @@ SOURCES = {
     "fall277": (), "fall278": (), "fall279": (), "fall280": (), "fall281": (), "fall282": (),
     "fall283": (), "fall284": (), "fall285": (), "fall286": (),
     "fall287": (), "fall288": (), "fall289": (), "fall290": (), "fall291": (), "fall292": (), "fall293": (), "fall294": (), "fall295": (), "fall296": (), "fall297": (), "fall298": (),
-    "fall299": (), "fall300": (), "fall301": (), "fall302": (), "fall303": (), "fall304": (),
+    "fall299": (), "fall300": (), "fall301": (), "fall302": (), "fall303": (), "fall304": (), "fall305": (), "fall306": (),
 }
 DIO_SOURCE_CASES = ("fall166", "fall167", "fall170", "fall172", "fall173", "fall176", "fall177",
                     "fall181", "fall183", "fall184", "fall185", "fall186", "fall187")
@@ -98,7 +98,8 @@ TIMED_CONSOLE_KEYS = {
 }
 PANEL_CASES = dict.fromkeys(
     ("fall125", "fall126", "fall127", "fall128", "fall129", "fall131", "fall133", "fall134", "fall135",
-     "fall297", "fall298", "fall299", "fall300", "fall301", "fall302", "fall303", "fall304"),
+     "fall297", "fall298", "fall299", "fall300", "fall301", "fall302", "fall303", "fall304",
+     "fall305", "fall306"),
     "graphics",
 )
 PANEL_CASES["fall254"] = "text"

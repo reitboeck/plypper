@@ -19,4 +19,6 @@
 #define LLG_MODE_AND -2
 #define LLG_MODE_OR -3
 #define LLG_MODE_XOR -4
+#define LLG_FILL .T.
+#define LLG_FRAME .F.
 #endif

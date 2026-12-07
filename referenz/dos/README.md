@@ -266,6 +266,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 302 · CLIPPER and LLIBG · Compressed BMPs with RLE4 and RLE8](fall302/README.md)
 - [Case 303 · CLIPPER and LLIBG · GBMPLOAD and GBMPDISP](fall303/README.md)
 - [Case 304 · CLIPPER and LLIBG · GSETCLIP and GPUTPIXEL](fall304/README.md)
+- [Case 305 · CLIPPER and LLIBG · GLINE](fall305/README.md)
+- [Case 306 · CLIPPER and LLIBG · GRECT](fall306/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

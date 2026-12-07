@@ -3597,6 +3597,8 @@ BUILTINS = {
     "GBMPDISP": lambda vm, *args: vm.clipper_video.display_bitmap(*args),
     "GSETCLIP": lambda vm, *args: vm.clipper_video.set_clip(*args),
     "GPUTPIXEL": lambda vm, *args: vm.clipper_video.put_pixel(*args),
+    "GLINE": lambda vm, *args: vm.clipper_video.draw_line(*args),
+    "GRECT": lambda vm, *args: vm.clipper_video.draw_rectangle(*args),
     "GGETPIXEL": lambda vm, *args: vm.clipper_video.pixel(*args[:2]),
     "READKILL": lambda vm, *values: vm.form.kill_read(*values),
     "__KILLREAD": lambda vm, *_: vm.form.request_read_stop(),

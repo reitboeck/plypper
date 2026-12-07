@@ -63,6 +63,27 @@ class ClipperVideoTest(unittest.TestCase):
         shown = b64decode(frames[-1]["graphics"]["pixels"])
         self.assertEqual(shown[66 * 640 + 49:66 * 640 + 52], b"\x04\x01\x0c")
 
+    def test_line_and_rectangle_use_the_same_ide_raster(self):
+        frames = []
+        panel = TextPanelTerminal((25, 80), lambda: None, frames.append)
+        video = ClipperVideo(panel)
+        video.set_option(18)
+        panel.set_cursor_style(0)
+        video.draw_rectangle(1, 1, 5, 5, True, 2, -1)
+        video.draw_line(1, 1, 5, 5, 4, -4)
+        panel.refresh_display()
+
+        pixels = b64decode(frames[-1]["graphics"]["pixels"])
+        self.assertEqual(pixels[640 + 1:640 + 7], bytes([2, 2, 2, 2, 2, 0]))
+        self.assertEqual(pixels[2 * 640 + 1:2 * 640 + 7], bytes([2, 6, 2, 2, 2, 0]))
+        self.assertEqual(pixels[5 * 640 + 1:5 * 640 + 7], bytes([2, 2, 2, 2, 6, 0]))
+
+        video.draw_line(1, 1, 5, 5)
+        panel.refresh_display()
+        pixels = b64decode(frames[-1]["graphics"]["pixels"])
+        for y in range(1, 6):
+            self.assertEqual(pixels[y * 640 + 1:y * 640 + 7], bytes([2, 2, 2, 2, 2, 0]))
+
     def test_loaded_bitmap_is_reusable_after_cloning_and_removing_the_file(self):
         fixture = Path(__file__).resolve().parents[1] / "referenz/dos/fall300/OFF.BMP"
         panel = TextPanelTerminal((25, 80), lambda: None, lambda frame: None)

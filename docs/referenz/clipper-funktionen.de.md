@@ -158,6 +158,8 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `GGETPIXEL([nX, nY])` | Liest den Farbindex eines Pixels im VGA-Raster. [Fall 297](../../referenz/dos/fall297/README.de.md) |
 | `GBMPLOAD([cDatei])`, `GBMPDISP(aBild[, nX, nY])` | Laden ein Bitmap-Array mit Abmessungen und zeichnen das Bild im VGA-Raster. [Fall 303](../../referenz/dos/fall303/README.de.md) |
 | `GSETCLIP([nLinks, nOben, nRechts, nUnten])`, `GPUTPIXEL(nX, nY[, nFarbe, nModus])` | Begrenzen die Ausgabe und zeichnen mit SET, AND, OR oder XOR. [Fall 304](../../referenz/dos/fall304/README.de.md) |
+| `GLINE(nX1, nY1, nX2, nY2[, nFarbe, nModus])` | Zeichnet Linien im VGA-Ausschnitt. Bei schrägen Linien hängt das Pixelmuster von der Richtung ab. [Fall 305](../../referenz/dos/fall305/README.de.md) |
+| `GRECT(nX1, nY1, nX2, nY2[, lFüllen, nFarbe, nModus])` | Zeichnet einen Rahmen oder füllt das Rechteck mit `LLG_FILL`. [Fall 306](../../referenz/dos/fall306/README.de.md) |
 | `SETCOLOR([cFarbe])`, `SETCURSOR([nForm])` | Lesen die bisherige Farbe bzw. Cursorform und setzen bei Übergabe den neuen Wert. |
 | `COLORSELECT(nIndex)`, `ISDEFCOLOR()`, `SETBLINK([lBlinken])` | Wählen einen Farbeintrag, prüfen die Startpalette und schalten zwischen Blinken und heller Hintergrundfarbe um. [DOS-Vergleich](../../referenz/dos/fall245/README.de.md) |
 | `DISPBEGIN()`, `DISPCOUNT()`, `DISPEND()` | Puffern Anzeigeaktualisierungen und verwalten die Verschachtelung. [DOS-Vergleich](../../referenz/dos/fall245/README.de.md) |
