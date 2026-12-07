@@ -185,7 +185,12 @@ class ControlHandle:
         return code
 
 
+PUSHBUTTON_PIXELS = {
+    "SIZEX": "size_x", "SIZEY": "size_y", "CAPXOFF": "cap_x_off", "CAPYOFF": "cap_y_off",
+    "BMPXOFF": "bmp_x_off", "BMPYOFF": "bmp_y_off",
+}
 BUTTON_PROPERTIES = {
+    "BITMAP": "bitmap", "BITMAPS": "bitmaps", **PUSHBUTTON_PIXELS,
     "ROW": "row", "COL": "col", "CAPTION": "caption", "CARGO": "cargo", "COLORSPEC": "colors",
     "STYLE": "style", "FBLOCK": "focus", "SBLOCK": "state", "CAPROW": "cap_row", "CAPCOL": "cap_col",
 }
@@ -210,6 +215,11 @@ class ButtonControl(ControlHandle):
             self.style = "[√ ]"
         else:
             self.style = "<>"
+            self.bitmap = ""
+            self.size_x = self.size_y = 0
+            self.cap_x_off = self.cap_y_off = self.bmp_x_off = self.bmp_y_off = -1
+        if self.kind == "CHECKBOX":
+            self.bitmaps = ["CHECK_F.BMU", "CHECK_E.BMU"]
         palette = vm.terminal.colors
         if tuple(palette) == DEFAULT_COLORS:
             colors = (7, 15, 7, 15) if self.kind == "CHECKBOX" else (7, 112, 15, 15)
@@ -245,6 +255,13 @@ class ButtonControl(ControlHandle):
                 return
         elif name == "CAPTION" and not isinstance(value, str):
             return
+        elif name in ("BITMAP", "BITMAPS") or name in PUSHBUTTON_PIXELS:
+            if value is None:
+                return
+            accepted = {"BITMAP": (str,), "BITMAPS": (list,)}.get(name, NUMERIC_TYPES)
+            if type(value) not in accepted:
+                self.vm.signal_error("", 1001, [value], subsystem=self.kind)
+                return
         setattr(self, attribute, value)
 
     def send(self, name, args, screen):

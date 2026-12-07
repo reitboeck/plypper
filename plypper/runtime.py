@@ -36,9 +36,9 @@ from .file_io import (
     erase_file, file_exists, file_valid, integer_to_binary, move_file, rename_file, set_file_attributes, set_file_datetime, true_name,
 )
 from .forms import (GE_ENTER, GE_ESCAPE, GE_MOUSEHIT, GE_NOEXIT, GE_SHORTCUT, GE_WHEN, GET_KEY_EXITS, GET_KEY_METHODS,
-                    TBROWSE_GET_EXIT_KEYS, Form, Get, GetBinding)
-from .get_controls import (CAPTION_SHORTCUTS, ButtonControl, ControlHandle, GetControl, RadioButton, button_control,
-                           caption_shortcut, radio_button)
+                    TBROWSE_GET_EXIT_KEYS, Form, Get, GetBinding, get_color_spec)
+from .get_controls import (CAPTION_SHORTCUTS, PUSHBUTTON_PIXELS, ButtonControl, ControlHandle, GetControl,
+                           RadioButton, button_control, caption_shortcut, radio_button)
 from .listbox_control import ListBoxControl, listbox_control
 from .flipper import BIOS_MODE, FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper, GraphicsScreen
 from .memo import MemoText, character_value
@@ -834,6 +834,7 @@ class Runtime:
             control.set("COLORSPEC", color)
         control.set("FBLOCK", settings.get("FOCUS"))
         control.set("SBLOCK", settings.get("STATE"))
+        control.set("BITMAP", settings.get("BITMAP"))
         initial = target.value
         if isinstance(initial, str) and not control.find(initial, 1, True, True, data=True):
             initial = None
@@ -854,6 +855,15 @@ class Runtime:
             control = button_control(self, row, col, field.caption, kind=field.kind)
             if field.kind == "CHECKBOX":
                 control.selection = field.cell.value
+                control.set("BITMAPS", settings.get("BITMAPS"))
+            else:
+                control.set("BITMAP", settings.get("BITMAP"))
+                for clause, x_property, y_property in (("SIZE", "SIZEX", "SIZEY"), ("CAPOFF", "CAPXOFF", "CAPYOFF"),
+                                                       ("BMPOFF", "BMPXOFF", "BMPYOFF")):
+                    if clause in settings:
+                        x, y = settings[clause]
+                        control.set(x_property, x)
+                        control.set(y_property, y)
             if field.style is not None:
                 control.set("STYLE", field.style)
             control.set("SBLOCK", field.state)
@@ -1275,6 +1285,7 @@ class Runtime:
                         self.form.read_name = previous
                 case "MAKE_GET" | "MAKE_BOUND_GET":
                     bound = opcode == "MAKE_BOUND_GET"
+                    send = stack.pop() if bound and len(operands) > 4 and operands[4] else None
                     caption = stack.pop() if bound and len(operands) > 3 and operands[3] else None
                     message = stack.pop() if bound and len(operands) > 2 and operands[2] else None
                     color = stack.pop() if bound and len(operands) > 1 and operands[1] else None
@@ -1286,7 +1297,7 @@ class Runtime:
                     row = int(require_number(stack.pop()))
                     name = operands[0] if operands else ""
                     self.form.add(self.get_list(locals_), row, col, target, picture, valid, when, name, color,
-                                  message=message, caption=caption)
+                                  message=message, caption=caption, send=send)
                 case "MAKE_LISTBOX_GET":
                     if len(operands) > 1:
                         keys = operands[1]
@@ -1318,7 +1329,7 @@ class Runtime:
                         get = self.form.add_control(fields, field, data, bounds)
                         get.reader = CONTROL_READERS["TBREADER"]
                         self.apply_gui_get_messages(get, settings)
-                    elif "SEND" in settings or "GUISEND" in settings:
+                    elif any(key in settings for key in ("SEND", "GUISEND", "BITMAPS", "BITMAP", "SIZE", "CAPOFF", "BMPOFF")):
                         self.make_button_get(fields, field, settings)
                     else:
                         control = field.control_handle()
@@ -2274,17 +2285,11 @@ class Runtime:
         row = int(row) if type(row) in NUMERIC_TYPES else 0
         col = int(col) if type(col) in NUMERIC_TYPES else 0
         name = "" if name is None else name
-        if colors and colors[0] is not None:
-            pairs = colors[0].split(",")[:4] if isinstance(colors[0], str) else ["N/N"]
-            pairs = [color_text(color_attribute(pair.strip() or "N/N")) for pair in pairs]
-            pairs += [pairs[0]] * (4 - len(pairs))
-        else:
-            pairs = [color_text(self.terminal.colors[slot]) for slot in (4, 1, 0, 3)]
         instance = ClassInstance(self.native_classes["GET"])
         instance.native = Get(row, col, GetBinding(block, self.eval), picture, None, dates=self.dates,
                               name=name, exit_state=None, defer_value=True)
         instance.native.owner = instance
-        instance.native.set("COLORSPEC", ",".join(pairs))
+        instance.native.set("COLORSPEC", get_color_spec(self.terminal, colors[0] if colors else None))
         return instance
 
     def validate_get(self, value=None, message=None, *_, before):
@@ -3363,6 +3368,8 @@ class Runtime:
         return instance if result is native else result
 
     def member_reference(self, owner, name, scope):
+        if isinstance(owner, (ButtonControl, ListBoxControl)) and (name in ("BITMAP", "BITMAPS") or name in PUSHBUTTON_PIXELS):
+            return SetterResultReference(lambda: self.get_member(owner, name), lambda value: self.get_member(owner, name, [value]))
         if isinstance(owner, (Get, ControlHandle, ClipperMenu, MenuItem, ScrollBar)):
             return Accessor(lambda: owner.get(name), lambda value: owner.set(name, value))
         if isinstance(owner, SuperObject):

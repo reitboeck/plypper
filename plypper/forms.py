@@ -12,7 +12,7 @@ from .clipper_mouse import HTCAPTION, HTCLIENT, HTNOWHERE
 from .get_controls import ControlEditor, ControlHandle, GetControl
 from .listbox import ListBox, ListBoxEditor, listbox_colors
 from .numeric import NUMERIC_TYPES, number_text, rounded_number
-from .terminal import KEY_CODES, color_attribute
+from .terminal import KEY_CODES, color_attribute, color_text
 
 if TYPE_CHECKING:
     from .runtime import Accessor, Block, Cell
@@ -42,6 +42,16 @@ GET_PROPERTIES = {"ROW": "row", "COL": "col", "NAME": "name", "PICTURE": "pictur
                   "TYPEOUT": "type_out", "READER": "reader", "PREBLOCK": "when", "POSTBLOCK": "valid",
                   "SUBSCRIPT": "subscript", "MESSAGE": "message", "CONTROL": "control", "CAPTION": "caption",
                   "CAPROW": "cap_row", "CAPCOL": "cap_col"}
+
+
+def get_color_spec(screen, color=None):
+    if color is None:
+        palette = screen.colors
+        accelerator = screen.standard | 8 if screen.is_default_color() else palette[3]
+        return ",".join(map(color_text, (palette[4], palette[1], palette[0], accelerator)))
+    pairs = color.split(",")[:4] if isinstance(color, str) else ["N/N"]
+    pairs = [color_text(color_attribute(pair.strip() or "N/N")) for pair in pairs]
+    return ",".join(pairs + [pairs[0]] * (4 - len(pairs)))
 
 
 @dataclass
@@ -242,10 +252,13 @@ class Get:
         before, _, after = self.caption.partition("&")
         caption = before + after
         left = max(0, self.cap_col)
+        colors = (self.color_spec or "").split(",")
+        caption_color = color_attribute(colors[2]) if len(colors) > 2 and colors[2].strip() else screen.standard
+        shortcut_color = color_attribute(colors[3]) if len(colors) > 3 and colors[3].strip() else screen.standard | 8
         if left < screen.column_count:
-            screen.write(self.cap_row, left, caption[left - self.cap_col:])
+            screen.write(self.cap_row, left, caption[left - self.cap_col:], caption_color)
         if after and 0 <= self.cap_col + len(before) < screen.column_count:
-            screen.write(self.cap_row, self.cap_col + len(before), after[0], screen.standard | 8)
+            screen.write(self.cap_row, self.cap_col + len(before), after[0], shortcut_color)
 
     def send(self, name, args, terminal):
         if name == "HITTEST" and len(args) == 2:
@@ -270,6 +283,10 @@ class Get:
         elif name == "BADDATE":
             return bool(self.editor and self.date and any(c.isdigit() for c in self.editor.buffer)
                         and not self.dates.parse(self.editor.buffer).julian)
+        elif name == "COLORDISP":
+            if args and isinstance(args[0], str):
+                self.set("COLORSPEC", get_color_spec(terminal, args[0]))
+            return self.send("DISPLAY", (), terminal)
         elif name == "DISPLAY":
             if not self.unbound:
                 (self.editor or Editor(self, intensity=False)).paint(terminal)
@@ -658,19 +675,23 @@ class Form:
         finally:
             screen.cursor(*previous_cursor)
 
-    def add(self, fields, row, col, cell, picture, valid, when=None, name="", color=None, *, message=None, caption=None):
+    def add(self, fields, row, col, cell, picture, valid, when=None, name="", color=None, *,
+            message=None, caption=None, send=None):
         normal = active = None
-        if color is not None:
-            if not isinstance(color, str):
-                raise ValueError("GET COLOR requires character text")
+        if color is not None and not isinstance(color, str):
+            raise ValueError("GET COLOR requires character text")
+        if color is not None and send is None:
             colors = color.split(",")
             normal = color_attribute(colors[0]) if colors[0].strip() else None
             active = color_attribute(colors[1]) if len(colors) > 1 and colors[1].strip() else normal
         field_col = col + int(self.delimiters)
         subscripts = getattr(cell, "subscripts", ())
         field = Get(row, field_col, cell, picture, valid, when, copy(self.dates), name, normal, active,
-                    subscript=[int(index) for index in subscripts] if subscripts else None)
-        if not 0 < field.visible_width <= self.terminal.column_count - field_col:
+                    subscript=[int(index) for index in subscripts] if subscripts else None, defer_value=send is not None)
+        if send is not None:
+            self.terminal.cursor(row, col)
+            field.set("COLORSPEC", get_color_spec(self.terminal, color))
+        if send is None and not 0 < field.visible_width <= self.terminal.column_count - field_col:
             raise ValueError("GET field must fit on one screen row")
         fields.append(field)
         if caption is not None:
@@ -680,11 +701,17 @@ class Form:
             field.cap_col = field.col - len(label.replace("&", "", 1)) - 1
         if message is not None:
             field.message = self.evaluate(message)
+        if send is not None:
+            self.evaluate(send, field)
         field.paint_caption(self.terminal)
         text = field.display_value()[:field.visible_width]
-        if self.delimiters:
-            text = self.delimiter_chars[0] + text + self.delimiter_chars[1]
-        self.terminal.write(row, col, text, field.normal_color)
+        if self.delimiters and send is not None:
+            self.terminal.write(field.row, field.col - 1, self.delimiter_chars[0])
+            self.terminal.write(field.row, field.col, text + self.delimiter_chars[1], field.normal_color)
+        elif self.delimiters:
+            self.terminal.write(row, col, self.delimiter_chars[0] + text + self.delimiter_chars[1], field.normal_color)
+        else:
+            self.terminal.write(field.row, field.col, text, field.normal_color)
 
     def add_listbox(self, fields, bounds, cell, items, valid, when, name, caption, color):
         field = ListBox(*bounds, cell, items, valid, when, name, caption, listbox_colors(self.terminal, color))

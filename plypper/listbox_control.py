@@ -14,7 +14,7 @@ from .terminal import KEY_CODES, color_attribute, color_text
 HTDROPBUTTON = -4097
 LISTBOX_PROPERTIES = {
     "TOP": "top", "LEFT": "left", "BOTTOM": "bottom", "RIGHT": "right", "CAPTION": "caption",
-    "CAPROW": "cap_row", "CAPCOL": "cap_col", "CARGO": "cargo", "COLORSPEC": "colors",
+    "CAPROW": "cap_row", "CAPCOL": "cap_col", "CARGO": "cargo", "COLORSPEC": "colors", "BITMAP": "bitmap",
     "COLDBOX": "cold_box", "HOTBOX": "hot_box", "FBLOCK": "focus", "SBLOCK": "state",
 }
 
@@ -32,6 +32,7 @@ class ListBoxControl(ControlHandle):
         self.buffer = self.cargo = self.focus = self.state = None
         self.focused = False
         self.caption = self.message = ""
+        self.bitmap = "dropbox.bmu"
         self.saved = None
         self.scroll_bar = None
         self.cold_box = "┌─┐│┘─└│"
@@ -100,6 +101,12 @@ class ListBoxControl(ControlHandle):
                 return
         elif name == "CAPTION" and not isinstance(value, str):
             return
+        elif name == "BITMAP":
+            if not self.drop_down or value is None:
+                return
+            if not isinstance(value, str):
+                self.vm.signal_error("", 1001, [value], subsystem=self.kind)
+                return
         setattr(self, attribute, value)
 
     def item(self, position):

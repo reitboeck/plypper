@@ -755,26 +755,37 @@ class RoutineCompiler:
         else:
             tokens.expect("GET")
 
-        self.warn_getlist(tokens.location, reads=1 if self.dio_dialect else 4)
         binding_name = self.get_binding(tokens)
         if tokens.peek().value in ("CHECKBOX", "PUSHBUTTON"):
+            self.warn_getlist(tokens.location, reads=1 if self.dio_dialect else 4)
             kind = tokens.take()
             self.gui_get(tokens, kind, binding_name, 2)
             return
-        clauses = self.get_clauses(tokens, ("PICTURE", "VALID", "WHEN", "COLOR", "RANGE", "MESSAGE", "CAPTION"))
-        if self.dio_dialect:
-            self.warn_getlist(tokens.location, reads=1)
+        clauses = self.get_clauses(tokens, ("PICTURE", "VALID", "WHEN", "COLOR", "RANGE", "MESSAGE", "CAPTION", "SEND"),
+                                   send_to=("SEND",))
+        reads = 2 if self.dio_dialect else 4
+        if "SEND" in clauses:
+            reads = 3 + sum(clause in clauses for clause in ("MESSAGE", "COLOR"))
+            if "CAPTION" in clauses:
+                reads += 5
+        self.warn_getlist(tokens.location, reads=reads)
         for clause in ("PICTURE", "VALID", "WHEN"):
             self.code.extend(clauses.get(clause, [["CONST", None]]))
-        instruction = ["MAKE_BOUND_GET", binding_name]
         colored = "COLOR" in clauses
         if colored:
-            self.code.extend(clauses["COLOR"])
+            self.extend_expression(clauses["COLOR"])
         has_message = "MESSAGE" in clauses
+        has_caption = "CAPTION" in clauses
+        has_send = "SEND" in clauses
         if has_message:
             self.code.append(["CLOSURE", [], [*clauses["MESSAGE"], ["RETURN"]]])
-        if "CAPTION" in clauses:
+        if has_caption:
             self.code.append(["CLOSURE", [], [*clauses["CAPTION"], ["RETURN"]]])
+        instruction = ["MAKE_BOUND_GET", binding_name]
+        if has_send:
+            self.code.extend(clauses["SEND"])
+            instruction.extend((colored, has_message, has_caption, True))
+        elif has_caption:
             instruction.extend((colored, has_message, True))
         elif has_message:
             instruction.extend((colored, True))
@@ -828,7 +839,7 @@ class RoutineCompiler:
             self.code[binding_start:] = self.reference_code(self.code, binding_start, tokens.location)
         return bound_name or "".join(spell(token) for token in tokens.items[binding_offset:tokens.offset])
 
-    def get_clauses(self, tokens, allowed, *, flags=(), send_to=(), callbacks=()):
+    def get_clauses(self, tokens, allowed, *, flags=(), send_to=(), callbacks=(), pairs=()):
         clauses = {}
         while tokens.peek().kind == "name":
             word = tokens.peek().value
@@ -846,6 +857,13 @@ class RoutineCompiler:
                 clauses[kind] = [self.get_send_block(tokens)]
                 continue
             body = []
+            if kind in pairs:
+                tokens.expect("X")
+                self.expression(tokens, body, self.locals)
+                tokens.expect("Y")
+                self.expression(tokens, body, self.locals)
+                clauses[kind] = [*body, ["ARRAY", 2]]
+                continue
             self.expression(tokens, body, self.locals)
             if kind == "RANGE":
                 tokens.expect(",")
@@ -854,7 +872,7 @@ class RoutineCompiler:
                 clauses["VALID"] = [["CLOSURE", ["<GET>"], check]]
                 continue
             if kind in ("VALID", "WHEN", *callbacks):
-                if not (callbacks and len(body) == 1 and body[0][0] == "CLOSURE"):
+                if not (len(body) == 1 and body[0][0] == "CLOSURE"):
                     body = [["CLOSURE", [], [*body, ["RETURN"]]]]
             clauses[kind] = body
         return clauses
@@ -885,7 +903,7 @@ class RoutineCompiler:
         flags = ("DROPDOWN", "SCROLLBAR")
         send_to = ("SEND", "GUISEND")
         callbacks = ("FOCUS", "STATE")
-        extended = (*flags, *send_to, *callbacks, "MESSAGE")
+        extended = (*flags, *send_to, *callbacks, "MESSAGE", "BITMAP")
         clauses = self.get_clauses(tokens, (*basic, *extended), flags=flags, send_to=send_to, callbacks=callbacks)
         self.warn_getlist(tokens.location, reads=6 + sum(clause in clauses for clause in send_to))
         if any(clause in clauses for clause in extended):
@@ -904,8 +922,13 @@ class RoutineCompiler:
             self.code.append(["CONST", None])
         send_to = ("SEND", "GUISEND")
         callbacks = ("FOCUS", "STATE")
-        clauses = self.get_clauses(tokens, ("CAPTION", "COLOR", "WHEN", "VALID", "STYLE", "MESSAGE", *callbacks, *send_to),
-                                   send_to=send_to, callbacks=callbacks)
+        pairs = ("SIZE", "CAPOFF", "BMPOFF")
+        graphics = {"PUSHBUTTON": ("SIZE", "CAPOFF", "BITMAP", "BMPOFF"), "CHECKBOX": ("BITMAPS",)}.get(kind, ())
+        allowed = ("WHEN", "VALID", "CAPTION", "MESSAGE", "COLOR", *callbacks, "STYLE", *graphics, *send_to)
+        clauses = self.get_clauses(tokens, allowed, send_to=send_to, callbacks=callbacks, pairs=pairs)
+        if graphics:
+            # The DOS command passes the arguments to the control factory in this order.
+            clauses = {key: clauses[key] for key in allowed if key in clauses}
         reads = {"RADIOGROUP": 6, "TBROWSE": 5}.get(kind, 0)
         if kind == "TBROWSE" and "MESSAGE" in clauses:
             reads += 1

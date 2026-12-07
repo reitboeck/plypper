@@ -1,0 +1,25 @@
+bare check|A/{C/CHECK_F.BMU}{C/CHECK_E.BMU}
+bare push|A/{C/}{N/0}{N/0}{N/-1}{N/-1}{N/-1}{N/-1}
+bare list|C/dropbox.bmu
+check options|A/{A/{C/ON.BMP}{C/OFF.BMP}}{L/T}{N/-2049}{C/5B07FB075D072007430F680765076307}
+size X|N/31
+size Y|N/17
+cap X|N/2
+cap Y|N/3
+bitmap|C/ICON.BMP
+bmp X|N/7
+bmp Y|N/9
+push options|A/{C/ICON.BMP}{N/31}{N/17}{N/2}{N/3}{N/7}{N/9}{N/-2049}{N/0}{C/3C07520F75076E073E07200720072007}
+dropdown options|A/{C/DOWN.BMP}{L/T}{N/2}{C/420F650F740F610F200F200F200F200F200F200F200F200F200F200F200F200F1F07}
+plain list option|A/{C/dropbox.bmu}{L/F}{C/B30741076C0770076807610720072007}
+checkbox replacement|A/{A/{C/O.BMP}}{A/{C/O.BMP}}
+button replacement|A/{C/ICON.BMP}{C/ICON.BMP}{N/-5}{N/-5}
+dropdown replacement|A/{C/OTHER.BMP}{C/OTHER.BMP}{C/dropbox.bmu}{C/dropbox.bmu}
+mixed bitmaps|A/{A/{U/}{N/123}{C/LOW.BMP}{C/EXTRA.BMP}}{A/{U/}{N/123}{C/LOW.BMP}{C/EXTRA.BMP}}
+size changes|A/{N/-4}{N/3.5}{N/2.75}{N/-5}
+invalid checkbox bitmaps|A/{C/CHECKBOX}{C/}{N/1001}
+invalid push bitmap|A/{C/PUSHBUTTON}{C/}{N/1001}
+invalid push size|A/{C/PUSHBUTTON}{C/}{N/1001}
+invalid dropdown bitmap|A/{C/LISTBOX}{C/}{N/1001}
+bitmap on plain list|C/dropbox.bmu
+empty bitmap names|A/{C/}{C/}{A/}
