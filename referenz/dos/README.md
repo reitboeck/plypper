@@ -264,6 +264,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 300 · CLIPPER and LLIBG · Bitmap controls in VGA mode](fall300/README.md)
 - [Case 301 · CLIPPER and LLIBG · VGA dithering for 8-bit and 24-bit bitmaps](fall301/README.md)
 - [Case 302 · CLIPPER and LLIBG · Compressed BMPs with RLE4 and RLE8](fall302/README.md)
+- [Case 303 · CLIPPER and LLIBG · GBMPLOAD and GBMPDISP](fall303/README.md)
+- [Case 304 · CLIPPER and LLIBG · GSETCLIP and GPUTPIXEL](fall304/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

@@ -13,4 +13,10 @@
 #define LLG_MODE_LIB_VERSION 9
 #define LLG_MODE_LST_COLOR 10
 #define LLG_MODE_LST_MODE 11
+#define LLG_BMP_X 1
+#define LLG_BMP_Y 2
+#define LLG_MODE_SET -1
+#define LLG_MODE_AND -2
+#define LLG_MODE_OR -3
+#define LLG_MODE_XOR -4
 #endif

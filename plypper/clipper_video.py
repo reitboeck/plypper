@@ -1,8 +1,11 @@
 """CA-Clipper's text and Light Lib VGA display modes."""
 
 from itertools import groupby
+from operator import and_, or_, xor
 
 from . import vga_snapshot
+from .clipper_bitmap import Bitmap
+from .clipper_dither import MATCH_PALETTE, nearest_color
 from .flipper_rom import FONT_16
 from .numeric import NUMERIC_TYPES
 from .terminal import NORMAL
@@ -14,6 +17,9 @@ VGA_MODE = 18
 CELL_WIDTH = 8
 VGA_CELL_HEIGHT = 16
 DISPLAY_MODES = {TEXT_MODE: (25, 80), VGA_MODE: (30, 80)}
+VGA_BOUNDS = (0, 0, DISPLAY_MODES[VGA_MODE][1] * CELL_WIDTH - 1,
+              DISPLAY_MODES[VGA_MODE][0] * VGA_CELL_HEIGHT - 1)
+PIXEL_OPERATIONS = (lambda _old, color: color, and_, or_, xor)
 
 
 class VGATextRaster:
@@ -23,9 +29,10 @@ class VGATextRaster:
         self.terminal = terminal
         self.screen = screen
         self.scrolls = 0
+        self.clip = VGA_BOUNDS
         self.rows = [("", b"")] * DISPLAY_MODES[VGA_MODE][0]
 
-    def paint(self, row, col, text, attribute):
+    def paint(self, row, col, text, attribute, *, clip_pixels=False):
         rows, columns = DISPLAY_MODES[VGA_MODE]
         if not 0 <= row < rows or col >= columns:
             return
@@ -33,7 +40,7 @@ class VGATextRaster:
             text, col = text[-col:], 0
         text = text[:columns - col]
         foreground, background = attribute & 15, (attribute >> 4) & 7
-        self.text(col * CELL_WIDTH, row * VGA_CELL_HEIGHT, text, foreground, background)
+        self.text(col * CELL_WIDTH, row * VGA_CELL_HEIGHT, text, foreground, background, clip_pixels=clip_pixels)
         previous, colors = self.rows[row]
         end = col + len(text)
         self.rows[row] = (
@@ -53,13 +60,14 @@ class VGATextRaster:
             for (dirty, attribute), group in groupby(zip(changed, colors)):
                 count = sum(1 for _ in group)
                 if dirty:
-                    self.paint(row, column, line[column:column + count], attribute)
+                    self.paint(row, column, line[column:column + count], attribute, clip_pixels=force)
                 column += count
 
-    def scanline(self, x, y, colors, transparent=b""):
+    def scanline(self, x, y, colors, transparent=b"", *, clip_pixels=False):
         pixels, width, height = self.screen.pixels, self.screen.width, self.screen.height
-        left, right = max(0, x), min(width, x + len(colors))
-        if 0 <= y < height and left < right:
+        clip_left, top, clip_right, bottom = self.clip if clip_pixels else VGA_BOUNDS
+        left, right = max(0, x, clip_left), min(width, x + len(colors), clip_right + 1)
+        if max(0, top) <= y <= min(height - 1, bottom) and left < right:
             target = slice(y * width + left, y * width + right)
             source = slice(left - x, right - x)
             line = colors[source]
@@ -72,22 +80,28 @@ class VGATextRaster:
     def fill(self, x, y, width, height, color):
         colors = bytes((color,)) * max(0, min(self.screen.width, x + width) - max(x, 0))
         for line in range(max(y, 0), min(y + height, self.screen.height)):
-            self.scanline(max(x, 0), line, colors)
+            self.scanline(max(x, 0), line, colors, clip_pixels=True)
 
     def bitmap(self, x, y, bitmap):
         for row in range(max(0, -y), min(bitmap.height, self.screen.height - y)):
             start = row * bitmap.width
             end = start + bitmap.width
-            self.scanline(x, y + row, bitmap.pixels[start:end], bitmap.transparent[start:end])
+            self.scanline(x, y + row, bitmap.pixels[start:end], bitmap.transparent[start:end], clip_pixels=True)
 
-    def text(self, x, y, text, foreground, background=None):
+    def text(self, x, y, text, foreground, background=None, *, clip_pixels=False):
         pixels, width = self.screen.pixels, self.screen.width
+        clip_left, clip_top, clip_right, clip_bottom = self.clip
+        if clip_left > clip_right or max(y, clip_top) > min(y + VGA_CELL_HEIGHT - 1, clip_bottom):
+            return
         for column, char in enumerate(text.encode("cp437", errors="replace")):
             start = char * VGA_CELL_HEIGHT
             left = x + column * CELL_WIDTH
+            if max(left, clip_left) > min(left + CELL_WIDTH - 1, clip_right):
+                continue
             for line, bits in enumerate(FONT_16[start:start + VGA_CELL_HEIGHT], y):
                 if background is not None:
-                    self.scanline(left, line, bytes(foreground if bits & mask else background for mask in PIXEL_BITS))
+                    colors = bytes(foreground if bits & mask else background for mask in PIXEL_BITS)
+                    self.scanline(left, line, colors, clip_pixels=clip_pixels)
                 elif 0 <= line < self.screen.height:
                     for col, mask in enumerate(PIXEL_BITS, left):
                         if bits & mask and 0 <= col < width:
@@ -114,6 +128,8 @@ class ClipperVideo:
         self.terminal = terminal
         self.setting = TEXT_MODE
         self.color_count = 1
+        self.clip = VGA_BOUNDS
+        self.draw_mode = -256
 
     @property
     def surface(self):
@@ -142,6 +158,7 @@ class ClipperVideo:
             terminal.end_display()
         if surface is not None:
             self.color_count = 16
+            self.clip = surface.driver.clip
 
     def set_option(self, value=None):
         previous = self.setting
@@ -159,9 +176,9 @@ class ClipperVideo:
         rows, cols = terminal.physical_mode
         text_height = terminal.video.height
         mode = VGA_MODE if self.surface is not None else TEXT_MODE
-        # Light Lib reports its version and initial drawing state in the last three entries.
+        # Light Lib reports its version and drawing state in the last three entries.
         result = [rows, cols, rows * text_height, cols * CELL_WIDTH, text_height, CELL_WIDTH,
-                  self.color_count, mode, 422, 7, -256]
+                  self.color_count, mode, 422, 7, self.draw_mode]
         if type(value) in NUMERIC_TYPES and int(value) in DISPLAY_MODES:
             self.switch(int(value))
         return result
@@ -175,6 +192,49 @@ class ClipperVideo:
         if 0 <= x < surface.width and 0 <= y < surface.height:
             return surface.pixels[y * surface.width + x]
         return 0
+
+    def set_clip(self, *coordinates):
+        previous = list(self.clip)
+        if len(coordinates) >= 4 and all(type(value) in NUMERIC_TYPES for value in coordinates[:4]):
+            self.clip = tuple(int(value) for value in coordinates[:4])
+            surface = self.surface
+            if surface is not None:
+                surface.driver.clip = self.clip
+        return previous
+
+    def display_bitmap(self, handle=None, x=None, y=None, *_):
+        surface = self.surface
+        if surface is None or not isinstance(handle, list) or len(handle) < 3 or not isinstance(handle[2], Bitmap):
+            return
+        x = abs(int(x)) if type(x) in NUMERIC_TYPES else 0
+        y = abs(int(y)) if type(y) in NUMERIC_TYPES else 0
+        surface.driver.bitmap(x, y, handle[2])
+        self.terminal.render_graphics()
+
+    def put_pixel(self, x=None, y=None, color=None, *mode):
+        if mode:
+            value = int(mode[0]) if type(mode[0]) in NUMERIC_TYPES else 0
+            self.draw_mode = value % 256 - 256
+        surface = self.surface
+        if surface is None or type(color) not in NUMERIC_TYPES:
+            return
+        color = int(color) & 0xFFFFFFFF
+        if color == 0xFFFFFFFF:
+            return
+        x = int(x) if type(x) in NUMERIC_TYPES else 0
+        y = int(y) if type(y) in NUMERIC_TYPES else 0
+        left, top, right, bottom = self.clip
+        if not (max(0, left) <= x <= min(surface.width - 1, right)
+                and max(0, top) <= y <= min(surface.height - 1, bottom)):
+            return
+        if color & 0x80000000:
+            rgb = tuple((color >> shift) & 255 for shift in (0, 8, 16))
+            color = nearest_color(rgb, MATCH_PALETTE)
+        index = y * surface.width + x
+        # The VGA raster operation uses the low two bits of Light Lib's internal mode.
+        operation = PIXEL_OPERATIONS[(-1 - self.draw_mode) & 3]
+        surface.pixels[index] = operation(surface.pixels[index], color & 15)
+        self.terminal.render_graphics()
 
     def rectangle(self, top=None, left=None, bottom=None, right=None):
         rows, cols = DISPLAY_MODES[VGA_MODE]

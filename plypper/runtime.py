@@ -22,6 +22,7 @@ from .clipper_mouse import (CLIPPER_MOUSE_FUNCTIONS, HTCELL, HTCLIENT, LEFT_CLIC
                             MOUSE_SELECTION_KEYS, RIGHT_DOUBLE_CLICK, ClipperMouse)
 from .clipper_output import alert, device_output, device_picture, device_position, display_at, display_output, standard_output
 from .clipper_tools import SEARCH_FUNCTIONS, TOOLS_FUNCTIONS, TOOLS_REFERENCE_ARGUMENTS, Search, TokenEnvironment, char_arg, ct53_hex_bytes
+from .clipper_bitmap import gbmp_load
 from .clipper_video import ClipperVideo
 from .classy import (SCALAR_CLASSES, ClassDefinition, ClassInstance, ClassScopeError, ClassSymbol, SuperReceiver,
                      UnknownMessage, check_visibility, class_receiver, has_visibility, variable_slot, variable_storage)
@@ -3592,6 +3593,10 @@ BUILTINS = {
     "_PLYPPER_DIR": Runtime.list_directory,
     "_PLYPPER_RUN": Runtime.run_host_command,
     "GMODE": lambda vm, *args: vm.clipper_video.mode_info(args[0] if args else None),
+    "GBMPLOAD": gbmp_load,
+    "GBMPDISP": lambda vm, *args: vm.clipper_video.display_bitmap(*args),
+    "GSETCLIP": lambda vm, *args: vm.clipper_video.set_clip(*args),
+    "GPUTPIXEL": lambda vm, *args: vm.clipper_video.put_pixel(*args),
     "GGETPIXEL": lambda vm, *args: vm.clipper_video.pixel(*args[:2]),
     "READKILL": lambda vm, *values: vm.form.kill_read(*values),
     "__KILLREAD": lambda vm, *_: vm.form.request_read_stop(),

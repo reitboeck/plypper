@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from struct import unpack_from
 
 from .clipper_dither import dither_rows
-from .storage import data_path
+from .storage import FilePaths, data_path
 from .terminal import VGA_PALETTE
 
 
@@ -23,6 +23,32 @@ class Bitmap:
     transparent: bytes = b""
 
 
+# A neutral stand-in for the 16-pixel image supplied when a program omits the filename.
+DEFAULT_BITMAP = Bitmap(16, 16, bytes(16) + (b"\0" + b"\x01" * 14 + b"\0") * 14 + bytes(16))
+
+
+def gbmp_load(vm, name=None, *_):
+    if not isinstance(name, str):
+        bitmap = DEFAULT_BITMAP
+    else:
+        bitmap = named_bitmap(vm.program_path, name)
+    return [bitmap.width, bitmap.height, bitmap] if bitmap is not None else None
+
+
+def named_bitmap(program, name):
+    if "\0" in name:
+        return None
+    local_name = name.replace("\\", "/")
+    if local_name.startswith("./"):
+        local_name = local_name[2:]
+    if not any(char in local_name for char in ":/"):
+        return bitmap_resource(program, local_name)
+    try:
+        return decode_bitmap(FilePaths.native(name).read_bytes())
+    except (OSError, ValueError):
+        return None
+
+
 def bitmap_resource(program, name):
     if not isinstance(name, str) or not name or any(ch in name for ch in ":/\\\0"):
         return None
@@ -33,6 +59,10 @@ def bitmap_resource(program, name):
             data = data_path(program.parent / name, "").read_bytes()
     except (OSError, ValueError):
         return None
+    return decode_bitmap(data)
+
+
+def decode_bitmap(data):
     return read_icon(data) if data.startswith(b"\0\0\1\0") else read_bitmap(data)
 
 

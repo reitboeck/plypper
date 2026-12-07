@@ -156,6 +156,8 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `SETMODE(nRows, nColumns)` | Sets the text grid. |
 | `GMODE([nMode])` | Returns the previous Light Lib driver information and can switch the active mode. [Case 298](../../referenz/dos/fall298/README.md) |
 | `GGETPIXEL([nX, nY])` | Reads the color index of a pixel in the VGA raster. [Case 297](../../referenz/dos/fall297/README.md) |
+| `GBMPLOAD([cFile])`, `GBMPDISP(aImage[, nX, nY])` | Load a bitmap array with dimensions and draw the image in the VGA raster. [Case 303](../../referenz/dos/fall303/README.md) |
+| `GSETCLIP([nLeft, nTop, nRight, nBottom])`, `GPUTPIXEL(nX, nY[, nColor, nMode])` | Set the clipping bounds and draw with SET, AND, OR, or XOR. [Case 304](../../referenz/dos/fall304/README.md) |
 | `SETCOLOR([cColor])`, `SETCURSOR([nShape])` | Return the previous color or cursor shape and set the new value if supplied. |
 | `COLORSELECT(nIndex)`, `ISDEFCOLOR()`, `SETBLINK([lBlink])` | Select a palette entry, check the startup palette, and switch between blinking and bright backgrounds. [DOS comparison](../../referenz/dos/fall245/README.md) |
 | `DISPBEGIN()`, `DISPCOUNT()`, `DISPEND()` | Buffer display updates and track nested display contexts. [DOS comparison](../../referenz/dos/fall245/README.md) |

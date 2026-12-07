@@ -1,9 +1,13 @@
 """Presentation of the native Clipper VGA raster through the IDE protocol."""
 
 from base64 import b64decode
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
-from plypper.clipper_bitmap import Bitmap
+from plypper.arrays import clone_array
+from plypper.clipper_bitmap import Bitmap, gbmp_load
 from plypper.clipper_video import ClipperVideo
 from plypper.text_panel import TextPanelTerminal
 
@@ -58,3 +62,28 @@ class ClipperVideoTest(unittest.TestCase):
         panel.refresh_display()
         shown = b64decode(frames[-1]["graphics"]["pixels"])
         self.assertEqual(shown[66 * 640 + 49:66 * 640 + 52], b"\x04\x01\x0c")
+
+    def test_loaded_bitmap_is_reusable_after_cloning_and_removing_the_file(self):
+        fixture = Path(__file__).resolve().parents[1] / "referenz/dos/fall300/OFF.BMP"
+        panel = TextPanelTerminal((25, 80), lambda: None, lambda frame: None)
+        video = ClipperVideo(panel)
+        with TemporaryDirectory() as work:
+            folder = Path(work)
+            bitmap_path = folder / "OFF.BMP"
+            bitmap_path.write_bytes(fixture.read_bytes())
+            vm = SimpleNamespace(program_path=folder / "test.ply")
+            handle = clone_array(vm, gbmp_load(vm, "off.bmp"))
+            self.assertEqual(handle[:2], [8, 8])
+            bitmap_path.unlink()
+            self.assertIsNone(gbmp_load(vm, "off.bmp"))
+            video.display_bitmap(handle, 20, 50)
+            self.assertIsNone(video.surface)
+
+        video.set_option(18)
+        video.set_clip(21, 51, 24, 55)
+        video.display_bitmap(handle, 20, 50)
+        panel.refresh_display()
+        self.assertEqual(video.pixel(20, 51), 0)
+        self.assertEqual(video.pixel(21, 51), 1)
+        self.assertEqual(video.pixel(24, 55), 14)
+        self.assertEqual(video.pixel(25, 55), 0)
