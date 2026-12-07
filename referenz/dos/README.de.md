@@ -262,6 +262,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 298 · CLIPPER und LLIBG · GMODE und die Einstellung SET VIDEOMODE](fall298/README.de.md)
 - [Fall 299 · CLIPPER und LLIBG · VGA-Bildschirmkopien mit SAVESCREEN()](fall299/README.de.md)
 - [Fall 300 · CLIPPER und LLIBG · Bitmap-Steuerelemente im VGA-Modus](fall300/README.de.md)
+- [Fall 301 · CLIPPER und LLIBG · VGA-Dithering für 8- und 24-Bit-Bitmaps](fall301/README.de.md)
+- [Fall 302 · CLIPPER und LLIBG · Komprimierte BMPs mit RLE4 und RLE8](fall302/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

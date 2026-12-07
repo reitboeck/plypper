@@ -60,7 +60,7 @@ SOURCES = {
     "fall277": (), "fall278": (), "fall279": (), "fall280": (), "fall281": (), "fall282": (),
     "fall283": (), "fall284": (), "fall285": (), "fall286": (),
     "fall287": (), "fall288": (), "fall289": (), "fall290": (), "fall291": (), "fall292": (), "fall293": (), "fall294": (), "fall295": (), "fall296": (), "fall297": (), "fall298": (),
-    "fall299": (), "fall300": (),
+    "fall299": (), "fall300": (), "fall301": (), "fall302": (),
 }
 DIO_SOURCE_CASES = ("fall166", "fall167", "fall170", "fall172", "fall173", "fall176", "fall177",
                     "fall181", "fall183", "fall184", "fall185", "fall186", "fall187")
@@ -98,7 +98,7 @@ TIMED_CONSOLE_KEYS = {
 }
 PANEL_CASES = dict.fromkeys(
     ("fall125", "fall126", "fall127", "fall128", "fall129", "fall131", "fall133", "fall134", "fall135",
-     "fall297", "fall298", "fall299", "fall300"),
+     "fall297", "fall298", "fall299", "fall300", "fall301", "fall302"),
     "graphics",
 )
 PANEL_CASES["fall254"] = "text"
@@ -123,11 +123,14 @@ TABLES = {
     "fall104": ("MAIN.DBF", "TOTALS.DBF", "JOINED.DBF"), "fall106": ("NOTES.DBF",), "fall111": ("T.DBF",),
 }
 INPUT_FILES = {
+    "fall301": ("PAL8.BMP", "RGB24.BMP", "SHORT8.BMP"),
+    "fall302": ("RAW4.BMP", "RLE4.BMP", "RAW8.BMP", "RLE8.BMP"),
     "fall300": ("ON.BMP", "OFF.BMP", "CHECK.BML", "ICON.ICO"),
     "fall112": ("TEST.FRM", "TEST.LBL"), "fall127": ("TESTFONT.@",),
     "fall131": ("FROMDOS.CAD", "FROMHOST.CAD"),
 }
 OUTPUT_FILES = {
+    "fall301": ("PAL.BIN", "RGB.BIN", "SHORT.BIN"),
     "fall299": ("PART.BIN", "SINGLE.BIN", "FULL.BIN"),
     "fall253": ("PAYLOAD.BIN",),
     "fall246": ("OTHER.TXT",), "fall247": ("PRINT.PRN",),

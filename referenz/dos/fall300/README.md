@@ -4,7 +4,7 @@ The comparison reads CheckBox, PushButton, and drop-down ListBox pixels with `GG
 
 `ON.BMP`, `OFF.BMP`, `ICON.ICO`, and `CHECK.BML` are synthetic fixtures. Plypper loads resources from the same-named BML file and from the program directory with case-insensitive lookup. In the tested DOS setup, the `ON.BMP` entry in `CHECK.BML` takes precedence over the separate file of the same name.
 
-The byte-for-byte comparison covers uncompressed 4-bit bitmaps and the displayed 4-bit icon. Plypper maps 8-bit bitmaps to the VGA palette. DOS dithering, 24-bit bitmaps, and compressed bitmaps remain open.
+This case checks uncompressed 4-bit bitmaps and the displayed 4-bit icon byte for byte. The follow-up cases check 8-bit and 24-bit bitmap dithering, RLE4, and RLE8. [Case 301](../fall301/README.md) · [Case 302](../fall302/README.md)
 
 ```sh
 python3 referenz/programm.py fall300

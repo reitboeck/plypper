@@ -4,7 +4,7 @@ Der Vergleich liest die Pixel von Checkbox, Pushbutton und Dropdown-Listbox mit 
 
 `ON.BMP`, `OFF.BMP`, `ICON.ICO` und `CHECK.BML` sind eigens erzeugte Testdateien. Plypper lädt Ressourcen aus der gleichnamigen BML-Datei und aus dem Programmverzeichnis, jeweils ohne Beachtung der Groß- und Kleinschreibung. Bei `ON.BMP` wählt der geprüfte DOS-Aufbau den gleichnamigen Eintrag aus `CHECK.BML`.
 
-Bytegenau geprüft sind unkomprimierte 4-Bit-Bitmaps und die dargestellte 4-Bit-ICO-Datei. Plypper bildet 8-Bit-Bitmaps auf die VGA-Palette ab. DOS-Dithering, 24-Bit- und komprimierte Bitmaps sind noch offen.
+Der Vergleich hier deckt unkomprimierte 4-Bit-Bitmaps und die dargestellte 4-Bit-ICO-Datei bytegenau ab. Die Folgetests prüfen das Dithering für 8- und 24-Bit-Bitmaps sowie RLE4 und RLE8. [Fall 301](../fall301/README.de.md) · [Fall 302](../fall302/README.de.md)
 
 ```sh
 python3 referenz/programm.py fall300

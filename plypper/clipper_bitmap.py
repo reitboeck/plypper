@@ -1,13 +1,18 @@
-"""Load indexed Windows bitmaps used by CA-Clipper graphic controls."""
+"""Load Windows bitmaps and icons used by CA-Clipper graphic controls."""
 
 from dataclasses import dataclass
 from struct import unpack_from
 
+from .clipper_dither import dither_rows
 from .storage import data_path
 from .terminal import VGA_PALETTE
 
 
 VGA_RGB = tuple(bytes.fromhex(color[1:]) for color in VGA_PALETTE)
+NIBBLES = tuple(bytes((value >> 4, value & 15)) for value in range(256))
+BI_RGB, BI_RLE8, BI_RLE4 = 0, 1, 2
+RLE_DEPTH = {BI_RLE8: 8, BI_RLE4: 4}
+MAX_RLE_PIXELS = 4096 * 4096
 
 
 @dataclass(frozen=True)
@@ -66,34 +71,53 @@ def read_dib(data, offset=None, *, icon=False):
     if len(data) < 40:
         return None
     header, width, height, planes, depth, compression = unpack_from("<IiiHHI", data)
-    if header < 40 or width <= 0 or height == 0 or planes != 1 or depth not in (4, 8) or compression:
+    if header < 40 or width <= 0 or height == 0 or planes != 1 or depth not in (4, 8, 24):
+        return None
+    if compression != BI_RGB and (height < 0 or RLE_DEPTH.get(compression) != depth):
         return None
     if icon:
-        if width % 16 or height <= 0 or height % 32 or depth != 4:
+        if width % 16 or height <= 0 or height % 32 or depth != 4 or compression != BI_RGB:
             return None
         height //= 2
-    count = unpack_from("<I", data, 32)[0] or 1 << depth
+    colors_used = unpack_from("<I", data, 32)[0]
+    count = (colors_used or 1 << depth) if depth <= 8 else colors_used
     if offset is None:
         offset = header + count * 4
+    if (depth <= 8 and count > 1 << depth) or not header + count * 4 <= offset <= len(data):
+        return None
     stride = ((width * depth + 31) // 32) * 4
     end = offset + stride * abs(height)
-    if count > 1 << depth or header + count * 4 > offset or end > len(data):
-        return None
-    palette = []
-    for pos in range(header, header + count * 4, 4):
-        b, g, r = data[pos:pos + 3]
-        palette.append(min(range(16), key=lambda index: sum(
-            (value - component) ** 2 for value, component in zip((r, g, b), VGA_RGB[index])
-        )))
-    palette.extend([0] * ((1 << depth) - count))
-    scanlines = range(abs(height) - 1, -1, -1) if height > 0 else range(-height)
-    pixels = bytearray()
-    for row in scanlines:
-        line = data[offset + row * stride:offset + (row + 1) * stride]
-        for x in range(width):
-            bit = x * depth
-            index = (line[bit // 8] >> (8 - depth - bit % 8)) & ((1 << depth) - 1)
-            pixels.append(palette[index])
+    order = range(abs(height) - 1, -1, -1) if height > 0 else range(-height)
+    if compression == BI_RGB:
+        if end > len(data):
+            return None
+        packed_width = (width * depth + 7) // 8
+        rows = (data[offset + row * stride:offset + row * stride + packed_width] for row in order)
+        if depth == 4:
+            rows = (b"".join(NIBBLES[value] for value in line)[:width] for line in rows)
+    else:
+        size = unpack_from("<I", data, 20)[0]
+        if size and offset + size > len(data):
+            return None
+        encoded = data[offset:offset + size] if size else data[offset:]
+        decoded = decode_rle(encoded, width, height, depth)
+        if decoded is None:
+            return None
+        rows = (decoded[row * width:(row + 1) * width] for row in order)
+
+    if depth == 24:
+        pixels = dither_rows(rows, width, stride)
+    else:
+        palette = [(data[pos + 2], data[pos + 1], data[pos]) for pos in range(header, header + count * 4, 4)]
+        palette.extend([(0, 0, 0)] * ((1 << depth) - count))
+        if depth == 8:
+            pixels = dither_rows(rows, width, stride, palette)
+        else:
+            mapping = bytes(min(range(16), key=lambda index: sum(
+                (value - component) ** 2 for value, component in zip(color, VGA_RGB[index])
+            )) for color in palette)
+            pixels = b"".join(bytes(mapping[index] for index in line) for line in rows)
+
     transparent = b""
     if icon:
         # Light Lib reads successive width/8 mask bytes, including on 16-pixel icons.
@@ -101,5 +125,49 @@ def read_dib(data, offset=None, *, icon=False):
         if end + mask_width * height > len(data):
             return None
         transparent = bytes(bool(data[end + row * mask_width + x // 8] & (128 >> (x % 8)))
-                            for row in scanlines for x in range(width))
-    return Bitmap(width, abs(height), bytes(pixels), transparent)
+                            for row in order for x in range(width))
+    return Bitmap(width, abs(height), pixels, transparent)
+
+
+def decode_rle(data, width, height, depth):
+    # A delta can skip most of the raster, so the file length cannot bound this allocation.
+    if width * height > MAX_RLE_PIXELS:
+        return None
+    pixels = bytearray(width * height)
+    offset = x = y = 0
+    while offset + 2 <= len(data):
+        count, value = data[offset:offset + 2]
+        offset += 2
+        if count:
+            pattern = NIBBLES[value] if depth == 4 else bytes((value,))
+            run = (pattern * ((count + len(pattern) - 1) // len(pattern)))[:count]
+        elif value == 0:
+            x, y = 0, y + 1
+            if y > height:
+                return None
+            continue
+        elif value == 1:
+            return pixels
+        elif value == 2:
+            if offset + 2 > len(data):
+                return None
+            x, y = x + data[offset], y + data[offset + 1]
+            offset += 2
+            if x > width or y >= height:
+                return None
+            continue
+        else:
+            count = value
+            length = (count + 1) // 2 if depth == 4 else count
+            end = offset + length + (length & 1)
+            if end > len(data):
+                return None
+            literal = data[offset:offset + length]
+            offset = end
+            run = b"".join(NIBBLES[byte] for byte in literal)[:count] if depth == 4 else literal
+        if y >= height or x + count > width:
+            return None
+        start = y * width + x
+        pixels[start:start + count] = run
+        x += count
+    return None
