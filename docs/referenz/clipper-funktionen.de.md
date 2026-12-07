@@ -153,7 +153,9 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `ISCOLOR()`, `NOSNOW([lAktiv])` | Prüfen den Farbmodus bzw. lesen oder ändern den Schalter für die CGA-Schneeunterdrückung. [DOS-Vergleich](../../referenz/dos/fall249/README.de.md) |
 | `PROW()`, `PCOL()` | Geben die aktuelle Druckerzeile und -spalte zurück. Die Spalte enthält den Druckrand. [DOS-Vergleich](../../referenz/dos/fall247/README.de.md) |
 | `ALERT(cMeldung [, aOptionen [, cFarbe]])` | Zeigt einen Textdialog und gibt die bei 1 beginnende Optionsnummer zurück. Esc ergibt 0. Für leere Meldungen oder Werte ohne Zeichentyp lautet die Rückgabe `NIL`. [DOS-Vergleich](../../referenz/dos/fall248/README.de.md) |
-| `SETMODE(nZeilen, nSpalten)`, `GMODE([nModus])` | Setzen das Textformat bzw. lesen oder wechseln den logischen Videomodus im Hostprofil. |
+| `SETMODE(nZeilen, nSpalten)` | Setzt das Textformat. |
+| `GMODE([nModus])` | Liefert die bisherige Light-Lib-Treiberinformation und kann den aktiven Modus wechseln. [Fall 298](../../referenz/dos/fall298/README.de.md) |
+| `GGETPIXEL([nX, nY])` | Liest den Farbindex eines Pixels im VGA-Raster. [Fall 297](../../referenz/dos/fall297/README.de.md) |
 | `SETCOLOR([cFarbe])`, `SETCURSOR([nForm])` | Lesen die bisherige Farbe bzw. Cursorform und setzen bei Übergabe den neuen Wert. |
 | `COLORSELECT(nIndex)`, `ISDEFCOLOR()`, `SETBLINK([lBlinken])` | Wählen einen Farbeintrag, prüfen die Startpalette und schalten zwischen Blinken und heller Hintergrundfarbe um. [DOS-Vergleich](../../referenz/dos/fall245/README.de.md) |
 | `DISPBEGIN()`, `DISPCOUNT()`, `DISPEND()` | Puffern Anzeigeaktualisierungen und verwalten die Verschachtelung. [DOS-Vergleich](../../referenz/dos/fall245/README.de.md) |

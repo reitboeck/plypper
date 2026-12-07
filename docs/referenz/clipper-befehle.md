@@ -136,7 +136,7 @@ Common scope clauses are `ALL`, `REST`, `NEXT n`, `RECORD n`, `FOR`, and `WHILE`
 | `SET KEY nKey TO [Procedure]` | Binds a procedure to a key code or removes the binding. |
 | `SET MESSAGE TO [nRow [CENTER]]` | Sets the row for menu messages and optionally centers them. |
 | `SET TYPEAHEAD TO [nSize]` | Sets the keyboard buffer size. The default is 50. |
-| `SET VIDEOMODE TO 3/18` | Switches between text and the VGA graphics surface in the IDE text panel. |
+| `SET VIDEOMODE TO 3/18` | Switches the IDE text panel between 25 × 80 text cells and a 640 × 480 VGA raster with 30 × 80 character cells. [Case 297](../../referenz/dos/fall297/README.md) |
 | `SET WRAP ON/OFF` | Allows navigation to wrap at the end of a menu. |
 
 [Text display](../textbildschirm.md) · [Forms and input](../../referenz/dos/fall03/README.md) · [Additional GET controls](../../referenz/dos/fall93/README.md)

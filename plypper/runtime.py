@@ -22,6 +22,7 @@ from .clipper_mouse import (CLIPPER_MOUSE_FUNCTIONS, HTCELL, HTCLIENT, LEFT_CLIC
                             MOUSE_SELECTION_KEYS, RIGHT_DOUBLE_CLICK, ClipperMouse)
 from .clipper_output import alert, device_output, device_picture, device_position, display_at, display_output, standard_output
 from .clipper_tools import SEARCH_FUNCTIONS, TOOLS_FUNCTIONS, TOOLS_REFERENCE_ARGUMENTS, Search, TokenEnvironment, char_arg, ct53_hex_bytes
+from .clipper_video import ClipperVideo
 from .classy import (SCALAR_CLASSES, ClassDefinition, ClassInstance, ClassScopeError, ClassSymbol, SuperReceiver,
                      UnknownMessage, check_visibility, class_receiver, has_visibility, variable_slot, variable_storage)
 from .compiler import FORMAT, FORMAT_VERSION, compile_macro, macro_tokens
@@ -40,7 +41,7 @@ from .forms import (GE_ENTER, GE_ESCAPE, GE_MOUSEHIT, GE_NOEXIT, GE_SHORTCUT, GE
 from .get_controls import (CAPTION_SHORTCUTS, PUSHBUTTON_PIXELS, ButtonControl, ControlHandle, GetControl,
                            RadioButton, button_control, caption_shortcut, radio_button)
 from .listbox_control import ListBoxControl, listbox_control
-from .flipper import BIOS_MODE, FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper, GraphicsScreen
+from .flipper import FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper
 from .memo import MemoText, character_value
 from .memoedit import memoedit
 from .memfile import decode_mem, encode_mem
@@ -393,7 +394,7 @@ class Runtime:
         self.basecls_mouse = BaseMouse() if self.library_profile == "basecls" else None
         if self.basecls_mouse is not None and program.get("basecls_mouse"):
             enable_driver(self)
-        self.video_surface = None
+        self.clipper_video = ClipperVideo(self.terminal)
         self.flipper = None
         self.keys = self.terminal.tools_keyboard
         self.keys.call_trap = self.invoke
@@ -1561,7 +1562,7 @@ class Runtime:
                 self.event_mask = int(value) & 159
             return previous
         if option == 40:
-            return self.video_mode(value)
+            return self.clipper_video.set_option(value)
         if option == 42:
             return self.work_areas.set_memo_extension(value)
         if option in (19, 22):
@@ -1740,19 +1741,6 @@ class Runtime:
 
     def setmode(self, rows, columns):
         return self.terminal.set_mode(rows, columns)
-
-    def video_mode(self, mode=None):
-        screen = self.terminal
-        previous = BIOS_MODE if screen.graphics is not None else 3
-        if mode == 3:
-            screen.set_graphics(None)
-        elif mode == BIOS_MODE:
-            if self.video_surface is None:
-                self.video_surface = GraphicsScreen(mouse_enabled=True, show_text=True)
-            screen.set_graphics(self.video_surface)
-        elif mode is not None:
-            raise RuntimeFault("SET VIDEOMODE supports text mode 3 and graphics mode 18")
-        return previous
 
     def center(self, text, width=None, fill=" ", both=False):
         if type(width) is not int:
@@ -3587,7 +3575,8 @@ BUILTINS = {
     "_PLYPPER_INPUT": lambda vm, prompt: vm.accept_line(prompt, mode=3),
     "_PLYPPER_DIR": Runtime.list_directory,
     "_PLYPPER_RUN": Runtime.run_host_command,
-    "GMODE": Runtime.video_mode,
+    "GMODE": lambda vm, *args: vm.clipper_video.mode_info(args[0] if args else None),
+    "GGETPIXEL": lambda vm, *args: vm.clipper_video.pixel(*args[:2]),
     "READKILL": lambda vm, *values: vm.form.kill_read(*values),
     "__KILLREAD": lambda vm, *_: vm.form.request_read_stop(),
     "RADIOBUTTO": radio_button,

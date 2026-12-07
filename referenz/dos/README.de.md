@@ -258,6 +258,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 294 · CLIPPER · SEND und GUISEND bei einem TBrowse-GET](fall294/README.de.md)
 - [Fall 295 · CLIPPER · SEND bei einem Text-GET](fall295/README.de.md)
 - [Fall 296 · CLIPPER · Bitmap- und Pixelklauseln von GUI-GETs im Textmodus](fall296/README.de.md)
+- [Fall 297 · CLIPPER und LLIBG · Wechsel zwischen Text und VGA](fall297/README.de.md)
+- [Fall 298 · CLIPPER und LLIBG · GMODE und die Einstellung SET VIDEOMODE](fall298/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

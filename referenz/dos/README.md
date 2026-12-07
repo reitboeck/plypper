@@ -258,6 +258,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 294 · CLIPPER · SEND and GUISEND on a TBrowse GET](fall294/README.md)
 - [Case 295 · CLIPPER · SEND on a text GET](fall295/README.md)
 - [Case 296 · CLIPPER · Bitmap and pixel options on text-mode GUI GETs](fall296/README.md)
+- [Case 297 · CLIPPER and LLIBG · Switching between text and VGA](fall297/README.md)
+- [Case 298 · CLIPPER and LLIBG · GMODE and the SET VIDEOMODE setting](fall298/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

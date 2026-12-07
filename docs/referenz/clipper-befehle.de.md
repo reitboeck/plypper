@@ -136,7 +136,7 @@ Häufige Auswahlklauseln sind `ALL`, `REST`, `NEXT n`, `RECORD n`, `FOR` und `WH
 | `SET KEY nTaste TO [Prozedur]` | Bindet eine Prozedur an einen Tastencode oder entfernt die Belegung. |
 | `SET MESSAGE TO [nZeile [CENTER]]` | Legt die Hinweiszeile eines Menüs und ihre optionale Zentrierung fest. |
 | `SET TYPEAHEAD TO [nGroesse]` | Setzt die Größe des Tastaturpuffers. Ohne Wert gilt 50. |
-| `SET VIDEOMODE TO 3/18` | Schaltet im IDE-Textpanel zwischen Text und VGA-Grafikfläche um. |
+| `SET VIDEOMODE TO 3/18` | Schaltet im IDE-Textpanel zwischen 25 × 80 Textzellen und 640 × 480 VGA-Pixeln mit 30 × 80 Zeichen um. [Fall 297](../../referenz/dos/fall297/README.de.md) |
 | `SET WRAP ON/OFF` | Erlaubt den Umlauf am Ende der Menüauswahl. |
 
 [Textbildschirm](../textbildschirm.de.md) · [Masken und Eingabe](../../referenz/dos/fall03/README.de.md) · [Erweiterte GET-Steuerelemente](../../referenz/dos/fall93/README.de.md)

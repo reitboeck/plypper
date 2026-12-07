@@ -200,14 +200,15 @@ class Terminal:
 
     def set_graphics(self, screen):
         if screen is not None:
-            raise ValueError("Flipper graphics require the IDE or --text-panel")
+            raise ValueError("Graphics require the IDE or --text-panel")
 
     def render_graphics(self):
         pass
 
-    def reset_cells(self):
+    def reset_cells(self, attribute=None):
+        attribute = self.standard if attribute is None else attribute
         self.rows = [" " * self.column_count for _ in range(self.row_count)]
-        self.attributes = [bytearray([self.standard]) * self.column_count for _ in range(self.row_count)]
+        self.attributes = [bytearray([attribute]) * self.column_count for _ in range(self.row_count)]
         self.row = self.col = 0
 
     @property
@@ -265,12 +266,15 @@ class Terminal:
         if type(rows) is not int or type(columns) is not int or (rows, columns) not in TEXT_MODES.values():
             return False
         if (rows, columns) != self.physical_mode:
-            self.close_all_windows()
-            self.window_board = None
-            self.video = Video((rows, columns))
-            self.row_count, self.column_count = rows, columns
-            self.clear()
+            self.reset_display_mode(rows, columns)
         return True
+
+    def reset_display_mode(self, rows, columns, *, attribute=None):
+        self.close_all_windows()
+        self.window_board = None
+        self.video = Video((rows, columns))
+        self.row_count, self.column_count = rows, columns
+        self.clear(attribute=attribute)
 
     def get_dos_mode(self):
         return self.video.screen_mode
@@ -335,15 +339,16 @@ class Terminal:
             if kernel.SetConsoleMode(handle, previous.value | 4):
                 self.windows_mode = handle, previous.value
 
-    def clear(self):
+    def clear(self, *, attribute=None):
+        attribute = self.standard if attribute is None else attribute
         if self.active_window:
             top, left, bottom, right = self.surface.work_area
             fill = bytes((self.clear_character,)).decode("cp437") * (right - left + 1)
             for row in range(top, bottom + 1):
-                self.write_cells(self.surface, row, left, fill, self.standard)
+                self.write_cells(self.surface, row, left, fill, attribute)
             self.row = self.col = 0
         else:
-            self.reset_cells()
+            self.reset_cells(attribute)
             self.base.rows, self.base.attributes = self.rows, self.attributes
         self.last_row = 0
         self.redraw_screen()

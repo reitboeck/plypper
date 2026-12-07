@@ -153,7 +153,9 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `ISCOLOR()`, `NOSNOW([lEnabled])` | Report the color mode or read and change the CGA snow suppression flag, respectively. [DOS comparison](../../referenz/dos/fall249/README.md) |
 | `PROW()`, `PCOL()` | Return the current printer row and column. The column includes the margin. [DOS comparison](../../referenz/dos/fall247/README.md) |
 | `ALERT(cMessage [, aChoices [, cColor]])` | Shows a text dialog and returns the one-based choice, 0 on Esc, or `NIL` for an empty or non-character message. [DOS comparison](../../referenz/dos/fall248/README.md) |
-| `SETMODE(nRows, nColumns)`, `GMODE([nMode])` | Set the text grid or read or change the logical video mode in the host profile, respectively. |
+| `SETMODE(nRows, nColumns)` | Sets the text grid. |
+| `GMODE([nMode])` | Returns the previous Light Lib driver information and can switch the active mode. [Case 298](../../referenz/dos/fall298/README.md) |
+| `GGETPIXEL([nX, nY])` | Reads the color index of a pixel in the VGA raster. [Case 297](../../referenz/dos/fall297/README.md) |
 | `SETCOLOR([cColor])`, `SETCURSOR([nShape])` | Return the previous color or cursor shape and set the new value if supplied. |
 | `COLORSELECT(nIndex)`, `ISDEFCOLOR()`, `SETBLINK([lBlink])` | Select a palette entry, check the startup palette, and switch between blinking and bright backgrounds. [DOS comparison](../../referenz/dos/fall245/README.md) |
 | `DISPBEGIN()`, `DISPCOUNT()`, `DISPEND()` | Buffer display updates and track nested display contexts. [DOS comparison](../../referenz/dos/fall245/README.md) |
