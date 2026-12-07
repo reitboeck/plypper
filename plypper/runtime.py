@@ -3599,6 +3599,8 @@ BUILTINS = {
     "GPUTPIXEL": lambda vm, *args: vm.clipper_video.put_pixel(*args),
     "GLINE": lambda vm, *args: vm.clipper_video.draw_line(*args),
     "GRECT": lambda vm, *args: vm.clipper_video.draw_rectangle(*args),
+    "GFRAME": lambda vm, *args: vm.clipper_video.draw_frame(*args),
+    "GPOLYGON": lambda vm, *args: vm.clipper_video.draw_polygon(*args),
     "GGETPIXEL": lambda vm, *args: vm.clipper_video.pixel(*args[:2]),
     "READKILL": lambda vm, *values: vm.form.kill_read(*values),
     "__KILLREAD": lambda vm, *_: vm.form.request_read_stop(),

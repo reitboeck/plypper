@@ -268,6 +268,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 304 · CLIPPER and LLIBG · GSETCLIP and GPUTPIXEL](fall304/README.md)
 - [Case 305 · CLIPPER and LLIBG · GLINE](fall305/README.md)
 - [Case 306 · CLIPPER and LLIBG · GRECT](fall306/README.md)
+- [Case 307 · CLIPPER and LLIBG · GFRAME](fall307/README.md)
+- [Case 308 · CLIPPER and LLIBG · GPOLYGON](fall308/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

@@ -1,7 +1,9 @@
 """CA-Clipper's text and Light Lib VGA display modes."""
 
-from itertools import groupby
+from itertools import groupby, pairwise
+from math import ceil, floor
 from operator import and_, or_, xor
+from struct import pack, unpack
 
 from . import vga_snapshot
 from .clipper_bitmap import Bitmap
@@ -20,6 +22,10 @@ DISPLAY_MODES = {TEXT_MODE: (25, 80), VGA_MODE: (30, 80)}
 VGA_BOUNDS = (0, 0, DISPLAY_MODES[VGA_MODE][1] * CELL_WIDTH - 1,
               DISPLAY_MODES[VGA_MODE][0] * VGA_CELL_HEIGHT - 1)
 PIXEL_OPERATIONS = (None, and_, or_, xor)
+
+
+def graphics_coordinate(value):
+    return (int(value) + 32768) % 65536 - 32768 if type(value) in NUMERIC_TYPES else 0
 
 
 class VGATextRaster:
@@ -120,6 +126,76 @@ class VGATextRaster:
             start = row * bitmap.width
             end = start + bitmap.width
             self.scanline(x, y + row, bitmap.pixels[start:end], bitmap.transparent[start:end], clip_pixels=True)
+
+    def frame(self, left, top, right, bottom, widths, colors, operation, filled):
+        up, from_left, down, from_right = widths
+        inside_left, inside_right = left + from_left, right - from_right
+        inside_top, inside_bottom = top + up, bottom - down
+        background, light, dark = colors
+
+        def band(x1, y1, x2, y2, color):
+            if color is not None:
+                self.fill(min(x1, x2), min(y1, y2), abs(x2 - x1) + 1, abs(y2 - y1) + 1,
+                          color, operation)
+
+        # Draw the background before both sets of edges so XOR applies to overlaps.
+        if filled:
+            band(left + 1, top, right - 1, bottom, background)
+        else:
+            band(left + 1, top, right - 1, inside_top, background)
+            if inside_top + 1 < inside_bottom:
+                band(left + 1, inside_top + 1, inside_left - 1, inside_bottom - 1, background)
+                band(inside_right + 1, inside_top + 1, right - 1, inside_bottom - 1, background)
+            lower_start = max(inside_top + 1, inside_bottom)
+            if lower_start <= bottom:
+                band(left + 1, lower_start, right - 1, bottom, background)
+
+        band(left, top, right, top, light)
+        band(right, top, right, bottom, dark)
+        band(left, bottom, right, bottom, dark)
+        band(left, top, left, bottom, light)
+        band(inside_left, inside_top, inside_right, inside_top, dark)
+        band(inside_right, inside_top, inside_right, inside_bottom, light)
+        band(inside_left, inside_bottom, inside_right, inside_bottom, light)
+        band(inside_left, inside_top, inside_left, inside_bottom, dark)
+
+    def polygon(self, vertices, outline, background, operation):
+        edges = tuple(pairwise((*vertices, vertices[0])))
+        if background is not None:
+            self.fill_polygon(vertices, edges, background, operation)
+        if outline is not None:
+            for (x1, y1), (x2, y2) in edges:
+                self.line(x1, y1, x2, y2, outline, operation)
+
+    def fill_polygon(self, vertices, edges, color, operation):
+        events = {y: [] for _, y in vertices}
+        top = max(0, min(events))
+        bottom = min(self.screen.height, max(events))
+        for (x1, y1), (x2, y2) in edges:
+            start = max(top, min(y1, y2))
+            stop = max(y1, y2)
+            if start >= stop:
+                continue
+            # Light Lib stores the slope in single precision and starts from the edge's second vertex.
+            slope = unpack("f", pack("f", (x2 - x1) / (y2 - y1)))[0]
+            events.setdefault(start, []).append((x2 + (start - y2) * slope, stop, slope))
+
+        active = []
+        for y in range(top, bottom):
+            if y in events:
+                active = sorted([edge for edge in active if edge[1] > y] + events[y])
+            # Between vertices the DOS scan converter swaps crossing neighbors as it consumes each pair.
+            for i in range(0, len(active), 2):
+                if active[i][0] > active[i + 1][0]:
+                    active[i], active[i + 1] = active[i + 1], active[i]
+                if i + 2 < len(active) and active[i + 1][0] > active[i + 2][0]:
+                    active[i + 1], active[i + 2] = active[i + 2], active[i + 1]
+                start, stop, slope = active[i]
+                end, next_stop, next_slope = active[i + 1]
+                active[i] = (start + slope, stop, slope)
+                active[i + 1] = (end + next_slope, next_stop, next_slope)
+                left, right = sorted((max(0, ceil(start)), min(self.screen.width - 1, floor(end))))
+                self.fill(left, y, right - left + 1, 1, color, operation)
 
     def text(self, x, y, text, foreground, background=None, *, clip_pixels=False):
         pixels, width = self.screen.pixels, self.screen.width
@@ -267,6 +343,15 @@ class ClipperVideo:
             self.draw_color = int(value) if type(value) in NUMERIC_TYPES else -1
         return self.pixel_color(self.draw_color)
 
+    @staticmethod
+    def graphics_color(value):
+        if type(value) in NUMERIC_TYPES:
+            value = int(value) & 0xFFFF
+            return None if value == 0xFFFF else value & 15
+        if isinstance(value, list) and len(value) >= 3 and all(type(part) in NUMERIC_TYPES for part in value[:3]):
+            return nearest_color(tuple(int(part) & 255 for part in value[:3]), MATCH_PALETTE)
+        return None
+
     def put_pixel(self, x=None, y=None, color=None, *mode):
         operation = self.pixel_operation(mode)
         surface = self.surface
@@ -313,6 +398,40 @@ class ClipperVideo:
             raster.fill(left, bottom, width, 1, color, operation)
             raster.fill(left, top + 1, 1, height - 2, color, operation)
             raster.fill(right, top + 1, 1, height - 2, color, operation)
+        self.terminal.render_graphics()
+
+    def draw_frame(self, x1=None, y1=None, x2=None, y2=None, background=None, light=None, dark=None,
+                   up=None, right_width=None, down=None, left_width=None, *options):
+        operation = self.pixel_operation(options[:1])
+        surface = self.surface
+        if surface is None:
+            return
+        x1, y1, x2, y2 = map(graphics_coordinate, (x1, y1, x2, y2))
+        left, right = sorted((x1, x2))
+        top, bottom = sorted((y1, y2))
+        colors = tuple(self.graphics_color(value) for value in (background, light, dark))
+        # Light Lib uses the right width for the left inset and vice versa.
+        widths = tuple((int(value) - 1) & 255 if type(value) in NUMERIC_TYPES else 255
+                       for value in (up, right_width, down, left_width))
+        filled = len(options) < 2 or options[1] is not False
+        surface.driver.frame(left, top, right, bottom, widths, colors, operation, filled)
+        self.terminal.render_graphics()
+
+    def draw_polygon(self, vertices=None, filled=None, outline=None, background=0, *mode):
+        surface = self.surface
+        if surface is None or not isinstance(vertices, list) or not vertices:
+            return
+        points = []
+        for point in vertices[:256]:
+            if not isinstance(point, list) or len(point) < 2 or any(type(value) not in NUMERIC_TYPES for value in point[:2]):
+                return
+            points.append(tuple(map(graphics_coordinate, point[:2])))
+        value = self.draw_mode
+        if mode:
+            value = int(mode[0]) if type(mode[0]) in NUMERIC_TYPES else 0
+        operation = PIXEL_OPERATIONS[(-1 - value) & 3]
+        surface.driver.polygon(points, self.graphics_color(outline),
+                               self.graphics_color(background) if filled is not False else None, operation)
         self.terminal.render_graphics()
 
     def rectangle(self, top=None, left=None, bottom=None, right=None):

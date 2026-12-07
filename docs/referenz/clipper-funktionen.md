@@ -160,6 +160,8 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `GSETCLIP([nLeft, nTop, nRight, nBottom])`, `GPUTPIXEL(nX, nY[, nColor, nMode])` | Set the clipping bounds and draw with SET, AND, OR, or XOR. [Case 304](../../referenz/dos/fall304/README.md) |
 | `GLINE(nX1, nY1, nX2, nY2[, nColor, nMode])` | Draws lines within the VGA clipping bounds. Sloped lines use direction-dependent pixel patterns. [Case 305](../../referenz/dos/fall305/README.md) |
 | `GRECT(nX1, nY1, nX2, nY2[, lFill, nColor, nMode])` | Draws a frame or fills the rectangle with `LLG_FILL`. [Case 306](../../referenz/dos/fall306/README.md) |
+| `GFRAME(nX1, nY1, nX2, nY2, xBackground, xLight, xDark, nTop, nRight, nBottom, nLeft[, nMode, lFill])` | Draws a 3-D frame with three colors and four edge widths. [Case 307](../../referenz/dos/fall307/README.md) |
+| `GPOLYGON(aVertices[, lFill, xOutline, xFill, nMode])` | Draws closed outlines and fills polygons. The color and mode argument order follows the DOS implementation. [Case 308](../../referenz/dos/fall308/README.md) |
 | `SETCOLOR([cColor])`, `SETCURSOR([nShape])` | Return the previous color or cursor shape and set the new value if supplied. |
 | `COLORSELECT(nIndex)`, `ISDEFCOLOR()`, `SETBLINK([lBlink])` | Select a palette entry, check the startup palette, and switch between blinking and bright backgrounds. [DOS comparison](../../referenz/dos/fall245/README.md) |
 | `DISPBEGIN()`, `DISPCOUNT()`, `DISPEND()` | Buffer display updates and track nested display contexts. [DOS comparison](../../referenz/dos/fall245/README.md) |

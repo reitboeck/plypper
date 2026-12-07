@@ -160,6 +160,8 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `GSETCLIP([nLinks, nOben, nRechts, nUnten])`, `GPUTPIXEL(nX, nY[, nFarbe, nModus])` | Begrenzen die Ausgabe und zeichnen mit SET, AND, OR oder XOR. [Fall 304](../../referenz/dos/fall304/README.de.md) |
 | `GLINE(nX1, nY1, nX2, nY2[, nFarbe, nModus])` | Zeichnet Linien im VGA-Ausschnitt. Bei schrägen Linien hängt das Pixelmuster von der Richtung ab. [Fall 305](../../referenz/dos/fall305/README.de.md) |
 | `GRECT(nX1, nY1, nX2, nY2[, lFüllen, nFarbe, nModus])` | Zeichnet einen Rahmen oder füllt das Rechteck mit `LLG_FILL`. [Fall 306](../../referenz/dos/fall306/README.de.md) |
+| `GFRAME(nX1, nY1, nX2, nY2, xHintergrund, xHell, xDunkel, nOben, nRechts, nUnten, nLinks[, nModus, lFüllen])` | Zeichnet einen 3D-Rahmen mit drei Farben und vier Kantenbreiten. [Fall 307](../../referenz/dos/fall307/README.de.md) |
+| `GPOLYGON(aEckpunkte[, lFüllen, xKontur, xFüllung, nModus])` | Zeichnet geschlossene Konturen und füllt Polygone. Die Reihenfolge der Farb- und Modusargumente entspricht dem DOS-Original. [Fall 308](../../referenz/dos/fall308/README.de.md) |
 | `SETCOLOR([cFarbe])`, `SETCURSOR([nForm])` | Lesen die bisherige Farbe bzw. Cursorform und setzen bei Übergabe den neuen Wert. |
 | `COLORSELECT(nIndex)`, `ISDEFCOLOR()`, `SETBLINK([lBlinken])` | Wählen einen Farbeintrag, prüfen die Startpalette und schalten zwischen Blinken und heller Hintergrundfarbe um. [DOS-Vergleich](../../referenz/dos/fall245/README.de.md) |
 | `DISPBEGIN()`, `DISPCOUNT()`, `DISPEND()` | Puffern Anzeigeaktualisierungen und verwalten die Verschachtelung. [DOS-Vergleich](../../referenz/dos/fall245/README.de.md) |
