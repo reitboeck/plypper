@@ -3,6 +3,7 @@
 from base64 import b64decode
 import unittest
 
+from plypper.clipper_bitmap import Bitmap
 from plypper.clipper_video import ClipperVideo
 from plypper.text_panel import TextPanelTerminal
 
@@ -36,3 +37,24 @@ class ClipperVideoTest(unittest.TestCase):
         self.assertEqual(len(frame["lines"]), 25)
         self.assertTrue(all(not row.strip() for row in frame["lines"]))
         self.assertEqual((panel.row, panel.col), (28, 3))
+
+    def test_graphics_survive_refresh_and_restore_as_pixels(self):
+        frames = []
+        panel = TextPanelTerminal((25, 80), lambda: None, frames.append)
+        video = ClipperVideo(panel)
+        video.set_option(18)
+        panel.set_cursor_style(0)
+        panel.write(3, 5, " ", 0x17)
+        bitmap = Bitmap(3, 1, b"\x04\x0e\x0c", b"\0\x01\0")
+        video.surface.driver.bitmap(41, 50, bitmap)
+        panel.refresh_display()
+        saved = video.capture(3, 5, 3, 5)
+        shown = b64decode(frames[-1]["graphics"]["pixels"])
+        self.assertEqual(shown[50 * 640 + 41:50 * 640 + 44], b"\x04\x01\x0c")
+
+        panel.clear()
+        self.assertEqual(video.pixel(41, 50), 0)
+        video.restore(4, 6, 4, 6, saved)
+        panel.refresh_display()
+        shown = b64decode(frames[-1]["graphics"]["pixels"])
+        self.assertEqual(shown[66 * 640 + 49:66 * 640 + 52], b"\x04\x01\x0c")

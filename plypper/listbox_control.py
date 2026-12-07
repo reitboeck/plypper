@@ -2,6 +2,8 @@
 
 from decimal import Decimal
 
+from .clipper_bitmap import bitmap_resource
+from .clipper_video import CELL_WIDTH, VGA_CELL_HEIGHT
 from .clipper_mouse import HTCAPTION, HTCLIENT, HTNOWHERE, LEFT_RELEASE, MOUSE_MOVE_AND_LEFT_RELEASE
 from .get_controls import ControlHandle, RECTANGLE_BORDERS
 from .listbox import ListBox, listbox_colors
@@ -307,8 +309,12 @@ class ListBoxControl(ControlHandle):
                 text = item[0] if item is not None else ""
                 width = max(0, self.right - self.left)
                 header_color = colors[3 if self.focused and not self.is_open else 1]
-                ListBox.write(screen, self.top, self.left, text[:width].ljust(width), header_color)
-                ListBox.write(screen, self.top, self.right, "\x1f", colors[7])
+                surface = self.vm.clipper_video.surface
+                if surface is not None:
+                    self.display_vga_dropdown(surface.driver, text[:width], header_color, colors[4])
+                else:
+                    ListBox.write(screen, self.top, self.left, text[:width].ljust(width), header_color)
+                    ListBox.write(screen, self.top, self.right, "\x1f", colors[7])
             if self.is_open:
                 self.display_items(screen, colors)
                 if self.scroll_bar is not None:
@@ -320,6 +326,26 @@ class ListBoxControl(ControlHandle):
                 ListBox.write(screen, self.cap_row, left + len(before), after[0], colors[6])
         finally:
             screen.cursor(*cursor)
+
+    def display_vga_dropdown(self, raster, text, color, border):
+        x, y = self.left * CELL_WIDTH, self.top * VGA_CELL_HEIGHT
+        right = self.right * CELL_WIDTH
+        edge = border & 15
+        raster.fill(x - 2, y - 1, right - x + 3, 1, edge)
+        raster.fill(x - 2, y + VGA_CELL_HEIGHT, right - x + 3, 1, edge)
+        highlighted = self.focused and not self.is_open
+        if not highlighted:
+            raster.fill(x - 3, y, 1, VGA_CELL_HEIGHT, 15)
+            raster.fill(right + 1, y, 1, VGA_CELL_HEIGHT, 15)
+        raster.fill(x - 2, y, 1, VGA_CELL_HEIGHT, edge)
+        raster.fill(right, y, 1, VGA_CELL_HEIGHT, edge)
+        raster.fill(x - 1, y, right - x + 1, VGA_CELL_HEIGHT, (color >> 4) & 7)
+        if not highlighted:
+            raster.fill(right - 1, y, 1, VGA_CELL_HEIGHT, 15)
+        raster.text(x - 1, y, text, color & 15)
+        bitmap = bitmap_resource(self.vm.program_path, self.bitmap)
+        if bitmap is not None:
+            raster.bitmap(right + 3, y, bitmap)
 
     def display_items(self, screen, colors):
         frame = self.frame
@@ -342,15 +368,19 @@ class ListBoxControl(ControlHandle):
         bounds = (max(0, self.list_top), max(0, self.left),
                   min(self.bottom, screen.row_count - 1), min(self.right, screen.column_count - 1))
         if bounds[0] <= bounds[2] and bounds[1] <= bounds[3]:
-            self.saved = bounds, screen.save(*bounds)
+            video = self.vm.clipper_video
+            self.saved = bounds, screen.save(*bounds), video.capture(*bounds) if video.surface is not None else None
             self.display(screen)
 
     def close(self, screen):
         if self.saved is not None:
-            bounds, contents = self.saved
+            bounds, contents, image = self.saved
             self.saved = None
             cursor = screen.row, screen.col
             screen.restore_screen(*bounds, contents)
+            video = self.vm.clipper_video
+            if image is not None and video.surface is not None:
+                video.restore(*bounds, image)
             screen.cursor(*cursor)
 
     def hit_test(self, row, col):

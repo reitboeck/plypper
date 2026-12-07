@@ -260,6 +260,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 296 · CLIPPER · Bitmap and pixel options on text-mode GUI GETs](fall296/README.md)
 - [Case 297 · CLIPPER and LLIBG · Switching between text and VGA](fall297/README.md)
 - [Case 298 · CLIPPER and LLIBG · GMODE and the SET VIDEOMODE setting](fall298/README.md)
+- [Case 299 · CLIPPER and LLIBG · VGA screen snapshots with SAVESCREEN()](fall299/README.md)
+- [Case 300 · CLIPPER and LLIBG · Bitmap controls in VGA mode](fall300/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

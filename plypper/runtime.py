@@ -413,6 +413,7 @@ class Runtime:
         self.form = Form(self.terminal, self.eval, self.dates, self.key_bindings.get,
                          gui_validate=self.validate_gui_get)
         self.screen_buffer = None
+        self.screen_buffer_cursor = (0, 0)
         self.format_procedure = None
 
     def run(self):
@@ -1330,7 +1331,8 @@ class Runtime:
                         get = self.form.add_control(fields, field, data, bounds)
                         get.reader = CONTROL_READERS["TBREADER"]
                         self.apply_gui_get_messages(get, settings)
-                    elif any(key in settings for key in ("SEND", "GUISEND", "BITMAPS", "BITMAP", "SIZE", "CAPOFF", "BMPOFF")):
+                    elif (kind in ("CHECKBOX", "PUSHBUTTON") and self.clipper_video.surface is not None
+                          or any(key in settings for key in ("SEND", "GUISEND", "BITMAPS", "BITMAP", "SIZE", "CAPOFF", "BMPOFF"))):
                         self.make_button_get(fields, field, settings)
                     else:
                         control = field.control_handle()
@@ -1709,8 +1711,18 @@ class Runtime:
             offset = match + len(search)
         return source[:offset] + source[offset:].replace(search, replacement, -1 if count < 0 else min(count, len(source)))
 
-    def savescreen(self, top, left, bottom, right):
-        return self.terminal.capture_screen(top, left, bottom, right)
+    def savescreen(self, top=None, left=None, bottom=None, right=None):
+        if self.clipper_video.surface is not None:
+            return self.clipper_video.capture(top, left, bottom, right)
+        screen = self.terminal
+        return screen.capture_screen(0 if top is None else top, 0 if left is None else left,
+                                     screen.row_count - 1 if bottom is None else bottom,
+                                     screen.column_count - 1 if right is None else right)
+
+    def restscreen(self, top, left, bottom, right, snapshot):
+        if self.clipper_video.surface is not None:
+            return self.clipper_video.restore(top, left, bottom, right, snapshot)
+        return self.terminal.restore_screen(top, left, bottom, right, snapshot)
 
     def save_full_screen(self, to_variable=False):
         screen = self.terminal
@@ -1718,12 +1730,16 @@ class Runtime:
         if to_variable:
             return snapshot
         self.screen_buffer = snapshot
+        self.screen_buffer_cursor = screen.row, screen.col
 
     def restore_full_screen(self, snapshot=None):
         screen = self.terminal
-        snapshot = self.screen_buffer if snapshot is None else snapshot
+        internal = snapshot is None
+        snapshot = self.screen_buffer if internal else snapshot
         if snapshot is not None:
-            screen.restore_screen(0, 0, screen.row_count - 1, screen.column_count - 1, snapshot)
+            self.restscreen(0, 0, screen.row_count - 1, screen.column_count - 1, snapshot)
+            if internal and isinstance(snapshot, list) and self.clipper_video.surface is not None:
+                screen.cursor(*self.screen_buffer_cursor)
 
     def row(self):
         return self.terminal.row
@@ -3631,7 +3647,7 @@ BUILTINS = {
     "NNETSTAID": lambda vm: "",
     "NNETSTANUM": lambda vm: 0,
     "ISDBF": lambda vm, name=None: is_dbf(name),
-    "RESTSCREEN": lambda vm, *args: vm.terminal.restore_screen(*args),
+    "RESTSCREEN": Runtime.restscreen,
     "MEMOEDIT": Runtime.memo_edit,
     "ACHOICE": lambda vm, *args: achoice(vm.terminal, vm.evaluate_macro, vm.invoke, *args),
     **ARRAY_FUNCTIONS,

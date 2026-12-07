@@ -260,6 +260,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 296 · CLIPPER · Bitmap- und Pixelklauseln von GUI-GETs im Textmodus](fall296/README.de.md)
 - [Fall 297 · CLIPPER und LLIBG · Wechsel zwischen Text und VGA](fall297/README.de.md)
 - [Fall 298 · CLIPPER und LLIBG · GMODE und die Einstellung SET VIDEOMODE](fall298/README.de.md)
+- [Fall 299 · CLIPPER und LLIBG · VGA-Bildschirmkopien mit SAVESCREEN()](fall299/README.de.md)
+- [Fall 300 · CLIPPER und LLIBG · Bitmap-Steuerelemente im VGA-Modus](fall300/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

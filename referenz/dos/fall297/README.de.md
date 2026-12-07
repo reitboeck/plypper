@@ -4,7 +4,7 @@ CA-Clipper 5.3 Intl. mit `LLIBG.LIB` und Plypper führen dasselbe Programm aus. 
 
 Verglichen werden `Set(40)`, logische und physische Bildschirmgröße, die Cursorposition und die mit `GGetPixel()` gelesenen Farben vor und nach der Textausgabe im VGA-Modus, einschließlich einer Ausgabe in Zeile 28. Plypper liefert das VGA-Pixelraster an das IDE-Textpanel. Die Textausgabe nutzt die vorhandene CP437-Schrift. Einzelne Glyphenpixel können von einer DOS-ROM-Schrift abweichen. Die Vergleichspunkte prüfen gemeinsame Glyphen sowie Vordergrund-, Hintergrund- und gelöschte Pixel.
 
-Der Fall deckt Moduswechsel und Pixelabfragen ab. Grafische Bitmap-Steuerelemente und das Light-Lib-Format für grafische Bildschirmkopien sind offen.
+Die Folgetests behandeln [VGA-Bildschirmkopien](../fall299/README.de.md) und [Bitmap-Steuerelemente](../fall300/README.de.md).
 
 ```sh
 python3 referenz/programm.py fall297

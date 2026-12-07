@@ -2,10 +2,11 @@
 
 from itertools import groupby
 
-from .flipper import GraphicsScreen
+from . import vga_snapshot
 from .flipper_rom import FONT_16
 from .numeric import NUMERIC_TYPES
 from .terminal import NORMAL
+from .vga_snapshot import PIXEL_BITS
 
 
 TEXT_MODE = 3
@@ -13,7 +14,6 @@ VGA_MODE = 18
 CELL_WIDTH = 8
 VGA_CELL_HEIGHT = 16
 DISPLAY_MODES = {TEXT_MODE: (25, 80), VGA_MODE: (30, 80)}
-PIXEL_BITS = (128, 64, 32, 16, 8, 4, 2, 1)
 
 
 class VGATextRaster:
@@ -23,33 +23,75 @@ class VGATextRaster:
         self.terminal = terminal
         self.screen = screen
         self.scrolls = 0
+        self.rows = [("", b"")] * DISPLAY_MODES[VGA_MODE][0]
 
     def paint(self, row, col, text, attribute):
-        pixels, width = self.screen.pixels, self.screen.width
-        if not 0 <= row < self.screen.height // VGA_CELL_HEIGHT or col >= width // CELL_WIDTH:
+        rows, columns = DISPLAY_MODES[VGA_MODE]
+        if not 0 <= row < rows or col >= columns:
             return
         if col < 0:
             text, col = text[-col:], 0
-        text = text[:width // CELL_WIDTH - col]
+        text = text[:columns - col]
         foreground, background = attribute & 15, (attribute >> 4) & 7
-        first_scanline = row * VGA_CELL_HEIGHT
-        for column, char in enumerate(text.encode("cp437", errors="replace"), col):
-            start = char * VGA_CELL_HEIGHT
-            glyph = FONT_16[start:start + VGA_CELL_HEIGHT]
-            for scanline, bits in enumerate(glyph, first_scanline):
-                offset = scanline * width + column * CELL_WIDTH
-                pixels[offset:offset + CELL_WIDTH] = bytes(
-                    foreground if bits & mask else background for mask in PIXEL_BITS
-                )
+        self.text(col * CELL_WIDTH, row * VGA_CELL_HEIGHT, text, foreground, background)
+        previous, colors = self.rows[row]
+        end = col + len(text)
+        self.rows[row] = (
+            previous.ljust(col, "\0")[:col] + text + previous[end:],
+            colors.ljust(col, b"\0")[:col] + bytes((attribute,)) * len(text) + colors[end:],
+        )
 
-    def redraw(self):
+    def redraw(self, *, force=False):
         rows, attributes = self.terminal.video.visible_cells(self.terminal)
         for row, (line, colors) in enumerate(zip(rows, attributes)):
+            previous, old_colors = self.rows[row]
+            if not force and line == previous and colors == old_colors:
+                continue
             column = 0
-            for attribute, group in groupby(colors):
+            changed = (force or old != new or before != after for old, new, before, after in
+                       zip(previous.ljust(len(line), "\0"), line, old_colors.ljust(len(line), b"\0"), colors))
+            for (dirty, attribute), group in groupby(zip(changed, colors)):
                 count = sum(1 for _ in group)
-                self.paint(row, column, line[column:column + count], attribute)
+                if dirty:
+                    self.paint(row, column, line[column:column + count], attribute)
                 column += count
+
+    def scanline(self, x, y, colors, transparent=b""):
+        pixels, width, height = self.screen.pixels, self.screen.width, self.screen.height
+        left, right = max(0, x), min(width, x + len(colors))
+        if 0 <= y < height and left < right:
+            target = slice(y * width + left, y * width + right)
+            source = slice(left - x, right - x)
+            line = colors[source]
+            if transparent:
+                line = bytes(old if masked else color for old, masked, color in zip(
+                    pixels[target], transparent[source], line
+                ))
+            pixels[target] = line
+
+    def fill(self, x, y, width, height, color):
+        colors = bytes((color,)) * max(0, min(self.screen.width, x + width) - max(x, 0))
+        for line in range(max(y, 0), min(y + height, self.screen.height)):
+            self.scanline(max(x, 0), line, colors)
+
+    def bitmap(self, x, y, bitmap):
+        for row in range(max(0, -y), min(bitmap.height, self.screen.height - y)):
+            start = row * bitmap.width
+            end = start + bitmap.width
+            self.scanline(x, y + row, bitmap.pixels[start:end], bitmap.transparent[start:end])
+
+    def text(self, x, y, text, foreground, background=None):
+        pixels, width = self.screen.pixels, self.screen.width
+        for column, char in enumerate(text.encode("cp437", errors="replace")):
+            start = char * VGA_CELL_HEIGHT
+            left = x + column * CELL_WIDTH
+            for line, bits in enumerate(FONT_16[start:start + VGA_CELL_HEIGHT], y):
+                if background is not None:
+                    self.scanline(left, line, bytes(foreground if bits & mask else background for mask in PIXEL_BITS))
+                elif 0 <= line < self.screen.height:
+                    for col, mask in enumerate(PIXEL_BITS, left):
+                        if bits & mask and 0 <= col < width:
+                            pixels[line * width + col] = foreground
 
     def cursor_image(self, pixels):
         terminal, screen = self.terminal, self.screen
@@ -88,6 +130,7 @@ class ClipperVideo:
         rows, columns = DISPLAY_MODES[mode]
         surface = None
         if mode == VGA_MODE:
+            from .flipper import GraphicsScreen
             surface = GraphicsScreen(columns * CELL_WIDTH, rows * VGA_CELL_HEIGHT, mouse_enabled=True)
             surface.driver = VGATextRaster(terminal, surface)
         terminal.begin_display()
@@ -132,3 +175,27 @@ class ClipperVideo:
         if 0 <= x < surface.width and 0 <= y < surface.height:
             return surface.pixels[y * surface.width + x]
         return 0
+
+    def rectangle(self, top=None, left=None, bottom=None, right=None):
+        rows, cols = DISPLAY_MODES[VGA_MODE]
+        top, left, bottom, right = (
+            int(value) if type(value) in NUMERIC_TYPES else default
+            for value, default in zip((top, left, bottom, right), (0, 0, rows - 1, cols - 1))
+        )
+        top, bottom = sorted((top, bottom))
+        left, right = sorted((left, right))
+        return max(0, top), max(0, left), min(rows - 1, bottom), min(cols - 1, right)
+
+    def capture(self, *bounds):
+        top, left, bottom, right = self.rectangle(*bounds)
+        if top > bottom or left > right:
+            return None
+        return vga_snapshot.capture(self.surface, left * CELL_WIDTH, top * VGA_CELL_HEIGHT,
+                                    right - left + 1, bottom - top + 1, CELL_WIDTH, VGA_CELL_HEIGHT)
+
+    def restore(self, top, left, bottom, right, snapshot):
+        top, left, bottom, right = self.rectangle(top, left, bottom, right)
+        if isinstance(snapshot, list) and top <= bottom and left <= right:
+            vga_snapshot.restore(self.surface, left * CELL_WIDTH, top * VGA_CELL_HEIGHT,
+                                 (right - left + 1) * CELL_WIDTH, (bottom - top + 1) * VGA_CELL_HEIGHT, snapshot)
+            self.terminal.render_graphics()

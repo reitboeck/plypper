@@ -161,7 +161,7 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `DISPBEGIN()`, `DISPCOUNT()`, `DISPEND()` | Puffern Anzeigeaktualisierungen und verwalten die Verschachtelung. [DOS-Vergleich](../../referenz/dos/fall245/README.de.md) |
 | `DISPBOX(nOben, nLinks, nUnten, nRechts, xRahmen [, cFarbe])` | Zeichnet einen Rahmen. `xRahmen` kann eine der eingebauten Rahmenarten oder eine Folge von Rahmenzeichen sein. |
 | `SCROLL(nOben, nLinks, nUnten, nRechts [, nZeilen [, nSpalten]])` | Verschiebt Inhalte im Rechteck oder leert es mit den Verschiebungen 0. |
-| `SAVESCREEN([nOben, nLinks, nUnten, nRechts])`, `RESTSCREEN(nOben, nLinks, nUnten, nRechts, cBild)` | Sichern und restaurieren Zeichen mit VGA-Attributen. |
+| `SAVESCREEN([nOben, nLinks, nUnten, nRechts])`, `RESTSCREEN(nOben, nLinks, nUnten, nRechts, xBild)` | Sichern und restaurieren Zeichen mit Attributen im Textmodus und Pixel mit einem Light-Lib-Array im VGA-Modus. [Fall 299](../../referenz/dos/fall299/README.de.md) |
 | `INKEY()`, `INKEY(0 [, nMaske])`, `LASTKEY()` | Lesen den Tastencode bzw. den zuletzt gelesenen Code. `INKEY(0)` wartet auf Eingabe. Positive Wartezeiten sind offen. |
 | `MPRESENT()`, `MLEFTDOWN()`, `MRIGHTDOWN()` | Fragt die virtuelle Maus und den Zustand ihrer Tasten ab. [Fall 273](../../referenz/dos/fall273/README.de.md) |
 | `MROW()`, `MCOL()`, `MSETPOS(nZeile, nSpalte)`, `MSETBOUNDS()`, `MSETBOUNDS(nOben, nLinks, nUnten, nRechts)` | Liest oder setzt die Mauskoordinaten und setzt oder entfernt ihre Begrenzung. [Fall 273](../../referenz/dos/fall273/README.de.md) |

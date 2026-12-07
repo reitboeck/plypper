@@ -4,6 +4,7 @@ from base64 import b64encode
 from contextlib import contextmanager
 from time import monotonic, sleep
 
+from .clipper_video import VGATextRaster
 from .terminal import GraphicsPointer, KEY_CODES, TEXT_MODES, Terminal
 
 
@@ -78,7 +79,11 @@ class TextPanelTerminal(Terminal):
 
     def render_clear(self):
         if self.graphics is not None and self.graphics.driver is not None:
-            self.graphics.driver.redraw()
+            driver = self.graphics.driver
+            if isinstance(driver, VGATextRaster):
+                driver.redraw(force=True)
+            else:
+                driver.redraw()
         self.present()
 
     def render_screen(self):

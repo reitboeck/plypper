@@ -4,7 +4,7 @@ CA-Clipper 5.3 Intl. linked with `LLIBG.LIB` and Plypper run the same program. `
 
 The comparison records `Set(40)`, the text and physical dimensions, the cursor, and pixel colors reported by `GGetPixel()` before and after text output in VGA mode, including text on row 28. Plypper sends the VGA raster to the IDE text panel. It renders text with the project's CP437 font. Glyph pixels can differ from a DOS ROM font. The comparison uses shared glyphs and checks foreground, background and cleared pixels.
 
-The case covers the mode transitions and pixel reads. VGA bitmap controls and the Light Lib graphical snapshot format remain open.
+The follow-up cases cover [VGA snapshots](../fall299/README.md) and [bitmap controls](../fall300/README.md).
 
 ```sh
 python3 referenz/programm.py fall297

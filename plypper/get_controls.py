@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 from .browse import TBrowse
 from .choice import letter_selection
+from .clipper_bitmap import bitmap_resource
+from .clipper_video import CELL_WIDTH, VGA_CELL_HEIGHT
 from .clipper_mouse import HTCAPTION, HTCLIENT, HTNOWHERE
 from .numeric import NUMERIC_TYPES
 from .terminal import ALT_LETTER_SCANS, DEFAULT_COLORS, KEY_CODES, color_attribute, color_text
@@ -197,7 +199,7 @@ BUTTON_PROPERTIES = {
 
 
 class ButtonControl(ControlHandle):
-    """A text-mode CheckBox or PushButton constructed independently of a GET."""
+    """A CheckBox or PushButton constructed independently of a GET."""
 
     color_count = 4
 
@@ -338,7 +340,22 @@ class ButtonControl(ControlHandle):
         normal, focused, accent, shortcut = map(color_attribute, self.colors.split(","))
         color = focused if self.focused else normal
         try:
+            surface = self.vm.clipper_video.surface
+            if surface is not None and self.kind == "PUSHBUTTON":
+                self.display_vga_push(surface.driver, before, after, focused if self.focused else normal, shortcut)
+                return
             if self.kind == "CHECKBOX":
+                if surface is not None:
+                    index = int(not self.selection)
+                    if index < len(self.bitmaps):
+                        bitmap = bitmap_resource(self.vm.program_path, self.bitmaps[index])
+                        if bitmap is not None:
+                            surface.driver.bitmap((self.col + 1) * CELL_WIDTH, self.row * VGA_CELL_HEIGHT, bitmap)
+                    row, col = self.cap_row, self.cap_col
+                    paint_button_text(screen, row, col, caption, color)
+                    if after:
+                        paint_button_text(screen, row, col + len(before), after[0], shortcut)
+                    return
                 mark = self.style[1 if self.selection else 2]
                 paint_button_text(screen, self.row, self.col, self.style[0], accent)
                 paint_button_text(screen, self.row, self.col + 1, mark, color)
@@ -358,6 +375,42 @@ class ButtonControl(ControlHandle):
                 paint_button_text(screen, row, col + len(before), after[0], shortcut)
         finally:
             screen.cursor(*cursor)
+
+
+    def display_vga_push(self, raster, before, after, color, shortcut):
+        x, y = self.col * CELL_WIDTH, self.row * VGA_CELL_HEIGHT
+        caption = before + after
+        width = int(self.size_x) or len(caption) * CELL_WIDTH + 12
+        height = int(self.size_y) or VGA_CELL_HEIGHT
+        if width < 1 or height < 1:
+            return
+
+        light, dark = (8, 15) if self.selection else (15, 8)
+        inner_width, inner_height = width, height
+        if self.focused:
+            raster.fill(x + width, y, 1, height, light)
+            raster.fill(x + 1, y + height, width, 1, light)
+            raster.fill(x, y + height, 1, 1, dark)
+            inner_width -= 1
+            inner_height -= 1
+        raster.fill(x, y, inner_width, inner_height, color & 15)
+        raster.fill(x, y, inner_width, 1, light)
+        raster.fill(x, y, 1, inner_height + 1, light)
+        raster.fill(x + inner_width, y, 1, inner_height + 1, dark)
+        raster.fill(x + 1, y + inner_height, inner_width, 1, dark)
+
+        down = int(self.selection)
+        cap_x = int(self.cap_x_off) if self.cap_x_off >= 0 else (width - len(caption) * CELL_WIDTH + 4) // 2
+        cap_y = int(self.cap_y_off) if self.cap_y_off >= 0 else (height - VGA_CELL_HEIGHT) // 2
+        cap_x, cap_y = x + cap_x + down, y + cap_y + down
+        bitmap = bitmap_resource(self.vm.program_path, self.bitmap)
+        if bitmap is not None:
+            bmp_x = x + (int(self.bmp_x_off) if self.bmp_x_off >= 0 else 1) + down
+            bmp_y = y + (int(self.bmp_y_off) if self.bmp_y_off >= 0 else 1) + down
+            raster.bitmap(bmp_x, bmp_y, bitmap)
+        raster.text(cap_x, cap_y, caption, 0)
+        if after:
+            raster.text(cap_x + len(before) * CELL_WIDTH, cap_y, after[0], shortcut & 15)
 
 
 def paint_button_text(screen, row, col, text, color):
