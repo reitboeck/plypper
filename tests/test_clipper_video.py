@@ -84,6 +84,20 @@ class ClipperVideoTest(unittest.TestCase):
         for y in range(1, 6):
             self.assertEqual(pixels[y * 640 + 1:y * 640 + 7], bytes([2, 2, 2, 2, 2, 0]))
 
+    def test_palette_recolors_existing_vga_pixels_without_changing_their_indices(self):
+        frames = []
+        panel = TextPanelTerminal((25, 80), lambda: None, frames.append)
+        video = ClipperVideo(panel)
+        video.set_option(18)
+        panel.set_cursor_style(0)
+        video.put_pixel(3, 5, 4)
+        self.assertEqual(video.set_palette(4, [255, 130, 11]), [128, 0, 0])
+        panel.refresh_display()
+        raster = frames[-1]["graphics"]
+        self.assertEqual(raster["palette"][4], "#ff8208")
+        self.assertEqual(b64decode(raster["pixels"])[5 * 640 + 3], 4)
+        self.assertEqual(video.set_palette(4), [252, 128, 8])
+
     def test_loaded_bitmap_is_reusable_after_cloning_and_removing_the_file(self):
         fixture = Path(__file__).resolve().parents[1] / "referenz/dos/fall300/OFF.BMP"
         panel = TextPanelTerminal((25, 80), lambda: None, lambda frame: None)

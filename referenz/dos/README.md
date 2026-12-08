@@ -270,6 +270,11 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 306 · CLIPPER and LLIBG · GRECT](fall306/README.md)
 - [Case 307 · CLIPPER and LLIBG · GFRAME](fall307/README.md)
 - [Case 308 · CLIPPER and LLIBG · GPOLYGON](fall308/README.md)
+- [Case 309 · CLIPPER and LLIBG · GELLIPSE](fall309/README.md)
+- [Case 310 · CLIPPER and LLIBG · GWRITEAT](fall310/README.md)
+- [Case 311 · CLIPPER and LLIBG · GSETPAL](fall311/README.md)
+- [Case 312 · CLIPPER and LLIBG · GSETEXCL](fall312/README.md)
+- [Case 313 · CLIPPER and LLIBG · GFNTLOAD, GFNTSET, GFNTERASE](fall313/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

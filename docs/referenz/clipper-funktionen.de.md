@@ -162,6 +162,11 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `GRECT(nX1, nY1, nX2, nY2[, lFüllen, nFarbe, nModus])` | Zeichnet einen Rahmen oder füllt das Rechteck mit `LLG_FILL`. [Fall 306](../../referenz/dos/fall306/README.de.md) |
 | `GFRAME(nX1, nY1, nX2, nY2, xHintergrund, xHell, xDunkel, nOben, nRechts, nUnten, nLinks[, nModus, lFüllen])` | Zeichnet einen 3D-Rahmen mit drei Farben und vier Kantenbreiten. [Fall 307](../../referenz/dos/fall307/README.de.md) |
 | `GPOLYGON(aEckpunkte[, lFüllen, xKontur, xFüllung, nModus])` | Zeichnet geschlossene Konturen und füllt Polygone. Die Reihenfolge der Farb- und Modusargumente entspricht dem DOS-Original. [Fall 308](../../referenz/dos/fall308/README.de.md) |
+| `GELLIPSE(nX, nY, nRadiusX, nRadiusY[, nStart, nEnde, lFüllen, xFarbe, nModus, xKontur, nTiefe])` | Zeichnet Ellipsen und Sektoren mit optionaler 3D-Tiefe. [Fall 309](../../referenz/dos/fall309/README.de.md) |
+| `GWRITEAT(nX, nY, cText[, xFarbe, nModus, xSchrift, nStil])` | Zeichnet transparenten VGA-Text mit der aktiven oder einer geladenen Schrift und liefert die Textbreite. [Fall 310](../../referenz/dos/fall310/README.de.md) |
+| `GSETPAL()`, `GSETPAL(nFarbe[, aRGB])`, `GSETPAL(aPalette)` | Liest oder ändert die Palette und gibt die vorherigen Werte zurück. [Fall 311](../../referenz/dos/fall311/README.de.md) |
+| `GSETEXCL([nBereich])`, `GSETEXCL(nOben, nLinks, nUnten, nRechts[, lPixel])` | Verwaltet Ausschlussbereiche in Textzellen oder Pixeln. [Fall 312](../../referenz/dos/fall312/README.de.md) |
+| `GFNTLOAD(cDatei)`, `GFNTSET([xSchrift, nOben, nUnten])`, `GFNTERASE(aSchrift)` | Lädt FND- oder FNT-Schriften, wählt eine FND-Schrift für den VGA-Texttreiber und gibt geladene Schriften frei. [Fall 313](../../referenz/dos/fall313/README.de.md) |
 | `SETCOLOR([cFarbe])`, `SETCURSOR([nForm])` | Lesen die bisherige Farbe bzw. Cursorform und setzen bei Übergabe den neuen Wert. |
 | `COLORSELECT(nIndex)`, `ISDEFCOLOR()`, `SETBLINK([lBlinken])` | Wählen einen Farbeintrag, prüfen die Startpalette und schalten zwischen Blinken und heller Hintergrundfarbe um. [DOS-Vergleich](../../referenz/dos/fall245/README.de.md) |
 | `DISPBEGIN()`, `DISPCOUNT()`, `DISPEND()` | Puffern Anzeigeaktualisierungen und verwalten die Verschachtelung. [DOS-Vergleich](../../referenz/dos/fall245/README.de.md) |

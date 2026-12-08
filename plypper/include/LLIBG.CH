@@ -19,6 +19,27 @@
 #define LLG_MODE_AND -2
 #define LLG_MODE_OR -3
 #define LLG_MODE_XOR -4
+#define LLG_MODE_NIL -5
+#define LLG_FNT_ROM -2
+#define LLG_FNT_SIGNATURE 1
+#define LLG_FNT_CARGO 2
+#define LLG_FNT_FIXED 3
+#define LLG_FNT_NAME 4
+#define LLG_FNT_BOLD 5
+#define LLG_FNT_ITALIC 6
+#define LLG_FNT_STRIKEOUT 7
+#define LLG_FNT_HEIGHT 8
+#define LLG_FNT_AVGWIDTH 9
+#define LLG_FNT_SIZE 10
+#define LLG_FNT_IS_FND "LLIBFND"
+#define LLG_FNT_IS_FNT "LLIBFNT"
+#define LLG_FNT_DISPLAY_NORMAL 0
+#define LLG_FNT_DISPLAY_ITALIC 1
+#define LLG_FNT_DISPLAY_BOLD 2
+#define LLG_FNT_DISPLAY_UNDERLINE 4
+#define LLG_EXCL_KILL_ALL -1
+#define LLM_COOR_TEXT .F.
+#define LLM_COOR_GRAPH .T.
 #define LLG_FILL .T.
 #define LLG_FRAME .F.
 #endif

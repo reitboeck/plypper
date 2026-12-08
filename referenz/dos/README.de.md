@@ -270,6 +270,11 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 306 · CLIPPER und LLIBG · GRECT](fall306/README.de.md)
 - [Fall 307 · CLIPPER und LLIBG · GFRAME](fall307/README.de.md)
 - [Fall 308 · CLIPPER und LLIBG · GPOLYGON](fall308/README.de.md)
+- [Fall 309 · CLIPPER und LLIBG · GELLIPSE](fall309/README.de.md)
+- [Fall 310 · CLIPPER und LLIBG · GWRITEAT](fall310/README.de.md)
+- [Fall 311 · CLIPPER und LLIBG · GSETPAL](fall311/README.de.md)
+- [Fall 312 · CLIPPER und LLIBG · GSETEXCL](fall312/README.de.md)
+- [Fall 313 · CLIPPER und LLIBG · GFNTLOAD, GFNTSET, GFNTERASE](fall313/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

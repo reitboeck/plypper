@@ -162,6 +162,11 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `GRECT(nX1, nY1, nX2, nY2[, lFill, nColor, nMode])` | Draws a frame or fills the rectangle with `LLG_FILL`. [Case 306](../../referenz/dos/fall306/README.md) |
 | `GFRAME(nX1, nY1, nX2, nY2, xBackground, xLight, xDark, nTop, nRight, nBottom, nLeft[, nMode, lFill])` | Draws a 3-D frame with three colors and four edge widths. [Case 307](../../referenz/dos/fall307/README.md) |
 | `GPOLYGON(aVertices[, lFill, xOutline, xFill, nMode])` | Draws closed outlines and fills polygons. The color and mode argument order follows the DOS implementation. [Case 308](../../referenz/dos/fall308/README.md) |
+| `GELLIPSE(nX, nY, nRadiusX, nRadiusY[, nStart, nEnd, lFill, xColor, nMode, xOutline, nDepth])` | Draws ellipses and sectors with optional 3-D depth. [Case 309](../../referenz/dos/fall309/README.md) |
+| `GWRITEAT(nX, nY, cText[, xColor, nMode, xFont, nStyle])` | Draws transparent VGA text with the active or explicitly loaded font and returns its width. [Case 310](../../referenz/dos/fall310/README.md) |
+| `GSETPAL()`, `GSETPAL(nColor[, aRGB])`, `GSETPAL(aPalette)` | Reads or changes the palette and returns its previous values. [Case 311](../../referenz/dos/fall311/README.md) |
+| `GSETEXCL([nRegion])`, `GSETEXCL(nTop, nLeft, nBottom, nRight[, lPixels])` | Manages exclusion regions in text cells or pixels. [Case 312](../../referenz/dos/fall312/README.md) |
+| `GFNTLOAD(cFile)`, `GFNTSET([xFont, nTop, nBottom])`, `GFNTERASE(aFont)` | Loads FND or FNT fonts, selects an FND font for VGA text, and releases loaded fonts. [Case 313](../../referenz/dos/fall313/README.md) |
 | `SETCOLOR([cColor])`, `SETCURSOR([nShape])` | Return the previous color or cursor shape and set the new value if supplied. |
 | `COLORSELECT(nIndex)`, `ISDEFCOLOR()`, `SETBLINK([lBlink])` | Select a palette entry, check the startup palette, and switch between blinking and bright backgrounds. [DOS comparison](../../referenz/dos/fall245/README.md) |
 | `DISPBEGIN()`, `DISPCOUNT()`, `DISPEND()` | Buffer display updates and track nested display contexts. [DOS comparison](../../referenz/dos/fall245/README.md) |

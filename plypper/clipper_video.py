@@ -8,7 +8,8 @@ from struct import pack, unpack
 from . import vga_snapshot
 from .clipper_bitmap import Bitmap
 from .clipper_dither import MATCH_PALETTE, nearest_color
-from .flipper_rom import FONT_16
+from .clipper_ellipse import ellipse_endpoint, render_ellipse
+from .clipper_font import ROM_FONT, read_font
 from .numeric import NUMERIC_TYPES
 from .terminal import NORMAL
 from .vga_snapshot import PIXEL_BITS
@@ -31,12 +32,19 @@ def graphics_coordinate(value):
 class VGATextRaster:
     buffered = True
 
-    def __init__(self, terminal, screen):
-        self.terminal = terminal
+    def __init__(self, video, screen):
+        self.video = video
+        self.terminal = video.terminal
         self.screen = screen
         self.scrolls = 0
         self.clip = VGA_BOUNDS
+        self.regions = None
         self.rows = [("", b"")] * DISPLAY_MODES[VGA_MODE][0]
+
+    def allow_pixel(self, x, y):
+        return self.regions is None or any(
+            left <= x <= right and top <= y <= bottom for left, top, right, bottom in self.regions
+        )
 
     def paint(self, row, col, text, attribute, *, clip_pixels=False):
         rows, columns = DISPLAY_MODES[VGA_MODE]
@@ -69,21 +77,27 @@ class VGATextRaster:
                     self.paint(row, column, line[column:column + count], attribute, clip_pixels=force)
                 column += count
 
-    def scanline(self, x, y, colors, transparent=b"", *, clip_pixels=False, operation=None):
+    def scanline(self, x, y, colors, transparent=b"", *, clip_pixels=False, operation=None, exclude=True):
         pixels, width, height = self.screen.pixels, self.screen.width, self.screen.height
         clip_left, top, clip_right, bottom = self.clip if clip_pixels else VGA_BOUNDS
         left, right = max(0, x, clip_left), min(width, x + len(colors), clip_right + 1)
         if max(0, top) <= y <= min(height - 1, bottom) and left < right:
-            target = slice(y * width + left, y * width + right)
-            source = slice(left - x, right - x)
-            line = colors[source]
-            if transparent:
-                line = bytes(old if masked else color for old, masked, color in zip(
-                    pixels[target], transparent[source], line
-                ))
-            elif operation is not None:
-                line = bytes(operation(old, color) for old, color in zip(pixels[target], line))
-            pixels[target] = line
+            spans = ((left, right),) if self.regions is None or not exclude else (
+                (max(left, a), min(right, c + 1)) for a, b, c, d in self.regions if b <= y <= d
+            )
+            for start, end in spans:
+                if start >= end:
+                    continue
+                target = slice(y * width + start, y * width + end)
+                source = slice(start - x, end - x)
+                line = colors[source]
+                if operation is not None:
+                    line = bytes(operation(old, color) for old, color in zip(pixels[target], line))
+                if transparent:
+                    line = bytes(old if masked else color for old, masked, color in zip(
+                        pixels[target], transparent[source], line
+                    ))
+                pixels[target] = line
 
     def fill(self, x, y, width, height, color, operation=None):
         left, top, right, bottom = self.clip
@@ -118,8 +132,10 @@ class VGATextRaster:
             x = x1 + direction * step
             y = y1 + vertical * (((step + 1) * rise - 1) // span)
             if top <= y <= bottom:
-                offset = x * width + y if steep else y * width + x
-                pixels[offset] = operation(pixels[offset], color) if operation is not None else color
+                column, row = (y, x) if steep else (x, y)
+                if self.allow_pixel(column, row):
+                    offset = row * width + column
+                    pixels[offset] = operation(pixels[offset], color) if operation is not None else color
 
     def bitmap(self, x, y, bitmap):
         for row in range(max(0, -y), min(bitmap.height, self.screen.height - y)):
@@ -197,24 +213,117 @@ class VGATextRaster:
                 left, right = sorted((max(0, ceil(start)), min(self.screen.width - 1, floor(end))))
                 self.fill(left, y, right - left + 1, 1, color, operation)
 
+    def ellipse_rows(self, spans, top, bottom, color, operation, filled, caps):
+        if top > bottom:
+            return
+        left, right = spans[top]
+        if filled or caps[0]:
+            self.line(left, top, right, top, color, operation)
+        else:
+            self.line(left, top, left, top, color, operation)
+            self.line(right, top, right, top, color, operation)
+        for row in range(top + 1, bottom + 1):
+            next_left, next_right = spans[row]
+            if filled:
+                self.fill(min(next_left, next_right), row, abs(next_right - next_left) + 1, 1, color, operation)
+            else:
+                self.fill(min(left, next_left), row, abs(next_left - left) + 1, 1, color, operation)
+                self.fill(min(right, next_right), row, abs(next_right - right) + 1, 1, color, operation)
+            left, right = next_left, next_right
+        if not filled and caps[1]:
+            self.line(left, bottom + 1, right, bottom + 1, color, operation)
+
+    def ellipse_extrusion(self, spans, top, bottom, color, ink, operation, depth, sides, caps):
+        if top > bottom:
+            return
+        (left_limit, left_start), (right_limit, right_start) = sides
+
+        def wall(first, last, row):
+            if first <= last:
+                ymin, ymax = sorted((row + 1, row + depth - 1))
+                self.fill(first, ymin, last - first + 1, ymax - ymin + 1, color, operation)
+
+        left, right = spans[top]
+        self.line(left, top, right, top, ink if caps[0] else color, operation)
+        for row in range(top + 1, bottom + 1):
+            next_left, next_right = spans[row]
+            if depth and row >= left_start:
+                wall(left, min(next_left - 1, left_limit), row)
+            if depth and row >= right_start:
+                wall(max(next_right + 1, right_limit), right, row)
+            self.line(left, row, next_left, row, ink, operation)
+            self.line(max(left, next_left) + 1, row, min(right, next_right) - 1, row, color, operation)
+            self.line(right, row, next_right, row, ink, operation)
+            left, right = next_left, next_right
+
+        if depth:
+            wall(left, right, bottom + 1)
+            self.line(left, bottom + 1 + depth, right, bottom + 1 + depth, ink, operation)
+        if caps[1]:
+            self.line(left, bottom + 1, right, bottom + 1, ink, operation)
+        else:
+            self.line(left, bottom + 1, left, bottom + 1, ink, operation)
+            self.line(left + 1, bottom + 1, right - 1, bottom + 1, color, operation)
+        if not depth:
+            return
+        for row in range(top + 1, bottom + 1):
+            left, right = spans[row - 1]
+            next_left, next_right = spans[row]
+            edge_y = row + depth
+            if row > left_start:
+                end = min(next_left, left_limit) - 1
+                if left <= end:
+                    self.line(left, edge_y, end, edge_y, ink, operation)
+            if row > right_start:
+                begin = max(next_right, right_limit) + 1
+                if begin <= right:
+                    self.line(begin, edge_y, right, edge_y, ink, operation)
+
     def text(self, x, y, text, foreground, background=None, *, clip_pixels=False):
         pixels, width = self.screen.pixels, self.screen.width
         clip_left, clip_top, clip_right, clip_bottom = self.clip
         if clip_left > clip_right or max(y, clip_top) > min(y + VGA_CELL_HEIGHT - 1, clip_bottom):
             return
+        font = self.video.fonts[self.video.active_font]
+        top, bottom = (1, font.height) if clip_pixels else self.video.font_clips[self.video.active_font]
         for column, char in enumerate(text.encode("cp437", errors="replace")):
-            start = char * VGA_CELL_HEIGHT
             left = x + column * CELL_WIDTH
             if max(left, clip_left) > min(left + CELL_WIDTH - 1, clip_right):
                 continue
-            for line, bits in enumerate(FONT_16[start:start + VGA_CELL_HEIGHT], y):
+            # Standard text paints a whole cell whenever any part of it is visible.
+            if self.regions is not None and not clip_pixels and not any(
+                left <= c and left + CELL_WIDTH - 1 >= a and y <= d and y + VGA_CELL_HEIGHT - 1 >= b
+                for a, b, c, d in self.regions
+            ):
+                continue
+            _, rows = font.glyph(char)
+            for line, bits in enumerate(rows[top - 1:bottom], y + top - 1):
                 if background is not None:
                     colors = bytes(foreground if bits & mask else background for mask in PIXEL_BITS)
-                    self.scanline(left, line, colors, clip_pixels=clip_pixels)
+                    self.scanline(left, line, colors, clip_pixels=clip_pixels, exclude=clip_pixels)
                 elif 0 <= line < self.screen.height:
                     for col, mask in enumerate(PIXEL_BITS, left):
-                        if bits & mask and 0 <= col < width:
+                        if bits & mask and 0 <= col < width and (not clip_pixels or self.allow_pixel(col, line)):
                             pixels[line * width + col] = foreground
+
+    def graphics_text(self, x, y, glyphs, font, clip, color, operation, italic, bold):
+        regions = (self.clip,) if self.regions is None else self.regions
+        first, last = clip
+        for width, rows in glyphs:
+            extent = width + italic + bold
+            colors = bytes((color,)) * extent
+            if 0 <= x and x + extent <= self.screen.width:
+                for row in range(first - 1, last):
+                    line = y + row
+                    if not any(a <= x and x + extent - 1 <= c and b <= line <= d for a, b, c, d in regions):
+                        continue
+                    shift = (font.height - 1 - row) // 2 if italic else 0
+                    bits = rows[row] << (italic - shift + bold)
+                    for _ in range(bold):
+                        bits |= bits >> 1
+                    mask = bytes(not bits & (1 << bit) for bit in range(extent - 1, -1, -1))
+                    self.scanline(x, line, colors, mask, clip_pixels=True, operation=operation)
+            x += width
 
     def cursor_image(self, pixels):
         terminal, screen = self.terminal, self.screen
@@ -238,8 +347,15 @@ class ClipperVideo:
         self.setting = TEXT_MODE
         self.color_count = 1
         self.clip = VGA_BOUNDS
+        self.exclusions = []
+        self.exclusion_count = 0
         self.draw_color = 7
         self.draw_mode = -256
+        self.fonts = {1: ROM_FONT}
+        self.font_clips = {1: (1, 16)}
+        self.active_font = 1
+        self.next_font = 2
+        self.graphics_palette = []
 
     @property
     def surface(self):
@@ -251,6 +367,7 @@ class ClipperVideo:
         if mode == current:
             return
 
+        self.font_clips[1] = (1, ROM_FONT.height)
         terminal = self.terminal
         cursor = terminal.row, terminal.col
         rows, columns = DISPLAY_MODES[mode]
@@ -258,7 +375,9 @@ class ClipperVideo:
         if mode == VGA_MODE:
             from .flipper import GraphicsScreen
             surface = GraphicsScreen(columns * CELL_WIDTH, rows * VGA_CELL_HEIGHT, mouse_enabled=True)
-            surface.driver = VGATextRaster(terminal, surface)
+            surface.driver = VGATextRaster(self, surface)
+            self.graphics_palette = [tuple(channel & 252 for channel in entry) for entry in MATCH_PALETTE]
+        self.exclusion_count = 0
         terminal.begin_display()
         try:
             terminal.set_graphics(surface)
@@ -308,8 +427,87 @@ class ClipperVideo:
         if len(coordinates) >= 4 and all(type(value) in NUMERIC_TYPES for value in coordinates[:4]):
             self.clip = tuple(int(value) for value in coordinates[:4])
             surface = self.surface
+            self.exclusion_count = 0
             if surface is not None:
                 surface.driver.clip = self.clip
+                surface.driver.regions = None
+        return previous
+
+    def update_exclusion_regions(self):
+        surface = self.surface
+        if surface is None:
+            return
+        regions = [self.clip]
+        for left, top, right, bottom, graphics in self.exclusions[:self.exclusion_count]:
+            if not graphics:
+                left, right = left * CELL_WIDTH, (right + 1) * CELL_WIDTH - 1
+                top, bottom = top * VGA_CELL_HEIGHT, (bottom + 1) * VGA_CELL_HEIGHT - 1
+            remaining = []
+            for a, b, c, d in regions:
+                x1, y1, x2, y2 = max(left, a), max(top, b), min(right, c), min(bottom, d)
+                if x1 > x2 or y1 > y2:
+                    remaining.append((a, b, c, d))
+                else:
+                    remaining.extend(rect for rect in (
+                        (a, b, c, y1 - 1), (a, y2 + 1, c, d),
+                        (a, y1, x1 - 1, y2), (x2 + 1, y1, c, y2)
+                    ) if rect[0] <= rect[2] and rect[1] <= rect[3])
+            regions = remaining
+        surface.driver.regions = regions if self.exclusion_count else None
+
+    def set_exclusion(self, *args):
+        if len(args) < 4:
+            if not args or type(args[0]) not in NUMERIC_TYPES:
+                return self.exclusion_count
+            index = graphics_coordinate(args[0]) - 1
+            if index < 0:
+                self.exclusion_count = 0
+                self.update_exclusion_regions()
+                return None
+            if index > self.exclusion_count:
+                return [None] * 5
+            left, top, _, bottom, _ = self.exclusions[index] if index < len(self.exclusions) else (0, 0, 0, 0, False)
+            return [left, top, left, bottom, self.surface is not None]
+        if self.exclusion_count < 50 and all(type(value) in NUMERIC_TYPES for value in args[:4]):
+            top, left, bottom, right = map(graphics_coordinate, args[:4])
+            left, right = sorted((left, right))
+            top, bottom = sorted((top, bottom))
+            index = self.exclusion_count
+            self.exclusions[index:index + 1] = [(left, top, right, bottom, len(args) >= 5 and args[4] is True)]
+            self.exclusion_count += 1
+            self.update_exclusion_regions()
+        return self.exclusion_count
+
+    def set_palette(self, color=None, *args):
+        surface = self.surface
+        video = self.terminal.video
+        palette = (self.graphics_palette if surface is not None else
+                   [tuple(channel << 2 for channel in video.dac[slot]) for slot in video.mapping])
+        index = int(color) if type(color) in NUMERIC_TYPES else -1
+        single = 0 <= index < self.color_count
+        previous = list(palette[index]) if single else [list(rgb) for rgb in palette[:self.color_count]]
+        if single:
+            components = args[0] if len(args) == 1 and isinstance(args[0], list) else args
+            entries = ((index, components),)
+        else:
+            entries = enumerate(color[:self.color_count]) if isinstance(color, list) else ()
+        changed = False
+        for slot, components in entries:
+            if (isinstance(components, (tuple, list)) and len(components) >= 3
+                    and all(type(channel) in NUMERIC_TYPES for channel in components[:3])):
+                rgb = tuple(int(channel) & 252 for channel in components[:3])
+                if surface is not None:
+                    palette[slot] = rgb
+                    surface.palette[slot] = "#%02x%02x%02x" % tuple(channel | (channel >> 6) for channel in rgb)
+                else:
+                    video.dac[video.mapping[slot]] = tuple(channel >> 2 for channel in rgb)
+                    video.custom_palette = True
+                changed = True
+        if changed:
+            if surface is not None:
+                self.terminal.render_graphics()
+            else:
+                self.terminal.render_screen()
         return previous
 
     def display_bitmap(self, handle=None, x=None, y=None, *_):
@@ -344,13 +542,16 @@ class ClipperVideo:
         return self.pixel_color(self.draw_color)
 
     @staticmethod
-    def graphics_color(value):
+    def graphics_color_value(value):
         if type(value) in NUMERIC_TYPES:
             value = int(value) & 0xFFFF
-            return None if value == 0xFFFF else value & 15
+            return -1 if value == 0xFFFF else value
         if isinstance(value, list) and len(value) >= 3 and all(type(part) in NUMERIC_TYPES for part in value[:3]):
-            return nearest_color(tuple(int(part) & 255 for part in value[:3]), MATCH_PALETTE)
-        return None
+            return sum((int(part) & 255) << shift for part, shift in zip(value, (0, 8, 16))) - 0x80000000
+        return -1
+
+    def graphics_color(self, value):
+        return self.pixel_color(self.graphics_color_value(value))
 
     def put_pixel(self, x=None, y=None, color=None, *mode):
         operation = self.pixel_operation(mode)
@@ -365,6 +566,8 @@ class ClipperVideo:
         left, top, right, bottom = self.clip
         if not (max(0, left) <= x <= min(surface.width - 1, right)
                 and max(0, top) <= y <= min(surface.height - 1, bottom)):
+            return
+        if not surface.driver.allow_pixel(x, y):
             return
         index = y * surface.width + x
         surface.pixels[index] = color if operation is None else operation(surface.pixels[index], color)
@@ -433,6 +636,97 @@ class ClipperVideo:
         surface.driver.polygon(points, self.graphics_color(outline),
                                self.graphics_color(background) if filled is not False else None, operation)
         self.terminal.render_graphics()
+
+    def draw_ellipse(self, x=None, y=None, rx=None, ry=None, start=None, end=None, filled=False, *options):
+        if options:
+            self.draw_color = self.graphics_color_value(options[0])
+        outline = self.graphics_color_value(options[2]) if len(options) >= 3 else self.draw_color
+        color, ink = self.pixel_color(self.draw_color), self.pixel_color(outline)
+        surface = self.surface
+        if surface is None or color is None or ink is None:
+            return
+        x, y, rx, ry, start, end = map(graphics_coordinate, (x, y, rx, ry, start, end))
+        rx, ry = abs(rx), abs(ry)
+        mode = (graphics_coordinate(options[1]) % 256 - 256) if len(options) >= 2 else -1
+        operation = PIXEL_OPERATIONS[(-1 - mode) & 3]
+        depth = graphics_coordinate(options[3]) & 255 if len(options) >= 4 else 0
+        if min(rx, ry) < 2:
+            self.draw_mode = mode
+            return
+        start = start % 360 if start < 0 else start
+        end = end % 360 if end < 0 else end
+        raster = surface.driver
+        if start == end and start:
+            self.draw_mode = mode
+            endpoint = ellipse_endpoint(x, y, rx, ry, start)
+            raster.line(x, y, *endpoint, ink, operation)
+        else:
+            render_ellipse(raster, x, y, rx, ry, start, end, filled is not False, color, ink, operation, depth)
+        self.terminal.render_graphics()
+
+    def load_font(self, program, name=None, *_):
+        font = read_font(name, program)
+        if font is None:
+            return None
+        number = self.next_font
+        self.next_font += 1
+        self.fonts[number] = font
+        self.font_clips[number] = (1, font.height)
+        return font.handle(number)
+
+    def font_number(self, handle):
+        if type(handle) in NUMERIC_TYPES and handle == -2:
+            return 1
+        if isinstance(handle, list) and len(handle) == 11 and type(handle[10]) in NUMERIC_TYPES:
+            number = int(handle[10])
+            if number in self.fonts:
+                return number
+        return self.active_font
+
+    def set_font(self, handle=None, top=None, bottom=None, *_):
+        number = self.font_number(handle)
+        if self.fonts[number].signature == "LLIBFND":
+            self.active_font = number
+        number = self.active_font
+        previous = list(self.font_clips[number])
+        if type(top) in NUMERIC_TYPES and type(bottom) in NUMERIC_TYPES:
+            height = self.fonts[number].height
+            first = int(top) & 255
+            first = first if first <= height else 1
+            last = min(height, int(bottom) & 255)
+            if first < last:
+                self.font_clips[number] = (first or 256, last)
+        return previous
+
+    def erase_font(self, handle=None, *_):
+        if isinstance(handle, list) and len(handle) == 11 and type(handle[10]) in NUMERIC_TYPES:
+            number = int(handle[10])
+            if number > 1 and number in self.fonts:
+                del self.fonts[number]
+                del self.font_clips[number]
+                if number == self.active_font:
+                    self.active_font = 1
+
+    def write_graphics_text(self, x=None, y=None, text=None, *options):
+        if not isinstance(text, str):
+            return
+        if options:
+            self.draw_color = self.graphics_color_value(options[0])
+        operation = self.pixel_operation(options[1:2])
+        encoded = text.encode("cp437", errors="replace").partition(b"\0")[0]
+        number = self.font_number(options[2] if len(options) >= 3 else None)
+        font = self.fonts[number]
+        glyphs = [font.glyph(char) for char in encoded]
+        style = (graphics_coordinate(options[3]) & 255) if len(options) >= 4 else 0
+        italic = font.height // 2 if style < 8 and style & 1 else 0
+        bold = (font.height + 15) // 16 if style < 8 and style & 2 else 0
+        color = self.pixel_color(self.draw_color)
+        surface = self.surface
+        if glyphs and color is not None and surface is not None and self.draw_mode != -5:
+            surface.driver.graphics_text(graphics_coordinate(x), graphics_coordinate(y), glyphs, font,
+                                         self.font_clips[number], color, operation, italic, bold)
+            self.terminal.render_graphics()
+        return sum(width for width, _ in glyphs) + italic + bold
 
     def rectangle(self, top=None, left=None, bottom=None, right=None):
         rows, cols = DISPLAY_MODES[VGA_MODE]
