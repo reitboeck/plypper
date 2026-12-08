@@ -1,0 +1,23 @@
+buffered|65|65|0
+positive empty|0|65|T
+zero mask with timeout|66|66|0
+masked poll|67|67|0
+empty after masked poll|0|67|0
+configured zero mask|74|74|0
+configured zero override|75|75|0
+mouse-only mask|76|76|0
+unknown mask|77|77|0
+configured mouse mask|78|78|0
+explicit nil|68|68|0
+nonnumeric timeout|69|69|0
+nonnumeric mask|70|70|0
+omitted delay with mask|0|70|0
+nil delay with mask|0|70|0
+character delay with mask|0|70|0
+keyboard beyond typeahead|53|53|0
+negative buffer size|50|0|53
+unsigned buffer size|65535|0|53
+same buffer size|65535|0|53
+above 4096|50|4097|0
+unsigned wrap|4097|0|0
+minimum nonzero|0|50|0

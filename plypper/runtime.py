@@ -2152,11 +2152,21 @@ class Runtime:
         with self.keys.input_mode(10 if secret else 9):
             return self.form.read_text(Cell(initial), row, col, say is True, prompt, secret=secret)
 
+    def clipper_inkey(self, *args):
+        if not args:
+            return self.inkey()
+        timeout, *mask = args
+        if type(timeout) not in (*NUMERIC_TYPES, float):
+            # The one- and two-argument DOS entry points handle non-numeric delays differently.
+            timeout = None if mask else 0
+        return self.inkey(timeout, *mask)
+
     def inkey(self, timeout=None, mask=None):
         if self.inspection_steps is not None:
             raise RuntimeFault("Class(y) inspector methods cannot read keyboard input")
         self.input_started = True
-        mask = self.event_mask if mask is None else int(mask)
+        timeout = float(timeout) if timeout is not None else None
+        mask = int(mask) if type(mask) in NUMERIC_TYPES else self.event_mask
         previous, self.mouse_input_mask = self.mouse_input_mask, mask
         try:
             return self.read_inkey(timeout, mask)
@@ -2169,7 +2179,7 @@ class Runtime:
         return bool(mask & MOUSE_EVENT_MASK)
 
     def read_inkey(self, timeout, mask):
-        deadline = monotonic() + abs(float(timeout)) if timeout else None
+        deadline = monotonic() + timeout if timeout is not None and timeout > 0 else None
         caller, line, previous_line = self.input_site
         self.keys.before_input(caller, previous_line)
         while True:
@@ -2178,14 +2188,15 @@ class Runtime:
                        or self.keys.bios or self.terminal.injected_keys)
             event = self.terminal.poll_event() if polling else next(self.terminal.events(), None)
             if event is None:
-                if timeout is None or (deadline is not None and monotonic() >= deadline):
+                if timeout is None:
                     return 0
-                if polling:
-                    sleep(0.005)
-                    continue
-                raise RuntimeFault("INKEY reached the end of the keyboard input")
-            key, code = event
-            if isinstance(key, GraphicsPointer):
+                if not polling:
+                    raise RuntimeFault("INKEY reached the end of the keyboard input")
+            else:
+                key, code = event
+                # The DOS mask selects mouse events. Keys remain eligible under any mask.
+                if not isinstance(key, GraphicsPointer):
+                    return code
                 if self.basecls_mouse is not None:
                     mouse_record_pointer(self, key)
                 code = self.pointer_key_code(key, mask)
@@ -2197,8 +2208,10 @@ class Runtime:
                 self.mouse_pointer = key
                 if code:
                     return code
-            elif mask & 128:
-                return code
+            if deadline is not None and monotonic() >= deadline:
+                return 0
+            if event is None:
+                sleep(0.005)
 
     def pointer_key_code(self, pointer, mask):
         previous = self.mouse_pointer or GraphicsPointer(pointer.x, pointer.y, 0)
@@ -3894,7 +3907,7 @@ BUILTINS = {
     "DISPBEGIN": lambda vm, *_: vm.terminal.begin_display(),
     "DISPEND": lambda vm, *_: vm.terminal.end_display(),
     "DISPCOUNT": lambda vm, *_: vm.terminal.display_depth,
-    "INKEY": Runtime.inkey,
+    "INKEY": Runtime.clipper_inkey,
     "_PLYPPER_WAIT": Runtime.wait_for_key,
     "ASC": Runtime.asc,
     "LASTKEY": Runtime.last_key,

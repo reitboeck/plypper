@@ -63,6 +63,7 @@ SOURCES = {
     "fall299": (), "fall300": (), "fall301": (), "fall302": (), "fall303": (), "fall304": (), "fall305": (), "fall306": (), "fall307": (), "fall308": (),
     "fall309": (), "fall310": (), "fall311": (), "fall312": (), "fall313": (),
     "fall314": ("EXTRA.PRG",), "fall315": ("EXTRA.PRG",),
+    "fall316": (), "fall317": (),
 }
 DIO_SOURCE_CASES = ("fall166", "fall167", "fall170", "fall172", "fall173", "fall176", "fall177",
                     "fall181", "fall183", "fall184", "fall185", "fall186", "fall187")
@@ -97,6 +98,7 @@ TIMED_CONSOLE_KEYS = {
     "fall248": ("enter", "right", "enter", "left", "enter", "tab", "enter", "g", "esc", " ",
                 "enter", "enter", "enter", "b", "left", "enter"),
     "fall251": ("right", "q"),
+    "fall317": ("q", "right", "x", "y", "Z"),
 }
 PANEL_CASES = dict.fromkeys(
     ("fall125", "fall126", "fall127", "fall128", "fall129", "fall131", "fall133", "fall134", "fall135",

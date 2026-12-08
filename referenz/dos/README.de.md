@@ -277,6 +277,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 313 · CLIPPER und LLIBG · GFNTLOAD, GFNTSET, GFNTERASE](fall313/README.de.md)
 - [Fall 314 · CLIPPER · Aufrufstapel mit ProcName, ProcLine und ProcFile](fall314/README.de.md)
 - [Fall 315 · CLIPPER · Aufrufstapel mit dem DOS-Compilerschalter /B](fall315/README.de.md)
+- [Fall 316 · CLIPPER · INKEY-Wartezeiten und Tastaturpuffer](fall316/README.de.md)
+- [Fall 317 · CLIPPER · INKEY mit verzögerten BIOS-Tasten](fall317/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

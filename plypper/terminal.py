@@ -1050,8 +1050,9 @@ class Terminal:
 
     def set_typeahead(self, count=None):
         previous = self.typeahead
-        if type(count) is int and count >= 0:
-            self.typeahead = 0 if not count else max(50, min(count, 4096))
+        if type(count) is int:
+            count &= 0xffff
+            self.typeahead = max(50, count) if count else 0
             self.injected_keys.clear()
         return previous
 

@@ -173,7 +173,7 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `DISPBOX(nTop, nLeft, nBottom, nRight, xFrame [, cColor])` | Draws a frame. `xFrame` can be a built-in frame type or a sequence of frame characters. |
 | `SCROLL(nTop, nLeft, nBottom, nRight [, nRows [, nColumns]])` | Scrolls content inside the rectangle or clears it when both offsets are 0. |
 | `SAVESCREEN([nTop, nLeft, nBottom, nRight])`, `RESTSCREEN(nTop, nLeft, nBottom, nRight, xScreen)` | Save and restore characters with attributes in text mode and pixels with a Light Lib array in VGA mode. [Case 299](../../referenz/dos/fall299/README.md) |
-| `INKEY()`, `INKEY(0 [, nMask])`, `LASTKEY()` | Read a key code or return the last key code read. `INKEY(0)` waits for input. Positive timeouts are open. |
+| `INKEY([nSeconds] [, nMask])`, `LASTKEY()` | `INKEY()` polls immediately. Positive values set a timeout in seconds. Zero, negative values, and a single non-numeric argument wait for input. With two arguments and a non-numeric delay, the function polls immediately. `LASTKEY()` returns the last code read. [Case 316](../../referenz/dos/fall316/README.md) · [Case 317](../../referenz/dos/fall317/README.md) |
 | `MPRESENT()`, `MLEFTDOWN()`, `MRIGHTDOWN()` | Reports the virtual mouse and the state of its buttons. [Case 273](../../referenz/dos/fall273/README.md) |
 | `MROW()`, `MCOL()`, `MSETPOS(nRow, nCol)`, `MSETBOUNDS()`, `MSETBOUNDS(nTop, nLeft, nBottom, nRight)` | Reads or sets the mouse coordinates and resets or sets their bounds. [Case 273](../../referenz/dos/fall273/README.md) |
 | `MSETCURSOR([lVisible])` | Reads or changes the mouse cursor visibility and returns its previous state. [Case 273](../../referenz/dos/fall273/README.md) |

@@ -130,12 +130,12 @@ Common scope clauses are `ALL`, `REST`, `NEXT n`, `RECORD n`, `FOR`, and `WHILE`
 | `SET COLOR TO [Color, …]`, `SET CURSOR ON/OFF` | Set the text colors or show or hide the cursor. |
 | `SET CONFIRM ON/OFF`, `SET ESCAPE ON/OFF` | Control field confirmation and whether Esc cancels `READ`. |
 | `SET DELIMITERS ON/OFF`, `SET DELIMITERS TO cCharacter` | Manage the delimiters in the GET display. |
-| `SET EVENTMASK TO nMask` | Sets the event mask. Supported input events depend on the host profile. |
+| `SET EVENTMASK TO nMask` | `Inkey()` uses the mask for mouse events. Keystrokes remain readable in DOS under every tested mask. Available mouse events depend on the host profile. [Case 316](../../referenz/dos/fall316/README.md) · [Case 317](../../referenz/dos/fall317/README.md) |
 | `SET FORMAT TO [File]` | Attaches or detaches a format program for text forms. |
 | `SET FUNCTION nKey TO cText` | Binds text input to a function key. |
 | `SET KEY nKey TO [Procedure]` | Binds a procedure to a key code or removes the binding. |
 | `SET MESSAGE TO [nRow [CENTER]]` | Sets the row for menu messages and optionally centers them. |
-| `SET TYPEAHEAD TO [nSize]` | Sets the keyboard buffer size. The default is 50. |
+| `SET TYPEAHEAD TO [nSize]` | Sets the size and clears the keyboard buffer. The size is treated as an unsigned 16-bit value. Zero disables the buffer. Sizes from 1 to 49 are raised to 50. [Case 316](../../referenz/dos/fall316/README.md) |
 | `SET VIDEOMODE TO 3/18` | Switches the IDE text panel between 25 × 80 text cells and a 640 × 480 VGA raster with 30 × 80 character cells. [Case 297](../../referenz/dos/fall297/README.md) |
 | `SET WRAP ON/OFF` | Allows navigation to wrap at the end of a menu. |
 

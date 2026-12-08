@@ -130,12 +130,12 @@ Häufige Auswahlklauseln sind `ALL`, `REST`, `NEXT n`, `RECORD n`, `FOR` und `WH
 | `SET COLOR TO [Farbe, …]`, `SET CURSOR ON/OFF` | Setzen die Textfarben oder zeigen bzw. verbergen den Cursor. |
 | `SET CONFIRM ON/OFF`, `SET ESCAPE ON/OFF` | Steuern die Feldbestätigung und den Abbruch von `READ` mit Esc. |
 | `SET DELIMITERS ON/OFF`, `SET DELIMITERS TO cZeichen` | Verwalten die Begrenzungszeichen der GET-Anzeige. |
-| `SET EVENTMASK TO nMaske` | Setzt die Ereignismaske. Die unterstützten Eingabeereignisse hängen vom Hostprofil ab. |
+| `SET EVENTMASK TO nMaske` | `Inkey()` berücksichtigt die Maske bei Mausereignissen. Tastendrücke bleiben in DOS bei jeder getesteten Maske lesbar. Die verfügbaren Mausereignisse hängen vom Hostprofil ab. [Fall 316](../../referenz/dos/fall316/README.de.md) · [Fall 317](../../referenz/dos/fall317/README.de.md) |
 | `SET FORMAT TO [Datei]` | Verknüpft bzw. löst das Formatprogramm für Bildschirmformulare. |
 | `SET FUNCTION nTaste TO cText` | Legt eine Texteingabe für eine Funktionstaste fest. |
 | `SET KEY nTaste TO [Prozedur]` | Bindet eine Prozedur an einen Tastencode oder entfernt die Belegung. |
 | `SET MESSAGE TO [nZeile [CENTER]]` | Legt die Hinweiszeile eines Menüs und ihre optionale Zentrierung fest. |
-| `SET TYPEAHEAD TO [nGroesse]` | Setzt die Größe des Tastaturpuffers. Ohne Wert gilt 50. |
+| `SET TYPEAHEAD TO [nGroesse]` | Setzt die Puffergröße und leert den Tastaturpuffer. Die Größe wird als vorzeichenloser 16-Bit-Wert behandelt. Null deaktiviert den Puffer. Für Werte von 1 bis 49 gilt die Mindestgröße 50. [Fall 316](../../referenz/dos/fall316/README.de.md) |
 | `SET VIDEOMODE TO 3/18` | Schaltet im IDE-Textpanel zwischen 25 × 80 Textzellen und 640 × 480 VGA-Pixeln mit 30 × 80 Zeichen um. [Fall 297](../../referenz/dos/fall297/README.de.md) |
 | `SET WRAP ON/OFF` | Erlaubt den Umlauf am Ende der Menüauswahl. |
 

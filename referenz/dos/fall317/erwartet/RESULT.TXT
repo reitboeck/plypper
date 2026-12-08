@@ -1,0 +1,7 @@
+negative wait|113|113
+physical peek|4|113
+physical mouse mask|4|4
+nil waits|120|120
+character waits|121|121
+timed key|90|90
+empty|0|90
