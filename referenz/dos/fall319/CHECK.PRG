@@ -1,0 +1,25 @@
+#include "SET.CH"
+PROCEDURE Main()
+LOCAL h := FCreate("RESULT.TXT")
+AltD(0)
+AltD()
+Emit(h,"disabled Alt+D",Inkey(0))
+Set(_SET_DEBUG,1)
+Emit(h,"after Alt+D hotkey",Inkey(0))
+Emit(h,"plain F5 while enabled",Inkey(0))
+AltD(NIL)
+Emit(h,"after AltD(NIL)",Inkey(0))
+AltD("ignored")
+Emit(h,"after character action",Inkey(0))
+AltD(2)
+Emit(h,"after numeric action 2",Inkey(0))
+AltD()
+Emit(h,"after AltD()",Inkey(0))
+AltD(0)
+FClose(h)
+ErrorLevel(7)
+RETURN
+
+STATIC PROCEDURE Emit(out,label,nKey)
+FWrite(out,label+"|"+LTrim(Str(nKey))+Chr(13)+Chr(10))
+RETURN

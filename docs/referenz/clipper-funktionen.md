@@ -232,6 +232,7 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `MEMORY([nMode])` | Returns a runtime compatibility value for the memory profile. |
 | `PCOUNT()` | Returns the number of arguments supplied to the current routine. |
 | `SET(nOption [, xValue])` | Reads and changes supported runtime options. The header defines their constants. [SET.CH](../../plypper/include/SET.CH) |
+| `ALTD([xAction])`, `SET(_SET_DEBUG [, nMode])` | Action 0 disables the debugger and action 1 enables it. `ALTD()` stops on the current source line when the debugger is active. The tested arguments `NIL`, a character string, and 2 also stop execution. `SET(_SET_DEBUG, 0/1)` changes the setting and returns its previous logical value. [Case 318](../../referenz/dos/fall318/README.md) · [Case 319](../../referenz/dos/fall319/README.md) |
 | `SETCANCEL([lEnabled])` | Reads or changes whether the program can be interrupted from the keyboard. |
 | `TYPE(cExpression)`, `VALTYPE(xValue)` | Return a type letter for an expression string or an evaluated value, respectively. `NIL` gives `U`. |
 | `VERSION()` | Returns the runtime version identifier. |

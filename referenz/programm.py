@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 from shutil import copyfile
 import struct
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 from abnahme import compare, dos_status, plypper
@@ -63,7 +65,7 @@ SOURCES = {
     "fall299": (), "fall300": (), "fall301": (), "fall302": (), "fall303": (), "fall304": (), "fall305": (), "fall306": (), "fall307": (), "fall308": (),
     "fall309": (), "fall310": (), "fall311": (), "fall312": (), "fall313": (),
     "fall314": ("EXTRA.PRG",), "fall315": ("EXTRA.PRG",),
-    "fall316": (), "fall317": (),
+    "fall316": (), "fall317": (), "fall318": (), "fall319": (),
 }
 DIO_SOURCE_CASES = ("fall166", "fall167", "fall170", "fall172", "fall173", "fall176", "fall177",
                     "fall181", "fall183", "fall184", "fall185", "fall186", "fall187")
@@ -99,6 +101,7 @@ TIMED_CONSOLE_KEYS = {
                 "enter", "enter", "enter", "b", "left", "enter"),
     "fall251": ("right", "q"),
     "fall317": ("q", "right", "x", "y", "Z"),
+    "fall319": ("alt-d", "alt-d", "f5", "w", "f5", "f5", "n", "f5", "c", "f5", "t", "f5", "q", "alt-x", "y", "enter"),
 }
 PANEL_CASES = dict.fromkeys(
     ("fall125", "fall126", "fall127", "fall128", "fall129", "fall131", "fall133", "fall134", "fall135",
@@ -364,6 +367,9 @@ def run_original(case, emulator, *, read_from=None, compare_rcoop=False):
         extra = (b"\r\nIF ERRORLEVEL 1 GOTO COMPFAIL\r\n"
                  b"CLIPPER EXTRA.PRG " + flags + b" >> COMPILE.LOG")
         batch.write_bytes(batch.read_bytes().replace(b"CLIPPER CHECK.PRG /N /W > COMPILE.LOG", command + extra))
+    if case.name == "fall319":
+        batch = work / "programm.bat"
+        batch.write_bytes(batch.read_bytes().replace(b"CLIPPER CHECK.PRG /N /W", b"CLIPPER CHECK.PRG /N /W /B"))
     if case.name == "fall246":
         from dos.redirect import stderr_launcher
 
@@ -514,7 +520,11 @@ def compile_plypper(work, source, reference, *, case=None):
 
 def check_execution(work, bytecode, reference, label, *, expected_result=None, expected_stderr=b"",
                     panel=None, input_bytes=None, environment=None, pointer_steps=None):
-    if pointer_steps is None:
+    if label == "fall319":
+        replay = ROOT / label / "replay.py"
+        execution = subprocess.run([sys.executable, str(replay)], cwd=work, input=b"",
+                                   capture_output=True, timeout=30)
+    elif pointer_steps is None:
         options = ("--text-panel",) if panel else ()
         execution = plypper(work, "run", *options, bytecode, input_bytes=input_bytes, environment=environment)
     else:

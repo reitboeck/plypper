@@ -47,6 +47,7 @@ class Debugger:
         self.breakpoints = {}
         self.on_stop = on_stop
         self.enabled = enabled
+        self.program_enabled = True
         self.condition = Condition()
         self.closed = Event()
         self.frames = []
@@ -82,6 +83,8 @@ class Debugger:
         frame.location = location
         path, line = location
         with self.condition:
+            if not self.program_enabled:
+                return
             depth = len(self.frames)
             if line in self.breakpoints.get(os.path.normcase(path), ()):
                 self.suspend("breakpoint")
@@ -92,6 +95,21 @@ class Debugger:
             elif (self.step == "stepIn" or (self.step == "next" and depth <= self.depth)
                   or (self.step == "stepOut" and depth < self.depth)):
                 self.suspend("step")
+
+    def set_program_enabled(self, enabled):
+        with self.condition:
+            self.program_enabled = enabled
+            if not enabled:
+                self.step = None
+                self.pause_requested = False
+
+    def program_break(self):
+        with self.condition:
+            if (self.enabled and self.program_enabled and not self.paused
+                    and self.frames and self.frames[-1].location):
+                self.suspend("breakpoint")
+                return True
+        return False
 
     def suspend(self, reason):
         self.step = None
@@ -110,7 +128,7 @@ class Debugger:
 
     def request_pause(self):
         with self.condition:
-            if not self.paused and self.enabled:
+            if not self.paused and self.enabled and self.program_enabled:
                 self.pause_requested = True
 
     def resume(self, command):

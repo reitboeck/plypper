@@ -232,6 +232,7 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `MEMORY([nModus])` | Liefert einen Laufzeitwert zum Speicherprofil. Die Ergebnisse beziehen sich auf Plypper. |
 | `PCOUNT()` | Liefert die Zahl der übergebenen Argumente der laufenden Routine. |
 | `SET(nOption [, xWert])` | Liest und ändert unterstützte Laufzeitoptionen. Der Header enthält ihre Konstanten. [SET.CH](../../plypper/include/SET.CH) |
+| `ALTD([xAktion])`, `SET(_SET_DEBUG [, nMode])` | Aktion 0 deaktiviert den Debugger und Aktion 1 aktiviert ihn. `ALTD()` hält bei aktivem Debugger an der aktuellen Quellzeile. Die geprüften Argumente `NIL`, eine Zeichenfolge und 2 lösen ebenfalls einen Halt aus. `SET(_SET_DEBUG, 0/1)` schaltet die Option und liefert den vorherigen logischen Wert. [Fall 318](../../referenz/dos/fall318/README.de.md) · [Fall 319](../../referenz/dos/fall319/README.de.md) |
 | `SETCANCEL([lAktiv])` | Fragt den Zustand des Programmabbruchs per Tastatur ab oder setzt ihn. |
 | `TYPE(cAusdruck)`, `VALTYPE(xWert)` | Liefern einen Typbuchstaben aus einem Ausdruckstext bzw. aus einem bereits ausgewerteten Wert. `NIL` ergibt `U`. |
 | `VERSION()` | Liefert die Versionskennung der Laufzeit. |

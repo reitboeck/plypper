@@ -1,0 +1,25 @@
+initial|L/F|U
+debug on|U|L/T
+debug call|U|L/T
+debug invalid|U|L/T
+debug nil|U|L/T
+debug false|U|L/T
+debug character|U|L/T
+debug negative|U|L/T
+debug fraction|U|L/F
+debug off|U|L/F
+debug call while off|U|L/F
+set numeric on|L/F|L/T
+set logical off|L/T|L/T
+set character off|L/T|L/T
+set numeric two|L/T|L/T
+set numeric off|L/T|L/F
+set negative|L/F|L/F
+set two while off|L/F|L/F
+set negative while on|L/T|L/T
+set fraction|L/T|L/F
+altd low word one|U|L/T
+altd low word zero|U|L/F
+set low word one|L/F|L/T
+set low word zero|L/T|L/F
+set nil|L/F|L/F

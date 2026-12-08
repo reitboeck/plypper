@@ -1,0 +1,7 @@
+disabled Alt+D|288
+after Alt+D hotkey|119
+plain F5 while enabled|-4
+after AltD(NIL)|110
+after character action|99
+after numeric action 2|116
+after AltD()|113

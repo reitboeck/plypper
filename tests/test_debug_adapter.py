@@ -80,7 +80,7 @@ class DebugAdapterTest(unittest.TestCase):
             source = project / "MAIN.PRG"
             source.write_text(
                 'PROCEDURE Main\nLOCAL nValue := 2\nnValue += 5\n'
-                '@ 0, 0 SAY "Debugger"\nINKEY(0)\nRETURN\n', encoding="ascii",
+                '@ 0, 0 SAY "Debugger"\nAltD()\nINKEY(0)\nRETURN\n', encoding="ascii",
             )
             manifest = project / "plypper.project.json"
             manifest.write_text(json.dumps({
@@ -135,6 +135,9 @@ class DebugAdapterTest(unittest.TestCase):
                     request("next", threadId=1)
                     self.assertEqual(expect("event", "stopped")["body"]["reason"], "step")
                     check_frame(4, "7")
+                    request("continue", threadId=1)
+                    self.assertEqual(expect("event", "stopped")["body"]["reason"], "breakpoint")
+                    check_frame(5, "7")
                     request("plypperTextMode", mode="132x43")
                     request("continue", threadId=1)
                     while (screen := expect("event", "plypperScreen")["body"])["columns"] != 132:

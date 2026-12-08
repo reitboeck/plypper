@@ -279,6 +279,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 315 · CLIPPER · Activation stack with the DOS compiler’s /B option](fall315/README.md)
 - [Case 316 · CLIPPER · INKEY timeouts and typeahead settings](fall316/README.md)
 - [Case 317 · CLIPPER · INKEY with delayed BIOS keystrokes](fall317/README.md)
+- [Case 318 · CLIPPER · AltD and SET debug state](fall318/README.md)
+- [Case 319 · CLIPPER · Stopping at AltD calls and the Alt+D key](fall319/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

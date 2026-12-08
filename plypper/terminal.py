@@ -191,6 +191,7 @@ class Terminal:
         self.typeahead = 50
         self.cursor_style = 1
         self.last_key = 0
+        self.debug_hotkey = None
         self.text_pointer_handler = None
         self.clipper_pointer_handler = None
         self.bell_settings = (880, 30)
@@ -1182,6 +1183,8 @@ class Terminal:
                 keyboard.record(scan, self.typeahead)
                 if self.window_key(key):
                     continue
+            if key == "alt-d" and self.debug_hotkey and self.debug_hotkey():
+                continue
             if update_last:
                 self.last_key = code
             yield key, code

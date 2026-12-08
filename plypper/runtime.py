@@ -303,6 +303,7 @@ class Runtime:
             raise RuntimeFault("Unsupported bytecode format or version")
         self.routines = program["routines"]
         self.debugger = debugger
+        self.debug_enabled = bool(debugger and debugger.enabled)
         self.inspection_steps = None
         self.entry = program["entry"]
         self.program_path = Path(program_path or self.entry)
@@ -390,6 +391,7 @@ class Runtime:
         self.tools_count = 0
         self.tools_profile = TOOLS_PROFILE_DEFAULT
         self.terminal = Terminal() if terminal is None else terminal
+        self.terminal.debug_hotkey = self.debug_break if debugger else None
         self.files.virtual_console = self.terminal.virtual_console
         if self.library_profile == "oop":
             self.terminal.typeahead = 15
@@ -1444,6 +1446,27 @@ class Runtime:
             self.cancel_enabled = value
         return previous
 
+    def set_debug(self, value=None):
+        previous = self.debug_enabled
+        if self.inspection_steps is None and type(value) in NUMERIC_TYPES:
+            action = int(value) & 0xFFFF
+            if action in (0, 1):
+                self.debug_enabled = bool(action)
+                if self.debugger:
+                    self.debugger.set_program_enabled(self.debug_enabled)
+        return previous
+
+    def alt_d(self, *args):
+        value = args[0] if args else None
+        action = int(value) & 0xFFFF if type(value) in NUMERIC_TYPES else None
+        if action in (0, 1):
+            self.set_debug(action)
+        else:
+            self.debug_break()
+
+    def debug_break(self):
+        return bool(self.debugger and self.debugger.program_break())
+
     def seconds(self):
         now = self.dos_clock.now()
         return now.hour * 3600 + now.minute * 60 + now.second + Decimal(now.microsecond) / 1000000
@@ -1611,6 +1634,8 @@ class Runtime:
             return self.printer.select(value)
         if option == 24:
             return self.printer.target(value, append)
+        if option == 13:
+            return self.set_debug(value)
         if option == 14:
             return self.terminal.set_typeahead(int(value) if type(value) in NUMERIC_TYPES else None)
         if option in (6, 7):
@@ -3695,6 +3720,7 @@ BUILTINS = {
     "SECONDS": Runtime.seconds,
     "TIME": lambda vm: vm.dos_clock.now().strftime("%H:%M:%S"),
     "SETCANCEL": Runtime.set_cancel,
+    "ALTD": Runtime.alt_d,
     "GETSCRMODE": lambda vm: vm.terminal.get_dos_mode(),
     "SETSCRMODE": lambda vm, mode=None: vm.terminal.set_dos_mode(mode),
     "SHOWTIME": lambda vm, *args: vm.terminal.show_time(*args),
