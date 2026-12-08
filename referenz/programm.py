@@ -62,6 +62,7 @@ SOURCES = {
     "fall287": (), "fall288": (), "fall289": (), "fall290": (), "fall291": (), "fall292": (), "fall293": (), "fall294": (), "fall295": (), "fall296": (), "fall297": (), "fall298": (),
     "fall299": (), "fall300": (), "fall301": (), "fall302": (), "fall303": (), "fall304": (), "fall305": (), "fall306": (), "fall307": (), "fall308": (),
     "fall309": (), "fall310": (), "fall311": (), "fall312": (), "fall313": (),
+    "fall314": ("EXTRA.PRG",), "fall315": ("EXTRA.PRG",),
 }
 DIO_SOURCE_CASES = ("fall166", "fall167", "fall170", "fall172", "fall173", "fall176", "fall177",
                     "fall181", "fall183", "fall184", "fall185", "fall186", "fall187")
@@ -73,10 +74,10 @@ DIO_APPLICATION_MODULES = {
 }
 DIO52_CASES = {"fall168", "fall169", "fall170", "fall171", "fall172", "fall173"}
 DIOLIB52_CASES = {"fall174", "fall175", "fall176", "fall177", "fall178"}
-# Exercise the archives with the same unchanged Clipper programs.
+# Reuse program sources for comparisons across libraries or compiler modes.
 SHARED_PROGRAMS = {"fall168": "fall164", "fall170": "fall166", "fall171": "fall165", "fall172": "fall167",
                    "fall179": "fall164", "fall180": "fall169", "fall181": "fall176", "fall182": "fall178",
-                   "fall174": "fall164", "fall175": "fall169", "fall177": "fall167"}
+                   "fall174": "fall164", "fall175": "fall169", "fall177": "fall167", "fall315": "fall314"}
 DIO_CASES = {**dict.fromkeys(("fall164", "fall165", "fall166", "fall167"), "dio4cl53"),
              **dict.fromkeys(("fall179", "fall180", "fall181", "fall182", "fall183", "fall184", "fall185", "fall186", "fall187"), "dioclip5"),
              **dict.fromkeys(DIO52_CASES, "dio4cl52"), **dict.fromkeys(DIOLIB52_CASES, "diolib52")}
@@ -354,6 +355,13 @@ def run_original(case, emulator, *, read_from=None, compare_rcoop=False):
             raise SystemExit(f"Clipper-5.3-Fenstertreiber fehlt unter {driver}")
         copyfile(driver, work / "CTUS.OBJ")
     copy_sources(ROOT, work, ("programm.bat",))
+    if case.name in ("fall314", "fall315"):
+        batch = work / "programm.bat"
+        flags = b"/N /W /B" if case.name == "fall315" else b"/N /W"
+        command = b"CLIPPER CHECK.PRG " + flags + b" > COMPILE.LOG"
+        extra = (b"\r\nIF ERRORLEVEL 1 GOTO COMPFAIL\r\n"
+                 b"CLIPPER EXTRA.PRG " + flags + b" >> COMPILE.LOG")
+        batch.write_bytes(batch.read_bytes().replace(b"CLIPPER CHECK.PRG /N /W > COMPILE.LOG", command + extra))
     if case.name == "fall246":
         from dos.redirect import stderr_launcher
 

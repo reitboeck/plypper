@@ -1,6 +1,5 @@
 """Runtime services used by the DIO Clipper modules."""
 
-from functools import partial
 from textwrap import wrap
 
 from .dates import ClipperDate
@@ -45,12 +44,6 @@ def descend(vm, value):
         return FormattedNumber(-value, vm.set_option(3))
 
 
-def proc_info(vm, depth=0, *, field):
-    if 0 <= depth < len(vm.error_frames):
-        return vm.error_frames[-1 - int(depth)][field]
-    return 0 if field else ""
-
-
 def memo_count(vm, text, width=79, tab=4, word_wrap=True):
     width = max(1, int(width))
     total = 0
@@ -80,7 +73,6 @@ DIO_RUNTIME = {
     "ISDIGIT": lambda vm, s: isinstance(s, str) and s[:1].isascii() and s[:1].isdigit(),
     "ISPRINTER": print_ready,
     "PCOL": lambda vm: vm.printer.col, "PROW": lambda vm: vm.printer.row,
-    "PROCLINE": partial(proc_info, field=1), "PROCNAME": partial(proc_info, field=0),
     "STUFF": stuff, "MLCOUNT": memo_count,
     "TONE": tone,
 }

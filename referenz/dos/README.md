@@ -275,6 +275,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 311 · CLIPPER and LLIBG · GSETPAL](fall311/README.md)
 - [Case 312 · CLIPPER and LLIBG · GSETEXCL](fall312/README.md)
 - [Case 313 · CLIPPER and LLIBG · GFNTLOAD, GFNTSET, GFNTERASE](fall313/README.md)
+- [Case 314 · CLIPPER · Activation stack with ProcName, ProcLine, and ProcFile](fall314/README.md)
+- [Case 315 · CLIPPER · Activation stack with the DOS compiler’s /B option](fall315/README.md)
 - [ObjectDB · DOS reference](objectdb/README.md)
 
 ## Original Tools examples

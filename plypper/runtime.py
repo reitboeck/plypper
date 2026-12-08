@@ -163,6 +163,14 @@ class Block:
     parameters: list
     code: list
     locals: dict
+    defined_at: tuple[str, int] | None = None
+
+
+@dataclass
+class Activation:
+    name: str
+    line: int = 0
+    routine: bool = False
 
 
 def control_reader_block(reader):
@@ -402,7 +410,7 @@ class Runtime:
         self.input_sites = {id(routine["code"]): (name, routine["input_lines"])
                             for name, routine in self.routines.items() if "input_lines" in routine}
         self.keys.legacy = program.get("s87_keys", False)
-        self.error_frames = []
+        self.activations = []
         self.error_lines = {id(r["code"]): {int(pc): line for pc, line in r["error_lines"].items()}
                             for r in self.routines.values() if "error_lines" in r}
         self.current_routine = ""
@@ -476,17 +484,15 @@ class Runtime:
             routine = self.routines[name]
             pending = len(self.superclasses.building)
             previous, self.current_routine = self.current_routine, name
-            if self.error_lines:
-                self.error_frames.append([name.split(":")[-1][:10], 0])
             try:
-                return character_value(self.execute(routine["code"], routine["parameters"], args, {}))
+                activation = Activation(name.split(":")[-1][:10], routine=True)
+                return character_value(self.execute(routine["code"], routine["parameters"], args, {},
+                                                    activation=activation))
             except BaseException:
                 del self.superclasses.building[pending:]
                 raise
             finally:
                 self.current_routine = previous
-                if self.error_lines:
-                    self.error_frames.pop()
         values = [arg.value if isinstance(arg, Cell) else arg for arg in args]
         if name == "DATATYPE":
             argument = args[0] if args else None
@@ -559,7 +565,7 @@ class Runtime:
             function = BUILTINS.get(name)
         if function is not None:
             use_references = name in OOP_REFERENCE_FUNCTIONS and function is OOP_FUNCTIONS.get(name)
-            result = function(self, *(args if use_references else values))
+            result = self.call_builtin(name, function, args if use_references else values)
             if name in ("UPRIGHT", "DELEXT") and function is TPC_FUNCTIONS.get(name) and args and isinstance(args[0], Cell):
                 args[0].value = result
             return result
@@ -984,7 +990,32 @@ class Runtime:
         return self.read_get_fields(fields, save=True, start=start,
                                     line=line if caller == self.current_routine else 0, menu=menu, message=message)
 
-    def execute(self, code, parameters, args, captured):
+    @property
+    def error_frames(self):
+        return [(frame.name, frame.line) for frame in self.activations if frame.routine] if self.error_lines else []
+
+    def call_builtin(self, name, function, args):
+        if name in PROCEDURE_QUERIES or name == "EVAL":
+            return function(self, *args)
+        self.activations.append(Activation(name[:10]))
+        try:
+            return function(self, *args)
+        finally:
+            self.activations.pop()
+
+    def procedure_info(self, name, depth=None, *_):
+        if name == "PROCFILE":
+            # The Clipper 5.3 export returns a constant empty string, even with /B.
+            return ""
+        depth = (int(depth) + 32768) % 65536 - 32768 if type(depth) in NUMERIC_TYPES else 0
+        if depth == -1:
+            return name if name == "PROCNAME" else 0
+        if not 0 <= depth < len(self.activations):
+            return "" if name == "PROCNAME" else 0
+        frame = self.activations[-depth - 1]
+        return frame.name if name == "PROCNAME" else frame.line
+
+    def execute(self, code, parameters, args, captured, *, activation=None):
         locals_ = captured.copy()
         for index, name in enumerate(parameters):
             argument = args[index] if index < len(args) else None
@@ -993,9 +1024,13 @@ class Runtime:
         self.private.append(private)
         frame = self.debugger.enter(code, locals_) if self.debugger else None
         self.argument_counts.append(len(args))
+        if activation is not None:
+            self.activations.append(activation)
         try:
             return self.execute_frame(code, locals_, private, args)
         finally:
+            if activation is not None:
+                self.activations.pop()
             self.argument_counts.pop()
             if self.debugger:
                 self.debugger.leave(frame)
@@ -1019,8 +1054,8 @@ class Runtime:
                     raise RuntimeFault("Class(y) inspector method exceeded its instruction limit")
             if self.debugger:
                 self.debugger.instruction(code, pc)
-            if error_lines and pc in error_lines and self.error_frames:
-                self.error_frames[-1][1] = error_lines[pc]
+            if error_lines and pc in error_lines and self.activations:
+                self.activations[-1].line = error_lines[pc]
             opcode, *operands = code[pc]
             pc += 1
             match opcode:
@@ -1167,7 +1202,9 @@ class Runtime:
                     stack.append(counter >= end if step < 0 else counter <= end)
                 case "CLOSURE":
                     parameters, body = operands
-                    stack.append(Block(parameters, body, locals_.copy()))
+                    owner = self.activations[-1] if self.activations else None
+                    location = (owner.name.removeprefix("(b)"), owner.line) if owner else None
+                    stack.append(Block(parameters, body, locals_.copy(), location))
                 case "ARRAY" | "CALL" | "CALL_DYNAMIC" | "CALL_MEMBER" | "CALL_SUPER" | "CALL_METHOD":
                     count = operands[-1]
                     start = len(stack) - count
@@ -3167,7 +3204,7 @@ class Runtime:
     def run_method(self, instance, definition, target, args):
         routine = self.routines[target]
         return self.execute(routine["code"], routine["parameters"], [instance, *(args or ())],
-                            {"@CLASS": Cell(definition)})
+                            {"@CLASS": Cell(definition)}, activation=Activation(target.split(":")[-1][:10]))
 
     def inspect_class_message(self, instance, declaration, name):
         debugger, self.debugger = self.debugger, None
@@ -3559,10 +3596,13 @@ class Runtime:
             return self.superclasses.call_method(args[0], block.method, args[1:])
         if not isinstance(block, Block):
             return self.signal_error("EVAL", 1004, [block, *args], description="No exported method", gencode=13)
-        return self.execute(block.code, block.parameters, args, block.locals)
+        activation = Activation("(b)" + block.defined_at[0], block.defined_at[1]) if block.defined_at else None
+        return self.execute(block.code, block.parameters, args, block.locals, activation=activation)
 
 # The linker and VM use the same names.
+PROCEDURE_QUERIES = ("PROCNAME", "PROCLINE", "PROCFILE")
 BUILTINS = {
+    **{name: (lambda vm, *args, name=name: vm.procedure_info(name, *args)) for name in PROCEDURE_QUERIES},
     **CLIPPER_MOUSE_FUNCTIONS,
     **NATIONAL_FUNCTIONS,
     **EXTEND_FUNCTIONS,

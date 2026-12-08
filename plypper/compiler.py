@@ -1992,10 +1992,6 @@ def link(routines, builtins, *, debug=False, link_names=None):
     dependencies = known | announcements | set(STARTUP_DRIVERS)
     uses_classy = any(routine.classy for routine in routines)
     version = FORMAT_VERSION if uses_classy else 1
-    # RCOOP's error log includes Clipper procedure names and source line numbers.
-    error_installers = {"ERRORSYS", "REITCOMSYS", "REITCOMSYSTEM", "PROCNAME", "PROCLINE"}
-    report_error_lines = any(ins[0] == "CALL" and ins[1] in error_installers
-                             for routine in routines for ins in routine.code)
     for routine, name in zip(routines, routine_names):
         symbols = module_symbols[routine.module]
         if link_names:
@@ -2019,7 +2015,8 @@ def link(routines, builtins, *, debug=False, link_names=None):
                 if instruction[0] in ("CALL", "CALL_MEMBER", "READ_GETS"):
                     sites[str(pc)] = line
             definition["input_lines"] = sites
-        if report_error_lines and routine.locations:
+        # A macro can ask for the active source line even without a static ProcLine() call.
+        if routine.locations:
             definition["error_lines"] = {pc: loc.line for pc, loc in routine.locations.items()}
         if debug and routine.locations:
             definition["debug"] = {

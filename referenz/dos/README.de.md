@@ -275,6 +275,8 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 311 · CLIPPER und LLIBG · GSETPAL](fall311/README.de.md)
 - [Fall 312 · CLIPPER und LLIBG · GSETEXCL](fall312/README.de.md)
 - [Fall 313 · CLIPPER und LLIBG · GFNTLOAD, GFNTSET, GFNTERASE](fall313/README.de.md)
+- [Fall 314 · CLIPPER · Aufrufstapel mit ProcName, ProcLine und ProcFile](fall314/README.de.md)
+- [Fall 315 · CLIPPER · Aufrufstapel mit dem DOS-Compilerschalter /B](fall315/README.de.md)
 - [ObjectDB · DOS-Referenz](objectdb/README.de.md)
 
 ## Originalbeispiele der Tools

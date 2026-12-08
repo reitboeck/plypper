@@ -1,0 +1,17 @@
+main|MAIN|3|
+invalid|PROCNAME|0|
+far||0|
+nil|MAIN|6|
+string|MAIN|7|
+other module|SECONDMODU|2||MAIN|8|
+static|LONGPROCED|7||SECONDMODU|3||MAIN|8|
+fractional|SECONDMODU|3|
+stored block|(b)MAKESBLOCK|31||MAIN|10|||0|
+inline block|(b)MAIN|11||MAIN|11|||0|
+aeval block|(b)MAIN|12||AEVAL|0||MAIN|12|
+macro|MAIN
+error|/|(b)MAIN|15||FAULTY|34||MAIN|17|
+unwound|MAIN|22||
+far negative||0||0
+depth wrap|MAIN|24|PROCNAME|0
+nested blocks|(b)MAIN|25|(b)MAIN|25|MAIN|25
