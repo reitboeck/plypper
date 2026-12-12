@@ -72,3 +72,13 @@ python3 referenz/programm.py --dos fall219 fall220 fall221 fall222 fall223 fall2
 `DbOrderInfo()` uses the constants in `ORD.CH`. Support for the extended operations depends on the driver. CDX distinguishes filtered and raw key counts and positions. Both honor the scope. NTX index handles support reads and seeks in Plypper. [CA-Clipper 5.3 reference](https://harbour.github.io/ng/c53g01c/ng2a6f6.html)
 
 All 75 public PRG symbols in the nine examined RDD and order modules of the local `CLIPPER.LIB` map to Plypper functions. The native C driver tables and internal `__DB…` helpers belong to the native runtime ABI. [CA-Clipper function reference](https://harbour.github.io/ng/c53g01c/ng797cd.html)
+
+### LLIBG.LIB verification
+
+Cases 297–313 compare text and VGA modes, pixels, palettes, clipping, and graphical GETs with the DOS original. The reference run uses Light Lib 4.22. An older build reports a different library version in `GMODE()` in case 297. The entire suite can be run locally against the recorded reference. Add `--dos` to run a fresh DOS comparison.
+
+DOS reads the RLE4 and RLE8 command bytes in the samples as pixel data. Plypper decodes those bytes and compares its pixels with the uncompressed files from the same DOS run. The built-in fonts differ by nine pixels in the tested glyph. Both cases record separate expected outputs. [RLE4 and RLE8](../../referenz/dos/fall302/README.md) · [Glyph comparison](../../referenz/dos/fall310/README.md)
+
+```sh
+python3 referenz/programm.py fall297 fall298 fall299 fall300 fall301 fall302 fall303 fall304 fall305 fall306 fall307 fall308 fall309 fall310 fall311 fall312 fall313
+```

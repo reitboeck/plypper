@@ -72,3 +72,13 @@ python3 referenz/programm.py --dos fall219 fall220 fall221 fall222 fall223 fall2
 `DbOrderInfo()` verwendet die Konstanten aus `ORD.CH`. Die erweiterten Operationen berücksichtigen den jeweiligen Treiber. Bei CDX unterscheiden sich gefilterte und ungefilterte Schlüsselanzahlen und -positionen. Beide berücksichtigen den Scope. Die NTX-Indexhandles sind in Plypper für Lese- und Suchzugriffe verfügbar. [CA-Clipper-5.3-Referenz](https://harbour.github.io/ng/c53g01c/ng2a6f6.html)
 
 Der Abgleich der lokalen `CLIPPER.LIB` ordnet alle 75 öffentlichen PRG-Symbole der neun geprüften RDD- und Order-Module Plypper-Funktionen zu. Native C-Treibertabellen und interne `__DB…`-Hilfssymbole haben einen eigenen ABI- und Dateiformatkontext. [CA-Clipper-Funktionsreferenz](https://harbour.github.io/ng/c53g01c/ng797cd.html)
+
+### Prüflauf für LLIBG.LIB
+
+Die Fälle 297–313 vergleichen Text- und VGA-Modus, Pixeldaten, Palette, Clipping und grafische GETs mit dem DOS-Original. Der Referenzlauf verwendet Light Lib 4.22. Bei einem älteren Build meldet `GMODE()` in Fall 297 auch eine andere Bibliotheksversion. Mit der gespeicherten Referenz lässt sich der gesamte Prüflauf lokal wiederholen. Für einen frischen DOS-Lauf steht zusätzlich `--dos` zur Verfügung.
+
+DOS interpretiert die RLE4- und RLE8-Kommandobytes in den Beispielen als Pixeldaten. Plypper dekodiert die Kompression und vergleicht seine Pixel mit den unkomprimierten Dateien aus demselben DOS-Lauf. Die eingebauten Schriften unterscheiden sich im getesteten Glyphenbild um neun Pixel. Beide Fälle speichern getrennte Sollwerte. [RLE4 und RLE8](../../referenz/dos/fall302/README.de.md) · [Glyphenvergleich](../../referenz/dos/fall310/README.de.md)
+
+```sh
+python3 referenz/programm.py fall297 fall298 fall299 fall300 fall301 fall302 fall303 fall304 fall305 fall306 fall307 fall308 fall309 fall310 fall311 fall312 fall313
+```
