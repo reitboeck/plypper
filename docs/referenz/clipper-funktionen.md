@@ -48,6 +48,7 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | Call | Result and effect |
 | --- | --- |
 | `ABS(nValue)`, `INT(nValue)` | Return the absolute value or truncate the fractional part, respectively. |
+| `EXP(nValue)`, `LOG(nValue)`, `SQRT(nValue)` | Base-e exponential, natural logarithm, and square root. Negative arguments to `SQRT()` return zero. For `LOG()` on nonpositive values, `STR()` displays asterisks. [DOS comparison and error codes](../../referenz/dos/fall320/README.md) |
 | `MIN(xLeft, xRight)`, `MAX(xLeft, xRight)` | Return the lesser or greater of two comparable values. |
 | `ROUND(nValue, nDecimals)` | Rounds to the specified number of decimal places. |
 | `STR(nValue [, nWidth [, nDecimals]])`, `STRZERO(nValue [, nWidth [, nDecimals]])` | Format a number as a string padded with spaces or zeros, respectively. If it overflows the width, the result contains asterisks. |

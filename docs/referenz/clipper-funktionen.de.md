@@ -48,6 +48,7 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | Aufruf | Ergebnis und Wirkung |
 | --- | --- |
 | `ABS(nWert)`, `INT(nWert)` | Betrag bzw. Ganzzahl durch Abschneiden der Nachkommastellen. |
+| `EXP(nWert)`, `LOG(nWert)`, `SQRT(nWert)` | Exponentialfunktion zur Basis e, natürlicher Logarithmus und Quadratwurzel. Negative Argumente ergeben bei `SQRT()` null. Bei `LOG()` für Werte kleiner oder gleich null zeigt `STR()` Sternchen. [DOS-Vergleich und Fehlercodes](../../referenz/dos/fall320/README.de.md) |
 | `MIN(xLinks, xRechts)`, `MAX(xLinks, xRechts)` | Liefern den kleineren bzw. größeren vergleichbaren Wert. |
 | `ROUND(nWert, nStellen)` | Rundet auf die angegebene Dezimalstelle. |
 | `STR(nWert [, nBreite [, nStellen]])`, `STRZERO(nWert [, nBreite [, nStellen]])` | Liefern einen numerischen Text mit Leerzeichen bzw. Nullen als Auffüllung. Bei Überlauf enthält das Ergebnis Sternchen. |

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from decimal import Decimal, DecimalException
 from fnmatch import fnmatchcase
+from math import exp, log, sqrt
 import operator
 import os
 from pathlib import Path, PureWindowsPath
@@ -57,7 +58,7 @@ from .tool_settings import TOOLS_SETTINGS, ToolsSettings, device_switch
 from .tool_printer import PRINTER_FUNCTIONS
 from .tool_fat import disk_check, set_volume
 from .tool_drives import physical_disks
-from .tool_math import TRIGONOMETRY, ToolsRandom, Trigonometry
+from .tool_math import TRIGONOMETRY, ToolsRandom, Trigonometry, math_value
 from .tool_conversions import DosClock
 from .tool_screen import SCREEN_FUNCTIONS, display_box, screen_file
 from .syntax import CompileError
@@ -1674,6 +1675,20 @@ class Runtime:
         if type(value) in NUMERIC_TYPES:
             return abs(value)
         return self.signal_error("ABS", 1089, [value])
+
+    def scalar_math(self, name, subcode, operation, value=None, *_):
+        if type(value) not in NUMERIC_TYPES:
+            return self.signal_error(name, subcode, [value])
+        if operation is log and value <= 0:
+            return FormattedNumber("-Infinity", self.decimal_places, integer_width=20)
+        if operation is sqrt and value < 0:
+            return FormattedNumber(0, self.decimal_places)
+        try:
+            result = math_value(operation, value)
+        except OverflowError:
+            return self.signal_error("", 0, description="Numeric overflow", gencode=6,
+                                     substitute=False, subsystem="SUPPORT")
+        return FormattedNumber(result, self.decimal_places)
 
     def substr(self, value, start, length=None):
         start = int(require_number(start))
@@ -3824,6 +3839,9 @@ BUILTINS = {
     "VAL": lambda vm, text: parse_number(text),
     "ROUND": lambda vm, value, places: rounded_number(require_number(value), int(places)),
     "ABS": Runtime.abs,
+    "EXP": lambda vm, *args: vm.scalar_math("EXP", 1096, exp, *args),
+    "LOG": lambda vm, *args: vm.scalar_math("LOG", 1095, log, *args),
+    "SQRT": lambda vm, *args: vm.scalar_math("SQRT", 1097, sqrt, *args),
     "_PLYPPER_SET_DECIMALS": Runtime.set_decimals,
     "INT": lambda vm, value: int(require_number(value)),
     "MIN": lambda vm, left, right: left if binary("LESS", left, right, vm.exact) else right,

@@ -216,6 +216,7 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 317 · CLIPPER · INKEY with delayed BIOS keystrokes](fall317/README.md)
 - [Case 318 · CLIPPER · AltD and SET debug state](fall318/README.md)
 - [Case 319 · CLIPPER · Stopping at AltD calls and the Alt+D key](fall319/README.md)
+- [Case 320 · CLIPPER.LIB · EXP, LOG, and SQRT](fall320/README.md)
 
 ## Original Tools examples
 

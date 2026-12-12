@@ -48,7 +48,10 @@ def number_text(number, width=None, places=None, *, pad=" "):
     if width is None:
         width = getattr(number, "integer_width", 10) + (places + 1 if places else 0)
     width = int(width)
-    text = format(rounded_number(number, places), "f")
+    value = Decimal(number)
+    if not value.is_finite() or (value and value.adjusted() >= width):
+        return "*" * width
+    text = format(rounded_number(value, places), "f")
     if len(text) > width:
         return "*" * width
     return text.zfill(width) if pad == "0" else text.rjust(width)
