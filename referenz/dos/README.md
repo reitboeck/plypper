@@ -225,6 +225,8 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 326 · Select records when building indexes](fall326/README.md)
 - [Case 327 · Report pages, grouping and label samples](fall327/README.md)
 - [Case 328 · Flipper · Raster comparison](fall328/README.md)
+- [Case 329 · Free blocks and root values in DBFBLOB](fall329/README.md)
+- [Case 330 · Free text memo blocks in DBFMEMO](fall330/README.md)
 - [Case 331 · Tools · Overlapping windows and GET focus](fall331/README.md)
 
 ## Original Tools examples

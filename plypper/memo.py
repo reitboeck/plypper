@@ -155,6 +155,8 @@ FPT_BLOCK = 64
 FPT_TEXT = 1
 FLEX_MARKER = b"FlexFile3\x03"
 FLEX_HEADER = FPT_HEADER * 2
+FLEX_FREE_DIR_OFFSETS = (524, 528)
+FLEX_FREE_PAGE = 1000
 FLEX_ROOT_POINTER = 536
 FLEX_BLOCK_SIZE = 540
 FPT_ENTRY = struct.Struct(">II")
@@ -269,6 +271,17 @@ class FptMemoFile(MemoFile):
         self.data[begin:begin + len(payload)] = payload
         self.dirty = True
         return pointer
+
+    def validate_free_pages(self):
+        for offset in FLEX_FREE_DIR_OFFSETS:
+            page, = struct.unpack_from("<I", self.data, offset)
+            if not page:
+                continue
+            if page < FLEX_HEADER or page + FPT_ENTRY.size > len(self.data):
+                raise ValueError(f"Invalid FlexFile free-page offset: {self.path}")
+            kind, length = FPT_ENTRY.unpack_from(self.data, page)
+            if kind != FLEX_FREE_PAGE or length < 2 or page + FPT_ENTRY.size + length > len(self.data):
+                raise ValueError(f"Invalid FlexFile free page: {self.path}")
 
     @property
     def root_pointer(self):

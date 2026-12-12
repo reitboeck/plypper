@@ -1,0 +1,10 @@
+blob-initial|1790/1024/1532/0
+blob-shorter|4034/1790/1532/0
+blob-longer|4034/1024/1532/0
+blob-cleared|4034/0/1532/0
+blob-reused|4034/1024/1532/0
+root-initial|4555/1024/1532/4034
+root-shorter|4034/1024/1532/1252
+root-longer|4375/1024/1532/4034
+read-reopen-blob|E/220/B/250
+read-reopen-root|H/320

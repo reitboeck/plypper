@@ -456,6 +456,8 @@ class Database:
     @database_write
     def append_blob(self, kind, payload, *, root=False):
         memo = self.writable_table(standalone=True).memo
+        if self.driver == "DBFBLOB":
+            memo.validate_free_pages()
         if root and kind == FPT_TEXT and not payload:
             memo.set_root_pointer(0)
             pointer = 0

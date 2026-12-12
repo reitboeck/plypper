@@ -22,7 +22,13 @@ ENDIF
 
 Mit `BLOB_EXPORT_OVERWRITE` enthält die ausgegebene Datei exakt die gespeicherten Bytes. Im geprüften DOS-Original beginnt `BLOB_EXPORT_APPEND` beim letzten Byte einer nicht leeren Zieldatei. Verwende für den Binäraustausch den Überschreibmodus. [CA-Clipper-Referenz](https://harbour.github.io/doc/clc53.html#blobimport) · [Memo-Dateiaustausch gegen DOS](../../referenz/dos/fall215/README.de.md)
 
-`REQUEST DBFBLOB` und `USE … VIA "DBFBLOB"` öffnen einen eigenständigen FlexFile-3-Speicher. `DbCreate("RAW", {}, "DBFBLOB")` erzeugt `RAW.DBV`. Die Funktionen `BLOBDirect*()` arbeiten mit einem Blockzeiger. Über `BLOBRoot*()` lässt sich ein Wert an der Dateiwurzel speichern, lesen und sperren. Der DOS-Vergleich prüft Dateiimport, Dateiexport, einen gezielten Leseausschnitt und ein dauerhaft gespeichertes Root-Array mit Zeichenketten, Zahlen, Datum, logischen Werten, NIL und verschachtelten Arrays. Verwende beim Ersetzen eines direkten BLOBs den zurückgegebenen Zeiger weiter. Plypper hängt neue Blöcke an. Die Wiederverwendung freier FlexFile-Blöcke und die Reparatur der Freispeicherlisten sind offen. [Eigenständige DBV gegen DOS](../../referenz/dos/fall216/README.de.md)
+`REQUEST DBFBLOB` und `USE … VIA "DBFBLOB"` öffnen einen eigenständigen FlexFile-3-Speicher. `DbCreate("RAW", {}, "DBFBLOB")` erzeugt `RAW.DBV`. Die Funktionen `BLOBDirect*()` arbeiten mit einem Blockzeiger. Über `BLOBRoot*()` lässt sich ein Wert an der Dateiwurzel speichern, lesen und sperren. Der DOS-Vergleich prüft Dateiimport, Dateiexport, einen gezielten Leseausschnitt und ein dauerhaft gespeichertes Root-Array mit Zeichenketten, Zahlen, Datum, logischen Werten, NIL und verschachtelten Arrays. Verwende beim Ersetzen eines direkten BLOBs den zurückgegebenen Zeiger weiter. Plypper hängt neue Blöcke an. [Eigenständige DBV gegen DOS](../../referenz/dos/fall216/README.de.md)
+
+## Freie Blöcke und Wiederanlauf
+
+Die Messung erfasst Wiederverwendung und Dateigröße bei direkten BLOBs und einem Wurzelwert. DOS verwendet freigegebenen Platz. Plypper hängt neue Blöcke an. [Fall 329](../../referenz/dos/fall329/README.de.md)
+
+Der Wiederanlauftest beendet einen separaten Plypper-Prozess unmittelbar vor oder nach dem atomaren Austausch einer DBV-Testkopie. Vor dem Austausch bleibt die Datei bytegleich und enthält den alten Wurzelwert. Nach dem Austausch lesen DOS und Plypper den neuen Wurzelwert und die bisherigen Binärdaten. Ausgangspunkt sind jeweils eine in DOS und eine in Plypper erstellte DBV-Datei. Beschädigte Verweise auf Freispeicherseiten außerhalb der Datei oder auf einen Nutzdatenblock sperren die Aktualisierung. Gültige Nutzdaten lassen sich weiterhin lesen. Die Reparatur von Freispeicherlisten und Schäden in den Nutzdaten bleiben offen.
 
 ```sh
 python3 referenz/dbfblob.py

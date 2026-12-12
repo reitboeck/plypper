@@ -25,7 +25,9 @@ ENDIF
 
 Über `DBFNTX` lautet die Standardendung `.DBV`. Setze `MFILEEXT` vor dem Anlegen oder erneuten Öffnen der Tabelle, wenn die Memo-Datei die Endung `.FPT` hat. Beide Endungen verwenden in dieser Treiberkombination das FlexFile-3-Textformat. Die DBF hat das Kennbyte `0x83` und speichert dezimale Memo-Blocknummern in den Datensätzen. DOS und Plypper können für denselben Text unterschiedliche Blocknummern vergeben.
 
-Die DOS-Fälle prüfen das Anlegen und Lesen in beiden Laufzeiten, das Ändern von Memos und eines Indexschlüssels unter Datensatzsperren sowie das erneute Öffnen in der anderen Laufzeit. Sie vergleichen die vollständigen Memo-Daten einschließlich NUL, DOS-Dateiende und eines CP437-Zeichens sowie die Ergebnisse der exakten Suche, Präfixsuche und des Softseek. Der geprüfte Funktionsumfang umfasst Text-Memofelder. Die [BLOB-Referenz](dbfblob.de.md) dokumentiert die zusätzlichen DOS-Vergleiche mit Binärdaten. Die Wiederverwendung freier FlexFile-Blöcke ist offen. [Anlegen und Lesen](../../referenz/dos/fall213/README.de.md) · [Gemeinsamer Zugriff und Änderungen](../../referenz/dos/fall214/README.de.md)
+Die DOS-Fälle prüfen das Anlegen und Lesen in beiden Laufzeiten, das Ändern von Memos und eines Indexschlüssels unter Datensatzsperren sowie das erneute Öffnen in der anderen Laufzeit. Sie vergleichen die vollständigen Memo-Daten einschließlich NUL, DOS-Dateiende und eines CP437-Zeichens sowie die Ergebnisse der exakten Suche, Präfixsuche und des Softseek. Der geprüfte Funktionsumfang umfasst Text-Memofelder. Die [BLOB-Referenz](dbfblob.de.md) dokumentiert die zusätzlichen DOS-Vergleiche mit Binärdaten. [Anlegen und Lesen](../../referenz/dos/fall213/README.de.md) · [Gemeinsamer Zugriff und Änderungen](../../referenz/dos/fall214/README.de.md)
+
+DOS vergibt nach Ersetzen und Leeren einen zuvor genutzten Memo-Block erneut. Plypper hängt neue Textblöcke an. Dateigröße, Zeiger und Inhalte nach erneutem Öffnen sind für beide Laufzeiten erfasst. [Fall 330](../../referenz/dos/fall330/README.de.md)
 
 ```sh
 python3 referenz/dbfmemo.py

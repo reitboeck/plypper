@@ -1,0 +1,6 @@
+text-initial|1856/16/24/0
+text-replace-short|4160/29/24/0
+text-cleared|4160/29/0/0
+text-reuse|4160/29/0/16
+text-pack|4160/29/0
+text-reopen|C/200
