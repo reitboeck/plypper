@@ -60,6 +60,13 @@ def layout_tab(tab, width):
     return width if size < 0 else min(width, max(2, size))
 
 
+def memo_count(vm, text=None, width=None, tab=None, wrap=True):
+    width = number_or(width, 79)
+    if not isinstance(text, str) or not 1 <= width <= 254:
+        return 0
+    return sum(1 for _ in line_spans(text, width, layout_tab(tab, width), wrap is not False))
+
+
 def line_position(vm, text=None, width=None, line=None, tab=None, wrap=True):
     width = number_or(width, 79)
     row = number_or(line, None)

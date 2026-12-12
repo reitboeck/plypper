@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .dates import ClipperDate
 from .extend_colors import EXTEND_COLOR_FUNCTIONS
-from .memo_positions import column_position, line_position, position_coordinates
+from .memo_positions import column_position, line_position, memo_count, position_coordinates
 from .memoedit import HARD_BREAK, SOFT_BREAK
 from .numeric import NUMERIC_TYPES, number_text, parse_number
 from .storage import FilePaths
@@ -80,6 +80,15 @@ def pad(vm, value=None, length=0, fill=" ", *, align):
     char = (fill[:1] or "\x00") if isinstance(fill, str) else " "
     left = diff if align == "left" else diff // 2 if align == "center" else 0
     return char * left + text + char * (diff - left)
+
+
+def stuff(vm, text=None, start=None, count=None, replacement=None):
+    if (not isinstance(text, str) or not isinstance(replacement, str)
+            or type(start) not in NUMERIC_TYPES or type(count) not in NUMERIC_TYPES):
+        return ""
+    offset = max(0, (int(start) & 65535) - 1)
+    end = offset + (int(count) & 65535)
+    return text[:offset] + replacement + text[end:]
 
 
 def soundex(vm, text=None):
@@ -223,10 +232,14 @@ EXTEND_FUNCTIONS = {
     "ISDISK": is_disk,
     "HARDCR": lambda vm, text: text.replace(SOFT_BREAK, HARD_BREAK),
     "MEMOTRAN": memo_tran,
+    "MLCOUNT": memo_count,
     "MEMOLINE": memo_line,
     "MLPOS": line_position,
     "MLCTOPOS": column_position,
     "MPOSTOLC": position_coordinates,
+    "ISALPHA": lambda vm, text=None: (ascii_case(vm, text, first="a", last="z")
+                                      or ascii_case(vm, text, first="A", last="Z")),
+    "ISDIGIT": partial(ascii_case, first="0", last="9"),
     "ISLOWER": partial(ascii_case, first="a", last="z"),
     "ISUPPER": partial(ascii_case, first="A", last="Z"),
     "MOD": modulo,
@@ -237,6 +250,7 @@ EXTEND_FUNCTIONS = {
     "RAT": lambda vm, search, text: text.rfind(search) + 1 if search else 0,
     "READKEY": read_key,
     "SOUNDEX": soundex,
+    "STUFF": stuff,
 }
 
 

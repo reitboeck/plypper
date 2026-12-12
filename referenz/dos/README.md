@@ -217,6 +217,7 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 318 · CLIPPER · AltD and SET debug state](fall318/README.md)
 - [Case 319 · CLIPPER · Stopping at AltD calls and the Alt+D key](fall319/README.md)
 - [Case 320 · CLIPPER.LIB · EXP, LOG, and SQRT](fall320/README.md)
+- [Case 321 · CA-Clipper · ISALPHA, ISDIGIT, STUFF, and MLCOUNT](fall321/README.md)
 
 ## Original Tools examples
 

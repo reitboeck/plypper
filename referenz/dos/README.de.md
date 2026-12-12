@@ -217,6 +217,7 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 318 · CLIPPER · AltD und Debugger-Option](fall318/README.de.md)
 - [Fall 319 · CLIPPER · Anhalten mit AltD und Alt+D](fall319/README.de.md)
 - [Fall 320 · CLIPPER.LIB · EXP, LOG und SQRT](fall320/README.de.md)
+- [Fall 321 · CA-Clipper · ISALPHA, ISDIGIT, STUFF und MLCOUNT](fall321/README.de.md)
 
 ## Originalbeispiele der Tools
 

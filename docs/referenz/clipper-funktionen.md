@@ -33,6 +33,9 @@ The signatures show the calls available in Plypper's documented profiles. Databa
 | `SUBSTR(cText, nStart [, nCount])` | Returns a substring from the given position. With no count, it extends to the end. Negative positions count back from the end. |
 | `AT(cSearch, cText)` | Returns the first match position or 0. |
 | `STRTRAN(cText, cSearch [, cReplacement [, nFirstMatch [, nCount]]])` | Replaces occurrences, optionally starting at a specified match and limiting the number of replacements. |
+| `ISALPHA(cText)`, `ISDIGIT(cText)` | Test whether the first character is an ASCII letter or digit, respectively. |
+| `STUFF(cText, nStart, nLength, cReplacement)` | Replaces a substring. Start and length are interpreted as unsigned 16-bit integers. |
+| `MLCOUNT(cMemo [, nWidth [, nTab [, lWordWrap]]])` | Counts memo lines. A trailing hard break adds no extra line. [DOS comparison](../../referenz/dos/fall321/README.md) |
 | `ALLTRIM(cText)`, `LTRIM(cText)`, `RTRIM(cText)` | Trim spaces from both ends, the left end, or the right end, respectively. |
 | `LOWER(cText)`, `UPPER(cText)` | Convert case within the supported character profile. |
 | `REPLICATE(cText, nCount)`, `SPACE(nCount)` | Repeat a string or generate a string of spaces, respectively. |

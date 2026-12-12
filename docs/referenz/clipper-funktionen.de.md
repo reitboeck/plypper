@@ -33,6 +33,9 @@ Die Signaturen zeigen die in Plypper verfügbaren Aufrufe im dokumentierten Prof
 | `SUBSTR(cText, nStart [, nAnzahl])` | Liefert den Ausschnitt ab der angegebenen Position. Ohne Anzahl läuft er bis zum Ende. Negative Positionen beziehen sich auf das Ende. |
 | `AT(cSuche, cText)` | Position der ersten Fundstelle oder 0. |
 | `STRTRAN(cText, cSuche [, cErsatz [, nStartTreffer [, nAnzahl]]])` | Ersetzt Fundstellen, optional erst ab einem bestimmten Treffer und mit Begrenzung der Anzahl. |
+| `ISALPHA(cText)`, `ISDIGIT(cText)` | Prüfen das erste Zeichen auf einen ASCII-Buchstaben bzw. eine ASCII-Ziffer. |
+| `STUFF(cText, nStart, nLaenge, cErsatz)` | Ersetzt einen Textausschnitt. Start und Länge werden als vorzeichenlose 16-Bit-Werte behandelt. |
+| `MLCOUNT(cMemo [, nBreite [, nTab [, lWortumbruch]]])` | Zählt Memozeilen. Ein abschließender harter Umbruch zählt keine zusätzliche Zeile. [DOS-Vergleich](../../referenz/dos/fall321/README.de.md) |
 | `ALLTRIM(cText)`, `LTRIM(cText)`, `RTRIM(cText)` | Entfernen Leerzeichen beidseitig, links bzw. rechts. |
 | `LOWER(cText)`, `UPPER(cText)` | Ändern die Groß- und Kleinschreibung im unterstützten Zeichenprofil. |
 | `REPLICATE(cText, nAnzahl)`, `SPACE(nAnzahl)` | Wiederholen eine Zeichenkette oder erzeugen eine Folge von Leerzeichen. |
