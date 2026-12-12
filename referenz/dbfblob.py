@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 from abnahme import compare
 from dbfndx import copy_files, original, port
-from dos.dio_exports import exports
+from dos.omf import exports
 from dos.lauf import LOCAL, PORTABLE, ROOT
 
 

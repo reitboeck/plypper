@@ -14,6 +14,8 @@
 | `build.clp` | Path | Alternative to `build.sources`. Reads source files in the order listed. |
 | `build.output` | Path | Build output. For `build.clp`, it defaults to `build/<CLP-name>.ply` next to the CLP file. Required with `build.sources`. |
 | `build.includeDirectories` | List of paths | Additional include directories in search order. Defaults to an empty list. |
+| `build.libraryProfile` | String | Select an installed compatibility profile for the compiled program. |
+| `build.librarySources` | Path | Path to source modules required by the selected compatibility profile. |
 | `build.workingDirectory` | Path | Compiler working directory. Defaults to the project directory. |
 | `build.warnings` | Boolean | Enables compiler warnings. Defaults to `false`. |
 | `run.workingDirectory` | Path | Runtime working directory. Defaults to the project directory. Relative paths to application data are resolved from this directory at startup. |

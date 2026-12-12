@@ -14,6 +14,8 @@
 | `build.clp` | Pfad | Alternative zu `build.sources`. Liest die Quelldateien in der dort angegebenen Reihenfolge. |
 | `build.output` | Pfad | Ausgabeziel für den Build. Bei `build.clp` ist der Standard `build/<CLP-Dateiname>.ply` neben der CLP-Datei. Für `build.sources` ist das Feld Pflicht. |
 | `build.includeDirectories` | Liste von Pfaden | Zusätzliche Include-Verzeichnisse in Suchreihenfolge. Standard ist die leere Liste. |
+| `build.libraryProfile` | Zeichenkette | Wählt ein installiertes Kompatibilitätsprofil für das kompilierte Programm. |
+| `build.librarySources` | Pfad | Pfad zu Quellmodulen, die das gewählte Kompatibilitätsprofil benötigt. |
 | `build.workingDirectory` | Pfad | Arbeitsverzeichnis des Compilers. Standard ist der Projektordner. |
 | `build.warnings` | Boolesch | Aktiviert Compilerwarnungen. Standard ist `false`. |
 | `run.workingDirectory` | Pfad | Arbeitsverzeichnis der Runtime. Standard ist der Projektordner. Relative Pfade für Anwendungsdaten beziehen sich beim Start auf dieses Verzeichnis. |

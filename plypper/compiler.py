@@ -4,6 +4,7 @@ from dataclasses import dataclass, field, replace
 from itertools import chain
 from pathlib import Path
 
+from .libraries import library_support
 from .preprocessor import Preprocessor, STANDARD_HEADER, spell
 from .rdd_registry import STARTUP_DRIVERS
 from .syntax import CompileError, Diagnostic, Location, Tokens, tokenize
@@ -97,7 +98,8 @@ class RoutineCompiler:
         self.controls = []
         self.executable_statement = False
         self.dynamic_parameters = False
-        self.dio_dialect = False
+        self.implicit_return = False
+        self.modal_read = False
         self.method = False
         self.diagnostics = diagnostics
         self.warnings = warnings
@@ -757,13 +759,13 @@ class RoutineCompiler:
 
         binding_name = self.get_binding(tokens)
         if tokens.peek().value in ("CHECKBOX", "PUSHBUTTON"):
-            self.warn_getlist(tokens.location, reads=1 if self.dio_dialect else 4)
+            self.warn_getlist(tokens.location, reads=1 if self.modal_read else 4)
             kind = tokens.take()
             self.gui_get(tokens, kind, binding_name, 2)
             return
         clauses = self.get_clauses(tokens, ("PICTURE", "VALID", "WHEN", "COLOR", "RANGE", "MESSAGE", "CAPTION", "SEND"),
                                    send_to=("SEND",))
-        reads = 2 if self.dio_dialect else 4
+        reads = 2 if self.modal_read else 4
         if "SEND" in clauses:
             reads = 3 + sum(clause in clauses for clause in ("MESSAGE", "COLOR"))
             if "CAPTION" in clauses:
@@ -1346,7 +1348,7 @@ class RoutineCompiler:
         else:
             if self.kind == "FUNCTION":
                 self.warn(tokens.location, "C1001", "RETURN statement with no value in function")
-            if self.dio_dialect:
+            if self.implicit_return:
                 self.code.append(["RETURN_LAST"])
                 return
             self.code.append(["CONST", None])
@@ -1618,7 +1620,7 @@ class RoutineCompiler:
         if self.controls:
             raise CompileError(self.controls[-1].location)
         # A control block can jump past an explicit RETURN at the end.
-        self.code.extend([["RETURN_LAST"]] if self.dio_dialect else [["CONST", None], ["RETURN"]])
+        self.code.extend([["RETURN_LAST"]] if self.implicit_return else [["CONST", None], ["RETURN"]])
         return self.routine
 
 
@@ -1754,13 +1756,13 @@ class ClassCompiler:
             raise CompileError(self.location, message, "R2002")
 
 
-def compile_module(path, include_dirs, diagnostics, warnings, *, headers=(), short_locals=False, dio_dialect=False):
+def compile_module(path, include_dirs, diagnostics, warnings, *, headers=(), short_locals=False, implicit_return=False, modal_read=False):
     current = None
     initializer = None
     routines = []
     module = path.resolve()
     module_statics = set()
-    preprocessor = Preprocessor(include_dirs)
+    preprocessor = Preprocessor((*include_dirs, *library_support().include_directories))
     classy = None
     announcement = None
     dependencies = []
@@ -1862,12 +1864,14 @@ def compile_module(path, include_dirs, diagnostics, warnings, *, headers=(), sho
             current = RoutineCompiler(kind, name, parameters, module, static, diagnostics, warnings, module_statics)
             current.routine.lifecycle = lifecycle
         elif current is not None:
-            current.dio_dialect = dio_dialect
+            current.implicit_return = implicit_return
+            current.modal_read = modal_read
             current.statement(line)
         else:
             current = RoutineCompiler("PROCEDURE", path.stem.upper(), [], module, False,
                                       diagnostics, warnings, module_statics)
-            current.dio_dialect = dio_dialect
+            current.implicit_return = implicit_return
+            current.modal_read = modal_read
             current.statement(line)
     if current is not None:
         routines.append(current.finish())
@@ -2026,12 +2030,9 @@ def link(routines, builtins, *, debug=False, link_names=None):
             }
         if missing:
             raise LinkError(f"{routine.name}: unresolved symbols: {', '.join(sorted(missing))}")
-    from .basecls import BASECLS_MOUSE_LINKS
-
-    basecls_mouse = any(name in BASECLS_MOUSE_LINKS and name in builtins
-                        for routine in routines
+    external_symbols = {name for routine in routines
                         for name in chain(routine.dependencies, called_names(routine.code))
-                        if name not in module_symbols[routine.module])
+                        if name in builtins and name not in module_symbols[routine.module]}
     variable_symbols = set().union(*(routine.variable_symbols for routine in routines))
     return {
         "format": FORMAT,
@@ -2042,7 +2043,7 @@ def link(routines, builtins, *, debug=False, link_names=None):
         "initializers": initializers,
         "init_procedures": start_procedures[::-1],
         "exit_procedures": exit_procedures,
-        **({"basecls_mouse": True} if basecls_mouse else {}),
+        **library_support().link_metadata(external_symbols),
         **({"rdd_requests": sorted(rdd_requests)} if rdd_requests else {}),
         **({"rdd_default_startup": False} if "RDDSYS" in announcements else {}),
         **({"s87_keys": True} if any("_S87KEYS" in r.dependencies for r in routines) else {}),

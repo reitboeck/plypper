@@ -19,6 +19,8 @@ class BuildSettings:
     include_directories: tuple[Path, ...]
     output: Path
     warnings: bool
+    library_profile: str = ""
+    library_sources: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -170,6 +172,11 @@ def load_project(file, *, compilation_list=None):
         warnings = build.get("warnings", False)
         if type(warnings) is not bool:
             raise ValueError("build.warnings must be a boolean")
+        profile = build.get("libraryProfile", "")
+        if not isinstance(profile, str):
+            raise ValueError("build.libraryProfile must be a string")
+        library_sources = (_path(root, build["librarySources"], "build.librarySources")
+                           if "librarySources" in build else None)
         return ProjectSettings(
             BuildSettings(
                 working_directory=_path(root, build.get("workingDirectory", "."), "build.workingDirectory"),
@@ -177,6 +184,8 @@ def load_project(file, *, compilation_list=None):
                 include_directories=_paths(root, build.get("includeDirectories", []), "build.includeDirectories"),
                 output=output,
                 warnings=warnings,
+                library_profile=profile,
+                library_sources=library_sources,
             ),
             _run_settings(root, data),
         )

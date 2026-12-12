@@ -8,6 +8,7 @@ from subprocess import CalledProcessError, run
 import sys
 from tempfile import TemporaryDirectory
 
+from .libraries import library_support
 from .runtime import Runtime, RuntimeFault
 
 
@@ -72,6 +73,7 @@ def build_bundle(program, output_dir, name, text_mode, window):
             command.extend(("--osx-bundle-identifier", f"org.plypper.{identifier}"))
         if not window:
             command.extend(("--exclude-module", "tkinter"))
+        command.extend(library_support().bundle_options())
         command.append(launcher.name)
         try:
             run(command, cwd=work, check=True)

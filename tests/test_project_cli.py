@@ -93,51 +93,6 @@ class ProjectCliTest(unittest.TestCase):
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertTrue((root / "bin/RESULT.TXT").is_file())
 
-    def test_tpc_menu_quit_and_printer_output_use_the_project_runtime_settings(self):
-        with TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "test.CLP").write_text("MAIN.PRC\n", encoding="ascii")
-            (root / "plypper.project.json").write_text(json.dumps({
-                "version": 1,
-                "build": {"clp": "test.CLP"},
-                "run": {"arguments": ["/T:NO"]},
-            }), encoding="utf-8")
-            (root / "MAIN.PRC").write_text(
-                '#translate BLOCKED(<value>) => Eval(<{value}>)\n'
-                'PROCEDURE Main\n'
-                'IF BLOCKED({|| 2}) != 2\n'
-                '   ErrorLevel(98)\n'
-                '   QUIT\n'
-                'ENDIF\n'
-                'SET DATE GERMAN\n'
-                'SET CONSOLE OFF\n'
-                'SET ALTERNATE TO "PREFS.INI"\n'
-                'SET ALTERNATE ON\n'
-                '?? "[System]"\n'
-                '? "Option=" + DOSPARAM()\n'
-                'SET ALTERNATE TO\n'
-                'SET CONSOLE ON\n'
-                'SET DEVICE TO PRINT\n'
-                '@ 0,1 SAY Transform(CToD("03.02.96"), "99,99,99")\n'
-                '@ 1,2 SAY ProfileGet("System", "Option", "PREFS.INI") + Chr(12)\n'
-                'SET DEVICE TO SCREEN\n'
-                'MenuMask("TPC")\n'
-                'IF PopUp("First|Exit", 5, 10) == 2\n'
-                '   InChild()\n'
-                'ENDIF\n'
-                'ErrorLevel(99)\n'
-                'RETURN\n'
-                'PROCEDURE InChild\n'
-                'QUIT\n', encoding="ascii",
-            )
-            build = self.plypper(root, "compile", "--clp", "test.CLP")
-            self.assertEqual(build.returncode, 0, build.stderr)
-            run = self.plypper(root, "run", "--clp", "test.CLP", "--text-panel", stdin=b'"down"\n"enter"\n')
-            self.assertEqual(run.returncode, 0, run.stderr)
-            self.assertEqual((root / "test.PRN").read_bytes(), b" 03.02.96\r\n  /T:NO\x0c")
-            self.assertTrue(any("First" in "".join(frame["lines"]) for frame in
-                                map(json.loads, run.stdout.splitlines())))
-
     def test_clp_links_sources_in_list_order_and_runs_from_its_directory(self):
         with TemporaryDirectory() as directory:
             caller = Path(directory)

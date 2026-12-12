@@ -1,3 +1,0 @@
-0.99
-6| Messages |FTS11|MENUQUIT
-closed|idle

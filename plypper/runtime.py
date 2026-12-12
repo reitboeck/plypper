@@ -11,8 +11,6 @@ import subprocess
 from time import monotonic, sleep
 
 from .arrays import ARRAY_FUNCTIONS
-from .basecls import BASECLS_FUNCTIONS
-from .basecls_mouse import BaseMouse, enable_driver, mouse_record_pointer
 from .blob import BLOB_FUNCTIONS
 from .browse import TBR_CONTINUE, TBR_EXCEPTION, TBR_EXIT, TBROWSE_KEY_METHODS, CallbackBrowse, TBColumn, TBrowse
 from .choice import achoice
@@ -41,25 +39,17 @@ from .forms import (GE_ENTER, GE_ESCAPE, GE_MOUSEHIT, GE_NOEXIT, GE_SHORTCUT, GE
                     TBROWSE_GET_EXIT_KEYS, Form, Get, GetBinding, get_color_spec)
 from .get_controls import (CAPTION_SHORTCUTS, PUSHBUTTON_PIXELS, ButtonControl, ControlHandle, GetControl,
                            RadioButton, button_control, caption_shortcut, radio_button)
+from .libraries import UNHANDLED, library_profile, library_support
 from .listbox_control import ListBoxControl, listbox_control
 from .flipper import FLIPPER_FUNCTIONS, FLIPPER_REFERENCE_FUNCTIONS, Flipper
 from .memo import MemoText, character_value
 from .memoedit import memoedit
 from .memfile import decode_mem, encode_mem
 from .numeric import FormattedNumber, NUMERIC_TYPES, number_text, parse_number, picture_number, rounded_number
-from .oop import Decision, Desktop, Message, OopObject, OopSystem, PromptMenu, Window, input_box, yes_no
-from .dio52 import DIO_PRG_PROFILES, DIO_PROFILES, show_scoreboard
-from .dio_support import DIO_RUNTIME, descend
-from .reicom import REICOM_FUNCTIONS, REICOM_REFERENCES
 from .rdd_info import RDD_INFO_FUNCTIONS
 from .rdd_orders import ORDER_FUNCTIONS
 from .radio_group import RadioGroup, radio_group
 from .scrollbar import ScrollBar, scrollbar
-from .rcoop import RCOOP_FUNCTIONS, RCOOP_LINK_NAMES, RCOOP_REFERENCES
-from .rcoop_errors import handle_error as rcoop_error_handler
-from .oop_library import OOP_FUNCTIONS, OOP_REFERENCE_FUNCTIONS
-from .oop_system import system_option
-from .objectdb import OBJECTDB_FUNCTIONS, release_user
 from .printer import Printer
 from .print_forms import LabelLayout, ReportLayout
 from .terminal import GraphicsPointer, KEY_CODES, Terminal, color_attribute, color_text
@@ -78,7 +68,6 @@ from .tool_system import (
     environment_text, file_handle_limit, get_country, get_environment, logical_disks, net_disk, os_version,
     volume_serial,
 )
-from .tpc import TPC_FUNCTIONS, file_select
 
 
 class RuntimeFault(Exception):
@@ -273,12 +262,6 @@ def require_logical(value):
     return value
 
 
-def clipper_object(value):
-    if not isinstance(value, (TBrowse, TBColumn, ClipperError, OopObject)):
-        raise RuntimeFault("Expected a Clipper object with messages")
-    return value
-
-
 AREA_REQUIRED = {"DBAPPEND", "DBSKIP", "DBGOTOP", "DBGOBOTTOM", "DBSEEK"}
 EMPTY_AREA_QUERIES = {"FIELDGET", "FIELDPOS"}
 TOOLS_LOGICAL_OPTIONS = {
@@ -307,20 +290,9 @@ class Runtime:
         self.inspection_steps = None
         self.entry = program["entry"]
         self.program_path = Path(program_path or self.entry)
-        self.library_profile = (program.get("library_profile") or os.environ.get("PLYPPER_LIBRARY_PROFILE", "")).casefold()
-        self.dio_colors = {}
-        self.library_overrides = {
-            profile: {name[:10]: name for name in self.routines if name[:10] in link_names}
-            for profile, link_names in (
-                ("rcoop", RCOOP_LINK_NAMES), ("reicom", REICOM_FUNCTIONS),
-                *((key, functions.keys() | REICOM_FUNCTIONS.keys() | {"SWITCHCOLO"})
-                  for key, functions in DIO_PROFILES.items()),
-            )
-        }
-        if program.get("library_profile") in DIO_PROFILES:
-            self.library_overrides[self.library_profile].update(
-                (name[:10], name) for name in self.routines if not name.startswith("@"))
-        self.oop_installed_desktop = os.environ.get("PLYPPER_OOP_DESKTOP", "").casefold() == "installed"
+        self.library = library_support()
+        self.library_profile = library_profile(program.get("library_profile") or os.environ.get("PLYPPER_LIBRARY_PROFILE", ""))
+        self.library_options = self.library.options(self.library_profile)
         self.program_arguments = program_arguments
         self.cancel_enabled = True
         self.printer = Printer(self.program_path)
@@ -340,7 +312,7 @@ class Runtime:
         self.variable_symbols = set(program.get("variable_symbols", ()))
         self.statics = {}
         self.classes = {}
-        self.classy_enabled = (self.library_profile == "objectdb"
+        self.classy_enabled = ("classy" in self.library_options
                               or program.get("classy", program["version"] in (2, 3)))
         self.legacy_shared_storage = program["version"] < 5
         self.classy_object = ClassDefinition("Object", (), {}, {}, handle=13)
@@ -393,8 +365,6 @@ class Runtime:
         self.terminal = Terminal() if terminal is None else terminal
         self.terminal.debug_hotkey = self.debug_break if debugger else None
         self.files.virtual_console = self.terminal.virtual_console
-        if self.library_profile == "oop":
-            self.terminal.typeahead = 15
         self.terminal.local_now = self.dos_clock.now
         self.event_mask = 128
         self.menu_session = None
@@ -402,9 +372,6 @@ class Runtime:
         self.mouse_pointer = None
         self.clipper_mouse = ClipperMouse(self.terminal)
         self.terminal.clipper_pointer_handler = self.record_text_pointer
-        self.basecls_mouse = BaseMouse() if self.library_profile == "basecls" else None
-        if self.basecls_mouse is not None and program.get("basecls_mouse"):
-            enable_driver(self)
         self.clipper_video = ClipperVideo(self.terminal)
         self.flipper = None
         self.keys = self.terminal.tools_keyboard
@@ -426,6 +393,7 @@ class Runtime:
         self.screen_buffer = None
         self.screen_buffer_cursor = (0, 0)
         self.format_procedure = None
+        self.library.initialize(self, program)
 
     def run(self):
         try:
@@ -445,7 +413,7 @@ class Runtime:
                     self.invoke(routine, [])
                 except ProgramQuit:
                     continue
-            release_user(self)
+            self.library.release(self)
             self.work_areas.close_all()
             if self.keys.quit_file:
                 name = self.keys.quit_name or self.program_path.with_suffix(".Q").name
@@ -456,7 +424,7 @@ class Runtime:
         finally:
             try:
                 try:
-                    release_user(self)
+                    self.library.release(self)
                 finally:
                     self.work_areas.close_all(flush=False)
                 try:
@@ -480,8 +448,8 @@ class Runtime:
                         self.directories.restore()
 
     def invoke(self, name, args):
-        if name not in self.routines and self.library_profile in self.library_overrides:
-            name = self.library_overrides[self.library_profile].get(name[:10], name)
+        if name not in self.routines:
+            name = self.library.routine_name(self, name)
         if name in self.routines:
             routine = self.routines[name]
             pending = len(self.superclasses.building)
@@ -525,10 +493,6 @@ class Runtime:
             if len(args) > 2 and isinstance(args[2], (Cell, Accessor)):
                 args[2].assign(result)
             return True
-        if self.library_profile == "objectdb" and name in OBJECTDB_FUNCTIONS:
-            return OBJECTDB_FUNCTIONS[name](self, *args)
-        if self.library_profile == "basecls" and name in BASECLS_FUNCTIONS:
-            return BASECLS_FUNCTIONS[name](self, *args)
         if name in SUPERCLASS_FUNCTIONS:
             return SUPERCLASS_FUNCTIONS[name](self.superclasses, *values)
         if name == "SUPERBLOCK":
@@ -540,37 +504,14 @@ class Runtime:
             return block
         if name == "EVAL" and values and isinstance(values[0], SuperBlock):
             return self.eval(values[0], *args[1:])
-        if name == "TRANSDB" and args and isinstance(args[0], Cell):
-            return TPC_FUNCTIONS[name](self, *values, reference=args[0])
-        if self.library_profile == "oop" and name == "SET":
-            return system_option(self, *values)
-        if self.library_profile == "dio4cl52" and name == "_PLYPPER_DIO52_SCOREBOARD":
-            return show_scoreboard(self)
-        if self.library_profile in DIO_PROFILES and name in DIO_RUNTIME:
-            return DIO_RUNTIME[name](self, *values)
-        dio = DIO_PROFILES.get(self.library_profile)
-        if dio is not None and name in dio:
-            return dio[name](self, *(args if name in ("OPENWIN", "ZEROTRIM", "ZERORTRIM") else values))
-        if (self.library_profile == "reicom" or self.library_profile in DIO_PROFILES) and name in REICOM_FUNCTIONS:
-            return REICOM_FUNCTIONS[name](self, *(args if name in REICOM_REFERENCES else values))
-        if self.library_profile == "rcoop" and name in RCOOP_FUNCTIONS:
-            return RCOOP_FUNCTIONS[name](self, *(args if name in RCOOP_REFERENCES else values))
-        if self.library_profile == "oop" and name in OOP_FUNCTIONS:
-            function = OOP_FUNCTIONS[name]
-        elif self.library_profile == "tpc" and name in TPC_FUNCTIONS:
-            function = TPC_FUNCTIONS[name]
-        elif self.library_profile == "extend" and name in EXTEND_OVERRIDES:
-            function = EXTEND_OVERRIDES[name]
-        elif self.library_profile == "dio4cl53" and name == "MENUITEM":
-            function = None
-        else:
-            function = BUILTINS.get(name)
-        if function is not None:
-            use_references = name in OOP_REFERENCE_FUNCTIONS and function is OOP_FUNCTIONS.get(name)
-            result = self.call_builtin(name, function, args if use_references else values)
-            if name in ("UPRIGHT", "DELEXT") and function is TPC_FUNCTIONS.get(name) and args and isinstance(args[0], Cell):
-                args[0].value = result
+        function = BUILTINS.get(name)
+        if self.library_profile == "extend":
+            function = EXTEND_OVERRIDES.get(name, function)
+        result = self.library.invoke(self, name, args, values, function)
+        if result is not UNHANDLED:
             return result
+        if function is not None:
+            return self.call_builtin(name, function, values)
         if name in FLIPPER_FUNCTIONS:
             if self.flipper is None:
                 self.flipper = Flipper(self.terminal, self.printer)
@@ -909,7 +850,7 @@ class Runtime:
         if not fields:
             self.terminal.cursor(self.terminal.row_count - 2, 0)
             return False
-        insert_indicator = self.library_profile in DIO_PRG_PROFILES
+        insert_indicator = "read_insert_indicator" in self.library_options
         previous_format, self.format_procedure = self.format_procedure, None
         previous_source = self.form.read_procedure, self.form.read_line
         previous_message, self.form.read_message_snapshot = self.form.read_message_snapshot, None
@@ -1040,7 +981,7 @@ class Runtime:
 
     def execute_frame(self, code, locals_, private, args, *, begin=0, limit=None, stack=None, last_call=None):
         get_subscripts = []
-        if last_call is None and self.library_profile in DIO_PROFILES:
+        if last_call is None and "return_last_call" in self.library_options:
             last_call = Cell()
         if stack is None:
             stack = []
@@ -1182,10 +1123,7 @@ class Runtime:
                 case "RAISE_ERROR":
                     error = stack.pop()
                     description = self.get_member(error, "DESCRIPTION")
-                    if self.library_profile == "oop" and isinstance(error, ClipperError) and error.get("SUBSYSTEM"):
-                        raise RuntimeFault(f"Error {error.get('SUBSYSTEM')}/{error.get('SUBCODE')}  "
-                                           f"{description}: {error.get('OPERATION')}")
-                    raise RuntimeFault(description)
+                    raise RuntimeFault(self.library.error_description(self, error, description))
                 case "NEGATE":
                     value = stack.pop()
                     stack.append(-value if type(value) in NUMERIC_TYPES else self.signal_error("-", 1080, [value]))
@@ -1387,7 +1325,7 @@ class Runtime:
                     self.run_read_format()
                     fields = self.get_list(locals_)
                     save = bool(operands and operands[0])
-                    if self.library_profile in DIO_PROFILES and "READMODAL" in self.routines:
+                    if "read_modal_override" in self.library_options and "READMODAL" in self.routines:
                         self.invoke("READMODAL", [fields, None, *options] if options else [fields])
                         if not save:
                             fields.clear()
@@ -1551,12 +1489,6 @@ class Runtime:
         if values:
             setattr(owner, attribute, values[0])
         return previous
-
-    def input_box(self, *args):
-        if len(args) == 5 and isinstance(args[2], str) and type(args[3]) in NUMERIC_TYPES:
-            title, message, initial, width, picture = args
-            args = initial, picture, width, message, title
-        return input_box(self.terminal, Cell, *args)
 
     def fread(self, handle, buffer, count):
         if not isinstance(buffer, Cell) or not isinstance(buffer.value, str) or not 0 <= count <= len(buffer.value):
@@ -2222,8 +2154,7 @@ class Runtime:
                 # The DOS mask selects mouse events. Keys remain eligible under any mask.
                 if not isinstance(key, GraphicsPointer):
                     return code
-                if self.basecls_mouse is not None:
-                    mouse_record_pointer(self, key)
+                self.library.pointer(self, key)
                 code = self.pointer_key_code(key, mask)
                 if self.terminal.graphics is None:
                     self.clipper_mouse.record_clicks(key, self.mouse_pointer)
@@ -3055,15 +2986,6 @@ class Runtime:
             raise RuntimeFault("TBCOLUMNNEW PICTURE is outside the supported profile")
         return TBColumn(heading, block)
 
-    def make_oop_system(self):
-        current = self.find_memvar("OSYSTEM")
-        if current is None or current.value is None:
-            self.public["OSYSTEM"] = Cell(OopSystem(self.terminal))
-            self.form.confirm = True
-
-    def oop_wait_for_key(self, *args):
-        Message(self.terminal).configure(*args).show()
-
     def unsupported_command(self, command):
         raise RuntimeFault(f"Unsupported Clipper operation: {command}")
 
@@ -3517,7 +3439,8 @@ class Runtime:
                     return self.member_reference(instance.native, name, None)
             return SetterResultReference(lambda: self.class_error(owner, name),
                                           lambda value: self.class_error(owner, name, write=True))
-        owner = clipper_object(owner)
+        if not isinstance(owner, (TBrowse, TBColumn, ClipperError, *self.library.native_objects)):
+            raise RuntimeFault("Expected a Clipper object with messages")
         return Accessor(lambda: owner.get(name), lambda value: owner.set(name, value))
 
     def get_member(self, owner, name, args=None, scope=None):
@@ -3562,11 +3485,11 @@ class Runtime:
                 return definition.name
             if name == "CLASSH":
                 return definition.handle
-        elif isinstance(owner, (TBrowse, TBColumn, ClipperError, OopObject)):
+        elif isinstance(owner, (TBrowse, TBColumn, ClipperError, *self.library.native_objects)):
             try:
                 if args is None:
                     return owner.get(name)
-                if isinstance(owner, OopObject):
+                if isinstance(owner, self.library.native_objects):
                     args = [arg.value if isinstance(arg, Cell) else arg for arg in args]
                 return owner.send(name, args)
             except KeyError:
@@ -3622,7 +3545,7 @@ class Runtime:
         if name == "ISEQUAL" and args:
             return isinstance(args[0], ClassSymbol) and symbol.name == args[0].name
         if name == "EXEC":
-            if symbol.name in self.routines or symbol.name in BUILTIN_NAMES:
+            if symbol.name in self.routines or symbol.name in BUILTIN_NAMES or symbol.name in self.library.builtin_names:
                 return self.invoke(symbol.name, args or [])
             return None
         if name == "PERFORM" and args and isinstance(args[0], ClassSymbol):
@@ -3639,6 +3562,17 @@ class Runtime:
 
 # The linker and VM use the same names.
 PROCEDURE_QUERIES = ("PROCNAME", "PROCLINE", "PROCFILE")
+def descend(vm, value):
+    if isinstance(value, str):
+        return bytes((-c) % 256 for c in value.encode("cp437")).decode("cp437")
+    if type(value) is bool:
+        return not value
+    if isinstance(value, ClipperDate):
+        return 5231808 - value.julian
+    if type(value) in NUMERIC_TYPES:
+        return FormattedNumber(-value, vm.set_option(3))
+
+
 BUILTINS = {
     **{name: (lambda vm, *args, name=name: vm.procedure_info(name, *args)) for name in PROCEDURE_QUERIES},
     **CLIPPER_MOUSE_FUNCTIONS,
@@ -3652,7 +3586,6 @@ BUILTINS = {
     **PRINTER_FUNCTIONS,
     "VOLUME": lambda vm, *args: set_volume(*args, report_error=vm.tools_settings.record_error),
     "DISKCHECK": lambda vm, *args: disk_check(*args, report_error=vm.tools_settings.record_error),
-    "_PLYPPER_RCOOP_ERROR": rcoop_error_handler,
     "DISKSPEED": lambda vm, *args: 0,
     "CHYDONE": Runtime.superclass_done,
     "RANGECHECK": Runtime.range_check,
@@ -3698,19 +3631,7 @@ BUILTINS = {
     "PUSHBUTTON": lambda vm, *args: button_control(vm, *args, kind="PUSHBUTTON"),
     "_PLYPPER_SET_FUNCTION": Runtime.set_function_key,
     "_PLYPPER_MEMO_BLOCK": lambda vm, size: vm.work_areas.set_memo_block(size),
-    **OOP_FUNCTIONS,
-    **TPC_FUNCTIONS,
     "DBEDIT": Runtime.dbedit,
-    "DESKTOP": lambda vm: Desktop(vm.terminal),
-    "PROMPTMENU": lambda vm: PromptMenu(vm.terminal),
-    "MAKESYSTEM": Runtime.make_oop_system,
-    "JANEIN": lambda vm, *args: yes_no(vm.terminal, *args),
-    "EINGABE": Runtime.input_box,
-    "WAITFORKEY": Runtime.oop_wait_for_key,
-    "WINDOW": lambda vm: Window(vm.terminal),
-    "MESSAGE": lambda vm: Message(vm.terminal),
-    "DECISION": lambda vm: Decision(vm.terminal),
-    "FILESELECT": file_select,
     "_PLYPPER_UNSUPPORTED_COMMAND": Runtime.unsupported_command,
     "DOSPARAM": lambda vm: " ".join(vm.program_arguments),
     "EXENAME": Runtime.exe_name,
@@ -3851,7 +3772,7 @@ BUILTINS = {
     "CURRENTGET": lambda vm: vm.form.active_index,
     "READMODAL": Runtime.read_modal,
     "TOPBAR": lambda vm, *args: top_bar(*args),
-    "POPUP": lambda vm, *args: TPC_FUNCTIONS["POPUP"](vm, *args) if args and isinstance(args[0], str) else popup(*args),
+    "POPUP": lambda vm, *args: popup(*args),
     "MENUITEM": menu_item,
     "MENUMODAL": menu_modal,
     "SHOWMSG": show_msg,
@@ -4075,6 +3996,11 @@ BUILTINS = {
     "TOKENEND": lambda vm: vm.tokens.ended(),
 }
 
-BUILTIN_NAMES = ({"_PLYPPER_DIO52_SCOREBOARD"} | DIO_RUNTIME.keys() | set().union(*DIO_PROFILES.values()) | REICOM_FUNCTIONS.keys() | RCOOP_FUNCTIONS.keys() | BUILTINS.keys() | {"FREAD", "STRSWAP", "TOKENINIT", "DATATYPE", "ISSHORTCUT", "ISQUICK"} | DATABASE_FUNCTIONS.keys() | WORK_AREA_FUNCTIONS.keys()
-                 | TOOLS_FUNCTIONS.keys() | SEARCH_FUNCTIONS.keys() | SCREEN_FUNCTIONS.keys() | TRIGONOMETRY.keys()
-                 | BASECLS_FUNCTIONS.keys() | OBJECTDB_FUNCTIONS.keys() | SUPERCLASS_FUNCTIONS.keys() | FLIPPER_FUNCTIONS.keys() | {"SUPERBLOCK"})
+BUILTIN_NAMES = (BUILTINS.keys() | {"FREAD", "STRSWAP", "TOKENINIT", "DATATYPE", "ISSHORTCUT", "ISQUICK"}
+                 | DATABASE_FUNCTIONS.keys() | WORK_AREA_FUNCTIONS.keys() | TOOLS_FUNCTIONS.keys()
+                 | SEARCH_FUNCTIONS.keys() | SCREEN_FUNCTIONS.keys() | TRIGONOMETRY.keys()
+                 | SUPERCLASS_FUNCTIONS.keys() | FLIPPER_FUNCTIONS.keys() | {"SUPERBLOCK"})
+
+
+def builtin_names():
+    return BUILTIN_NAMES | library_support().builtin_names

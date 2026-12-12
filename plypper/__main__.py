@@ -7,10 +7,11 @@ import os
 from pathlib import Path
 import sys
 
-from .compiler import LinkError, compile_module, link
+from .build import compile_program
+from .compiler import LinkError
+from .libraries import library_support
 from .project import PROJECT_FILENAME, load_artifact_run_settings, load_clp_project, load_project
 from .runner import run_program
-from .runtime import BUILTIN_NAMES
 from .storage import atomic_write
 from .syntax import CompileError
 from .terminal import DEFAULT_TEXT_MODE, TEXT_MODES
@@ -54,12 +55,13 @@ def write_diagnostics(diagnostics, failure, diagnostics_format):
 
 def compile_command(args):
     diagnostics = []
-    routines = []
     failure = None
     status = 0
     try:
         sources, include, warnings, output = args.sources, args.include, args.warnings, args.output
         directory = None
+        profile = args.library_profile or ""
+        library_sources = None
         if args.clp is not None or args.project is not None:
             project = load_clp_project(args.clp) if args.clp is not None else load_project(args.project)
             build = project.build
@@ -68,24 +70,15 @@ def compile_command(args):
             warnings = build.warnings or warnings
             output = output.resolve() if output is not None else build.output
             directory = build.working_directory
-        dio_sources, dio_profile = next(
-            ((path.resolve(), profile) for path, profile in (
-                (args.dioclip5_sources, "dioclip5"),
-                (args.diolib52_sources, "diolib52"),
-                (args.dio52_sources, "dio4cl52"),
-                (args.dio_sources, "dio4cl53"),
-            ) if path is not None),
-            (None, None),
-        )
+            profile = args.library_profile or build.library_profile
+            library_sources = build.library_sources
+        options = library_support().compiler_options(args)
+        if options:
+            profile = options["profile"]
+            library_sources = options["sources"]
         with working_directory(directory):
-            for source in sources:
-                routines.extend(compile_module(source, include, diagnostics, warnings, dio_dialect=bool(dio_sources)))
-            if dio_sources:
-                from .dio_link import link_sources
-                program = link_sources(routines, BUILTIN_NAMES, dio_sources, include,
-                                       profile=dio_profile)
-            else:
-                program = link(routines, BUILTIN_NAMES)
+            program = compile_program(sources, include, diagnostics, warnings,
+                                      profile=profile, library_sources=library_sources)
             if directory is not None:
                 output.parent.mkdir(parents=True, exist_ok=True)
             write_program(output, program)
@@ -137,60 +130,13 @@ def debug_command(_args):
     return 0
 
 
-def objectdb_log_command(args):
-    from decimal import Decimal
-
-    from .dates import ClipperDate
-    from .objectdb_native_log import read_native_log
-
-    def encode(value):
-        if isinstance(value, Decimal):
-            return {"number": str(value)}
-        if isinstance(value, ClipperDate):
-            date = value.unwrap()
-            return {"date": date.isoformat() if date is not None else None}
-        raise TypeError(f"Unsupported ObjectDB value: {type(value).__name__}")
-
-    try:
-        log = read_native_log(args.log)
-        entries = [{"table": entry.table, "record": entry.record, "before": entry.before, "after": entry.after}
-                   for entry in log]
-        if args.dbf_dir is not None:
-            from .objectdb_log_check import check_images, log_basename
-            from .storage import data_path
-
-            aliases = {}
-            for mapping in args.table:
-                name, separator, filename = mapping.partition("=")
-                name = log_basename(name).upper()
-                if not separator or not filename or name in aliases:
-                    raise ValueError("Each --table must name a unique ALIAS=FILE")
-                file = args.dbf_dir / filename
-                if file.suffix.upper() != ".DBF":
-                    raise ValueError(f"ObjectDB table must name a .DBF file: {filename}")
-                aliases[name] = data_path(file, "")
-            for entry, result in zip(entries, check_images(log, args.dbf_dir, aliases)):
-                entry["check"] = result
-        elif args.table:
-            raise ValueError("--table requires --dbf-dir")
-    except (OSError, ValueError) as error:
-        print(f"plypper objectdb-log: {error}", file=sys.stderr)
-        return 1
-    print(json.dumps(entries, default=encode, indent=2))
-    return 0
-
-
 def main():
     parser = argparse.ArgumentParser(prog="plypper")
     commands = parser.add_subparsers(dest="command", required=True)
     compiler = commands.add_parser("compile", help="compile and link Clipper sources")
     compiler.add_argument("-o", "--output", type=Path, help="output bytecode file (.ply)")
     compiler.add_argument("-I", "--include", action="append", default=[], type=Path)
-    dio = compiler.add_mutually_exclusive_group()
-    dio.add_argument("--dioclip5-sources", type=Path, help="link WCL 3.0 DIO PRG sources for DIOCLIP5")
-    dio.add_argument("--diolib52-sources", type=Path, help="link the original WCL 3.0 DIOLIB52 PRG directory")
-    dio.add_argument("--dio52-sources", type=Path, help="link the original DIO4CL52 PRC source directory")
-    dio.add_argument("--dio-sources", type=Path, help="link the original DIO4CL53 PRC source directory")
+    compiler.add_argument("--library-profile", help="select an installed compatibility library profile")
     compiler.add_argument("-w", "--warnings", action="store_true")
     compiler.add_argument("sources", metavar="PRG", type=Path, nargs="*")
     compiler_target = compiler.add_mutually_exclusive_group()
@@ -227,12 +173,7 @@ def main():
         help="logical columns x rows (default: %(default)s)",
     )
     bundle.set_defaults(handler=bundle_command)
-    native_log = commands.add_parser("objectdb-log", help="inspect a DOS ObjectDB transaction log as JSON")
-    native_log.add_argument("log", type=Path, help="transaction log (.LOG) with its adjacent .ODB")
-    native_log.add_argument("--dbf-dir", type=Path, help="preview the rollback against DBF records in this directory")
-    native_log.add_argument("--table", action="append", default=[], metavar="ALIAS=FILE",
-                            help="map a log table name to a DBF file relative to --dbf-dir")
-    native_log.set_defaults(handler=objectdb_log_command)
+    library_support().add_commands(commands, compiler)
     args = parser.parse_args()
     if args.command == "compile":
         has_target = args.project is not None or args.clp is not None

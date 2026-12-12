@@ -8,7 +8,7 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 
 from abnahme import compare, dos_status, plypper
-from dos.dio_exports import exports
+from dos.omf import exports
 from dos.lauf import LOCAL, PORTABLE, ROOT, copy_sources, diagnostics, require_dos_pass, run_directory, run_dos
 from programm import dbf_layout
 

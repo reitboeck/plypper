@@ -8,18 +8,9 @@ New to Plypper? Start by compiling and running the [first project](../README.md#
 | --- | --- | --- |
 | CA-Clipper 5.3 | [Commands](referenz/clipper-befehle.md) · [Functions](referenz/clipper-funktionen.md) | [Create, index, and export a DBF table](howtos/clipper-dbf.md) |
 | Clipper Tools 3 | [Tools functions and header commands](referenz/clipper-tools.md) | [Format part numbers and text fields](howtos/tools-text.md) |
-| TPC.LIB | [Runtime profile and functions](referenz/tpc.md) | [Read an INI file and check a transfer packet](../referenz/dos/fall144/README.md) |
-| OOP.LIB | [OOP profile and 62 exports](referenz/oop.md) | [Check input in the Plischka inventory filter](../referenz/dos/fall148/README.md) |
-| RCOOP.LIB | [RCOOP profile and 174 exports](referenz/rcoop.md) | [Exchange a DBF and NTX index with DOS](../referenz/dos/fall155/README.md) |
-| REICOM.LIB | [REICOM profile and 44 exports](referenz/reicom.md) | [Compare PopUp with both DOS libraries](../referenz/dos/fall160/README.md) |
-| DIO4CL53.LIB | [DIO profile and 153 entry points](referenz/dio4cl53.md) | [Compare named windows with DOS](../referenz/dos/fall164/README.md) |
-| DIO4CL52.LIB | [DIO profile and 158 entry points](referenz/dio4cl52.md) | [Compare named windows with DOS](../referenz/dos/fall168/README.md) |
-| DIOLIB52.LIB (WCL 3.0) | [DIO profile and 140 entry points](referenz/diolib52.md) | [Compare named windows with DOS](../referenz/dos/fall174/README.md) |
-| DIOCLIP5.LIB (Fax/Telex) | [DIO profile and 140 entry points](referenz/dioclip5.md) | [Compare the Fax/Telex menu with DOS](../referenz/dos/fall183/README.md) |
 | Flipper 5.0 | [VGA graphics, palette, and input](referenz/flipper.md) | [Draw a VGA pattern and exit with Esc](howtos/flipper-vga.md) |
 | Class(y) 2.4b | [Classes, members, and messages](referenz/classy.md) | [Build a counter and a subclass](howtos/classy-zaehler.md) |
 | SuperClass | [Header commands and runtime functions](referenz/superclass.md) | [Build an account with a read-only balance and a bonus subclass](howtos/superclass-konto.md) |
-| BASECLS.LIB | [Classes and compatibility coverage](referenz/basecls.md) | [Compare points and containers with DOS](../referenz/dos/fall188/README.md) |
 | DBFNDX.LIB | [Driver and compatibility coverage](referenz/dbfndx.md) | [DOS comparison](../referenz/dos/fall209/README.md) |
 | DBFMDX.LIB | [Driver and compatibility coverage](referenz/dbfmdx.md) | [DOS comparison](../referenz/dos/fall211/README.md) |
 | DBFMEMO.LIB | [Driver and compatibility coverage](referenz/dbfmemo.md) | [DOS comparison](../referenz/dos/fall213/README.md) |

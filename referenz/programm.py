@@ -41,14 +41,6 @@ SOURCES = {
     "fall131": (), "fall132": (), "fall133": (), "fall134": (), "fall135": (),
     "fall136": (), "fall137": (), "fall138": (), "fall139": (), "fall140": (),
     "fall141": (), "fall142": (), "fall143": (),
-    "fall144": (), "fall145": (), "fall146": (), "fall147": (), "fall148": (), "fall149": (),
-    "fall150": (), "fall151": (), "fall152": (), "fall153": (), "fall154": (),
-    "fall155": (), "fall156": (), "fall157": (), "fall158": (), "fall159": (),
-    "fall160": (), "fall161": (), "fall162": (), "fall163": (), "fall164": (), "fall165": (),
-    "fall168": (), "fall169": (), "fall171": (), "fall174": (), "fall175": (), "fall178": (),
-    "fall179": (), "fall180": (), "fall182": (),
-    "fall188": (), "fall189": (), "fall190": (), "fall191": (), "fall192": (), "fall193": (), "fall194": (),
-    "fall195": (), "fall196": (), "fall197": (), "fall198": (), "fall199": (), "fall200": (), "fall201": (), "fall202": (), "fall203": (), "fall204": (), "fall205": (), "fall206": (),
     "fall219": (), "fall220": (), "fall221": (), "fall222": (), "fall223": (), "fall224": (), "fall225": (), "fall226": (), "fall227": (),
     "fall228": (), "fall229": (), "fall230": (), "fall231": (), "fall232": (), "fall233": (),
     "fall234": (), "fall235": (), "fall236": (), "fall237": (),
@@ -67,34 +59,8 @@ SOURCES = {
     "fall314": ("EXTRA.PRG",), "fall315": ("EXTRA.PRG",),
     "fall316": (), "fall317": (), "fall318": (), "fall319": (),
 }
-DIO_SOURCE_CASES = ("fall166", "fall167", "fall170", "fall172", "fall173", "fall176", "fall177",
-                    "fall181", "fall183", "fall184", "fall185", "fall186", "fall187")
-DIO_APPLICATION_MODULES = {
-    "fall167": ("WCL32", "WCL78.PRG"),
-    "fall172": ("WCL31", "WCL78.PRG"),
-    "fall177": ("WCL30", "WCL78.PRG"),
-    "fall183": ("FTS30", "FTSMLOAD.PRG"),
-}
-DIO52_CASES = {"fall168", "fall169", "fall170", "fall171", "fall172", "fall173"}
-DIOLIB52_CASES = {"fall174", "fall175", "fall176", "fall177", "fall178"}
-# Reuse program sources for comparisons across libraries or compiler modes.
-SHARED_PROGRAMS = {"fall168": "fall164", "fall170": "fall166", "fall171": "fall165", "fall172": "fall167",
-                   "fall179": "fall164", "fall180": "fall169", "fall181": "fall176", "fall182": "fall178",
-                   "fall174": "fall164", "fall175": "fall169", "fall177": "fall167", "fall315": "fall314"}
-DIO_CASES = {**dict.fromkeys(("fall164", "fall165", "fall166", "fall167"), "dio4cl53"),
-             **dict.fromkeys(("fall179", "fall180", "fall181", "fall182", "fall183", "fall184", "fall185", "fall186", "fall187"), "dioclip5"),
-             **dict.fromkeys(DIO52_CASES, "dio4cl52"), **dict.fromkeys(DIOLIB52_CASES, "diolib52")}
-DIO_INVENTORIES = {"dio4cl53": "fall164", "dio4cl52": "fall168", "diolib52": "fall174", "dioclip5": "fall179"}
-REICOM_CASES = {"fall160", "fall161", "fall162", "fall163"}
-RCOOP_CASES = {"fall155", "fall156", "fall157", "fall158", "fall159"}
-TPC_CASES = {"fall144", "fall145", "fall146", "fall147"}
-BASECLS_CASES = {f"fall{number}" for number in range(188, 207)}
-BASECLS_TIMED_KEYS = {
-    "fall204": ("alt-o", "alt-t", "esc"),
-    "fall206": ("alt-o", "enter", "enter", "alt-o", "enter", "esc", "s",
-                "alt-o", "esc", "esc", "alt-o", "down", "enter", "alt-o", "right", "enter"),
-}
-OOP_CASES = {"fall148", "fall149", "fall150", "fall151", "fall152", "fall153", "fall154"}
+# Reuse sources for the two compiler modes.
+SHARED_PROGRAMS = {"fall315": "fall314"}
 RDD_ABORT_CASES = {"fall230", "fall232", "fall233"}
 TIMED_CONSOLE_KEYS = {
     "fall248": ("enter", "right", "enter", "left", "enter", "tab", "enter", "g", "esc", " ",
@@ -111,12 +77,6 @@ PANEL_CASES = dict.fromkeys(
 )
 PANEL_CASES["fall254"] = "text"
 TABLES = {
-    "fall199": ("SAMPLE.DBF",), "fall200": ("SAMPLE.DBF",), "fall203": ("SAMPLE.DBF", "CHILD.DBF"),
-    "fall185": ("SAMPLE.DBF",),
-    "fall176": ("SAMPLE.DBF",), "fall181": ("SAMPLE.DBF",), "fall184": ("WORK.DBF",),
-    "fall166": ("SAMPLE.DBF",), "fall170": ("SAMPLE.DBF",),
-    "fall162": ("DEST.DBF",),
-    "fall155": ("STOCK.DBF",), "fall159": ("COPIED.DBF",),
     "fall07": ("STOCK.DBF", "FLAGS.DBF"), "fall08": ("ITEMS.DBF",), "fall09": ("ITEMS.DBF",),
     "fall10": ("DATES.DBF",), "fall11": ("NOTES.DBF",), "fall13": ("PEOPLE.DBF",),
     "fall23": ("DATA.DBF",),
@@ -147,24 +107,6 @@ OUTPUT_FILES = {
     "fall253": ("PAYLOAD.BIN",),
     "fall246": ("OTHER.TXT",), "fall247": ("PRINT.PRN",),
     "fall231": ("FIXED.TXT",),
-    "fall190": ("OUTPUT.TXT",), "fall193": ("SCREEN.BIN",), "fall194": ("PAGE.TXT",),
-    "fall195": ("SCREEN.BIN",), "fall196": ("SCREEN.BIN",), "fall204": ("SCREEN.BIN",), "fall206": ("SCREEN.BIN",),
-    "fall187": ("PRINT.BIN", "OUTPUT.PRN", "CHOICE.PRN"),
-    "fall179": ("WINDOWS.BIN",), "fall182": ("SCORE.BIN",), "fall183": ("MENU.BIN",),
-    "fall184": ("FORMS.BIN",), "fall185": ("FORMS.BIN",), "fall186": ("OUTPUT.PRN",),
-    "fall177": ("WCL.BIN",), "fall178": ("SCORE.BIN",),
-    "fall173": ("SCORE.BIN",), "fall174": ("WINDOWS.BIN",),
-    "fall168": ("WINDOWS.BIN",), "fall170": ("FORMS.BIN",), "fall172": ("WCL.BIN",),
-    "fall164": ("WINDOWS.BIN",), "fall166": ("FORMS.BIN",), "fall167": ("WCL.BIN",),
-    "fall160": ("MENUS.BIN",),
-    "fall161": ("SCREENS.BIN",), "fall163": ("EDGES.BIN", "CASEMAP.BIN"),
-    "fall162": ("CHECK.INI", "CHECK.IDX", "PANELS.BIN"),
-    "fall156": ("SCREENS.BIN",), "fall157": ("WINDOWS.BIN",), "fall159": ("SCREENS.BIN", "DIALOGS.BIN", "DBWORK.BIN"),
-    "fall158": ("CHECK.INI",),
-    "fall150": ("WINDOWS.BIN",),
-    "fall152": ("SCREENS.BIN",),
-    "fall154": ("INPUT.BIN",),
-    "fall144": ("SETUP.INI", "SETUP.BAK", "NEW.CFG", "NEW.SIK"),
     "fall100": ("FIXED.TXT", "PLAIN.TXT", "QUOTED.TXT"),
     "fall101": ("BLOCK.TXT", "TYPED.TXT", "PRINTED.PRN"),
     "fall102": ("DISPA.TXT", "DISPB.TXT", "LISTA.TXT", "LISTB.TXT"),
@@ -177,9 +119,6 @@ FPT_HEADERS = {"fall106": ("NOTES.FPT",)}
 EXCHANGES = {
     "fall241": ("FOX.DBF", "BYCODE.NTX"),
     "fall236": ("FOX.DBF", "FOX.CDX"),
-    "fall162": ("CHECK.DBX", "CHECK.DBT", "CHECK.IDX", "DEST.DBF"),
-    "fall155": ("STOCK.DBF", "BYCOD.NTX"),
-    "fall157": ("TEST.DBF", "TEST.DBT", "TEST.NTX"),
     "fall09": ("ITEMS.DBF", "ITEMS.NTX"),
     "fall11": ("NOTES.DBF", "NOTES.DBT"),
     "fall13": ("PEOPLE.DBF", "CODES.NTX", "GROUPS.NTX"),
@@ -264,7 +203,7 @@ def window_input():
     return [WINDOW_INPUT[key] for group in WINDOW_KEYS for key in (*group.split(), "scroll-lock", "a")]
 
 
-def run_original(case, emulator, *, read_from=None, compare_rcoop=False):
+def run_original(case, emulator, *, read_from=None):
     work = run_directory(case.name)
     print(f"DOS-Lauf {work}", flush=True)
     if read_from is None:
@@ -276,75 +215,9 @@ def run_original(case, emulator, *, read_from=None, compare_rcoop=False):
         (work / "READ.PRG").rename(work / "CHECK.PRG")
         copy_data_files(case, read_from, work)
     link_source = case if (case / "programm.lnk").is_file() else ROOT
-    if case.name in DIO_CASES:
-        copy_sources(link_source, work, ("programm.lnk",))
-        installation = Path(os.environ.get("DIO4CL53_ROOT", LOCAL / "dio4cl53"))
-        from dos.dio_exports import exports
-        profile = DIO_CASES[case.name]
-        library = profile.upper() + ".LIB"
-        if profile == "dio4cl53":
-            archive = installation / "LIB" / library
-        else:
-            archive = Path(os.environ.get(profile.upper() + "_LIB", LOCAL / profile / library))
-        inventory = ROOT / DIO_INVENTORIES[profile] / "erwartet/EXPORTS.TXT"
-        compare(f"{archive.name} publics", exports(archive), inventory.read_text().splitlines())
-        copyfile(archive, work / library)
-        if case.name == "fall187":
-            from dos.dio_print_reference import write_compatible_print_object
-            write_compatible_print_object(archive, work / "DIOPRINT.OBJ")
-        for library in ("REICOM", "CT", "LLIBCE"):
-            source = installation / "LIB" / (library + ".LIB")
-            copyfile(source, work / source.name)
-    elif case.name in RCOOP_CASES or case.name in REICOM_CASES:
-        library = "REICOM" if case.name in REICOM_CASES and not compare_rcoop else "RCOOP"
-        variable = library + "_ROOT"
-        default_root = os.environ.get("REICOM_ROOT", LOCAL / "reicom") if compare_rcoop else LOCAL / library.lower()
-        installation = Path(os.environ.get(variable, default_root))
-        script = "rcoop.lnk" if compare_rcoop else "programm.lnk"
-        copy_sources(link_source, work, (script,))
-        if compare_rcoop:
-            (work / script).rename(work / "programm.lnk")
-        files = [f"LIB/{library}.LIB", "LIB/CT.LIB", "INCLUDE/REICOM.CH"]
-        if library == "RCOOP":
-            files.extend(["LIB/SUPERCLS.LIB", "INCLUDE/RCOOP.CH"])
-        for filename in files:
-            origin = installation / filename
-            if not origin.is_file():
-                raise SystemExit(f"{library}-Referenzdatei fehlt: {origin}. {variable} kann den Pfad festlegen.")
-            copyfile(origin, work / origin.name)
-    elif case.name in BASECLS_CASES:
-        from dos.dio_exports import exports
-
-        installation = Path(os.environ.get("BASECLS_ROOT", LOCAL / "basecls")) / "LIB"
-        archive = installation / "BASECLS.LIB"
-        inventory = ROOT / "fall188/erwartet/EXPORTS.TXT"
-        compare("BASECLS.LIB publics", exports(archive), inventory.read_text().splitlines())
-        copy_sources(link_source, work, ("programm.lnk",))
-        for name in ("BASECLS.LIB", "SUPERCLS.LIB", "CT.LIB", "LLIBCE.LIB"):
-            copyfile(installation / name, work / name)
-    elif case.name in TPC_CASES or case.name in OOP_CASES:
-        library = "OOP" if case.name in OOP_CASES else "TPC"
-        variable = library + "_ROOT"
-        installation = Path(os.environ.get(variable, LOCAL / library.lower()))
-        linker_script = case / "programm.lnk" if link_source == case else ROOT / "TPC.LNK"
-        copy_sources(linker_script.parent, work, (linker_script.name,))
-        if linker_script.name != "programm.lnk":
-            (work / linker_script.name).rename(work / "programm.lnk")
-        files = ["LIB/TPC.LIB", "LIB/CT.LIB", "LIB/SUPERCLS.LIB"]
-        if library == "OOP":
-            files.append("LIB/OOP.LIB")
-            if case.name == "fall154":
-                files.append("INCLUDE/OOP.CH")
-        if b"CTGR.OBJ" in linker_script.read_bytes().upper():
-            files.append("OBJ/CTGR.OBJ")
-        for name in files:
-            if not (installation / name).is_file():
-                raise SystemExit(f"{library}-Referenzdatei fehlt: {installation / name}. {variable} kann den Pfad festlegen.")
-            copyfile(installation / name, work / Path(name).name)
-    else:
-        copy_sources(link_source, work, ("programm.lnk",))
+    copy_sources(link_source, work, ("programm.lnk",))
     if case.name == "fall229":
-        from dos.dio_exports import members
+        from dos.omf import members
 
         # Link just the dynamic providers, without the REQUEST startup modules.
         archive = LOCAL / "c/CLIP53/LIB/CLIPPER.LIB"
@@ -388,40 +261,15 @@ def run_original(case, emulator, *, read_from=None, compare_rcoop=False):
         batch.write_bytes(batch.read_bytes().replace(b"IF ERRORLEVEL 8", b"IF ERRORLEVEL 2")
                           .replace(b"IF NOT ERRORLEVEL 7", b"IF NOT ERRORLEVEL 1")
                           .replace(b"Program ERRORLEVEL=7", b"Program ERRORLEVEL=1"))
-    if case.name in ("fall136", "fall154", "fall159", "fall160"):
+    if case.name == "fall136":
         from tastenlauf import timer_program
 
-        if case.name == "fall136":
-            keys = [scan for scan, _ in window_input()]
-        elif case.name == "fall160":
-            keys = [0x3c, 0x50, 0x1c, 0x3c, 0x01, 0x1c, 0x1c]
-        elif case.name == "fall154":
-            keys = [0x2d, 0x15, 0x1c]
-        else:
-            keys = [0x50, 0x1c, 0x01]  # Down and Enter in Popup(), then Escape in Popup2().
+        keys = [scan for scan, _ in window_input()]
         scans = [code for scan in keys for code in (scan, scan | 0x80)]
         (work / "KEYS.COM").write_bytes(timer_program(scans, first_key_ticks=24, scan_codes=True))
         batch = work / "programm.bat"
         batch.write_bytes(batch.read_bytes().replace(b"CHECK.EXE > RUN.LOG", b"KEYS.COM\r\nCHECK.EXE > RUN.LOG"))
-    if case.name in BASECLS_TIMED_KEYS:
-        from tastenlauf import key_bytes, timer_program
-
-        # BarMenu clears typeahead at the start of Execute().
-        keys = tuple(key_bytes(key)[0] for key in BASECLS_TIMED_KEYS[case.name])
-        (work / "KEYS.COM").write_bytes(timer_program(keys, first_key_ticks=24))
-        batch = work / "programm.bat"
-        batch.write_bytes(batch.read_bytes().replace(b"CHECK.EXE > RUN.LOG", b"KEYS.COM\r\nCHECK.EXE > RUN.LOG"))
-    if case.name in DIO_APPLICATION_MODULES:
-        module = dio_application_module(case.name)
-        copyfile(module, work / module.name)
-        batch = (ROOT / "fall167/WCL.BAT").read_bytes().replace(b"WCL78", module.stem.encode("ascii"))
-        if case.name == "fall183":
-            # The Fax/Telex release build compiles FTSMLOAD with /M and no /W.
-            batch = batch.replace(b"/M /W", b"/M")
-        batch = batch.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
-        (work / "MODULE.BAT").write_bytes(batch)
-        run_dos(work, emulator, "MODULE.BAT", timeout=30)
-    elif (case / "CLASSY.BAT").is_file():
+    if (case / "CLASSY.BAT").is_file():
         copy_classy_tools(work)
         copy_sources(case, work, ("CLASSY.BAT",))
         run_dos(work, emulator, "CLASSY.BAT", timeout=30)
@@ -476,43 +324,16 @@ def copy_data_files(case, source, target):
         copyfile(source / name, target / name)
 
 
-def dio_application_module(case):
-    version, filename = DIO_APPLICATION_MODULES[case]
-    variable = version + "_SOURCE"
-    path = Path(os.environ.get(variable, LOCAL / version.lower() / "SOURCE")) / filename
-    if not path.is_file():
-        raise SystemExit(f"{filename} fehlt unter {path.parent}. {variable} kann den Pfad festlegen.")
-    return path.resolve()
-
-
 def compile_plypper(work, source, reference, *, case=None):
     work.mkdir()
     bytecode = work / "check.ply"
     case = case or source.parent.name
     label = f"{case}/{source.name}"
     sources = [source]
-    options = []
     expected = diagnostics(reference / "COMPILE.LOG")
     if source.name == "CHECK.PRG":
         sources.extend(source.parent / name for name in SOURCES.get(case, ()) if name.endswith(".PRG"))
-    if case in DIO_SOURCE_CASES:
-        root = Path(os.environ.get("DIO4CL53_ROOT", LOCAL / "dio4cl53"))
-        if DIO_CASES[case] == "dioclip5":
-            option, variable, default = "--dioclip5-sources", "DIOLIB52_SOURCES", LOCAL / "diolib52"
-        elif case in DIOLIB52_CASES:
-            option, variable, default = "--diolib52-sources", "DIOLIB52_SOURCES", LOCAL / "diolib52"
-        elif case in DIO52_CASES:
-            option, variable, default = "--dio52-sources", "DIO4CL52_SOURCES", LOCAL / "dio4cl52/PRG"
-        else:
-            option, variable, default = "--dio-sources", "DIO4CL53_SOURCES", root / "PRG"
-        sources_dir = Path(os.environ.get(variable, default)).resolve()
-        options.extend((option, sources_dir, "-I", (root / "INCLUDE").resolve()))
-    if case in DIO_APPLICATION_MODULES:
-        module = dio_application_module(case)
-        sources.append(module)
-        expected.extend(diagnostics(reference / module.with_suffix(".LOG").name))
-    warnings = () if case == "fall183" else ("-w",)
-    build = plypper(work, "compile", *warnings, *options, "-o", bytecode, *sources)
+    build = plypper(work, "compile", "-w", "-o", bytecode, *sources)
     compare(f"{label} Compilerdiagnosen", build.stderr, b"".join(expected))
     compare(f"{label} Compilerstatus", build.returncode, 0)
     return bytecode
@@ -557,7 +378,7 @@ def check_program(work, case, reference, emulator=None):
             compare(f"{case.name} Originalausgabe", (reference / "RESULT.TXT").read_bytes(),
                     (case / "erwartet" / "RESULT.TXT").read_bytes())
     if case.name == "fall219" and emulator is not None:
-        from dos.dio_exports import exports
+        from dos.omf import exports
         library = LOCAL / "c/CLIP53/LIB/EXTEND.LIB"
         compare("EXTEND.LIB exports", exports(library),
                 (case / "erwartet" / "EXPORTS.TXT").read_text().splitlines())
@@ -567,28 +388,6 @@ def check_program(work, case, reference, emulator=None):
         link_map = (reference / "CHECK.MAP").read_text(encoding="cp437")
         symbols = re.findall(r"^\s*[0-9A-F]+H\s+1\s+\d+\s+(\w+)\s+_COLOR\s*$", link_map, re.MULTILINE)
         compare("EXTEND.LIB _COLOR linker exports", sorted(symbols), expected)
-    if case.name in ("fall166", "fall170", "fall176", "fall181") and emulator is not None:
-        profile = DIO_CASES[case.name]
-        native_modules = {"DIODATES"} if profile == "dio4cl53" else {"DIODATES", "DIORTNS"}
-        inventory = (ROOT / DIO_INVENTORIES[profile] / "erwartet/EXPORTS.TXT").read_text().splitlines()
-        link_map = (reference / "CHECK.MAP").read_text(encoding="cp437")
-        resident = set(re.findall(r"^\s*[0-9A-F]+:[0-9A-F]+\s+Res\s+(\w+)\s*$", link_map, re.MULTILINE))
-        publics = re.findall(r"^\s*[0-9A-F]+H\s+1\s+\d+\s+(\w+)\s+(\w+)\s*$", link_map, re.MULTILINE)
-        modules = {line.split()[0] for line in inventory}
-        compare("DIO Clipper linker exports", sorted(f"{mod} {name}" for name, mod in publics if mod in modules),
-                [line for line in inventory if line.split()[0] not in native_modules])
-        c_names = {line.split()[1].upper() for line in inventory if line.split()[0] in native_modules}
-        compare("DIO resident C symbols", c_names - resident, set())
-    if case.name == "fall150" and emulator is not None:
-        link_map = (reference / "CHECK.MAP").read_text(encoding="cp437")
-        exports = re.findall(r"^\s*[0-9A-F]+H\s+1\s+\d+\s+(\w+)\s+OOP\s*$", link_map, re.MULTILINE)
-        compare("OOP.LIB linker exports", sorted(set(exports)), (case / "erwartet/EXPORTS.TXT").read_text().splitlines())
-    if case.name in ("fall158", "fall160") and emulator is not None:
-        expected_exports = (case / "erwartet" / "EXPORTS.TXT").read_text().splitlines()
-        modules = {line.split()[0] for line in expected_exports}
-        link_map = (reference / "CHECK.MAP").read_text(encoding="cp437")
-        publics = re.findall(r"^\s*[0-9A-F]+H\s+1\s+\d+\s+(\w+)\s+(\w+)\s*$", link_map, re.MULTILINE)
-        compare(f"{case.name} linker exports", sorted(f"{mod} {sym}" for sym, mod in publics if mod in modules), expected_exports)
     for name in INPUT_FILES.get(case.name, ()):
         copyfile(case / name, work / name)
     expected = case / "erwartet" / "PLYPPER.TXT"
@@ -599,19 +398,6 @@ def check_program(work, case, reference, emulator=None):
     link = case / "programm.lnk"
     ct53 = link.is_file() and b"CT53.LIB" in link.read_bytes().upper()
     environment = {"PLYPPER_CT_LIBRARY": "CT53" if ct53 else "CT"}
-    if case.name in DIO_CASES:
-        environment["PLYPPER_LIBRARY_PROFILE"] = DIO_CASES[case.name]
-    elif case.name in REICOM_CASES:
-        environment["PLYPPER_LIBRARY_PROFILE"] = "reicom"
-    elif case.name in RCOOP_CASES:
-        environment["PLYPPER_LIBRARY_PROFILE"] = "rcoop"
-    elif case.name in TPC_CASES:
-        environment["PLYPPER_LIBRARY_PROFILE"] = "tpc"
-    elif case.name in BASECLS_CASES:
-        environment["PLYPPER_LIBRARY_PROFILE"] = "basecls"
-    elif case.name in OOP_CASES:
-        environment["PLYPPER_LIBRARY_PROFILE"] = "oop"
-        environment["PLYPPER_OOP_DESKTOP"] = "installed"
     if case.name in ("fall143", "fall223"):
         image = work / "WORK.IMG"
         create_diskette(image)
@@ -626,16 +412,6 @@ def check_program(work, case, reference, emulator=None):
         input_bytes = b"".join(key_bytes(key)[1] for key in TIMED_CONSOLE_KEYS[case.name])
     elif case.name == "fall136":
         input_bytes = b"".join(data for _, data in window_input())
-    elif case.name == "fall154":
-        input_bytes = b"xy\r"
-    elif case.name == "fall160":
-        input_bytes = b"\x1bOQ\x1b[B\r\x1bOQ\x1b\r\r"
-    elif case.name == "fall159":
-        input_bytes = b"\x1b[B\r\x1b"
-    elif case.name in BASECLS_TIMED_KEYS:
-        from tastenlauf import key_bytes
-
-        input_bytes = b"".join(key_bytes(key)[1] for key in BASECLS_TIMED_KEYS[case.name])
     stderr = b""
     if case.name in RDD_ABORT_CASES:
         stderr = (case / "erwartet" / "PLYPPER.ERR").read_bytes()
@@ -645,18 +421,6 @@ def check_program(work, case, reference, emulator=None):
                              expected_stderr=stderr,
                              expected_result=expected if known_difference else None,
                              panel=PANEL_CASES.get(case.name), input_bytes=input_bytes, pointer_steps=pointer_steps)
-    if case.name == "fall160":
-        alternate = run_original(case, emulator, compare_rcoop=True) if emulator is not None else reference
-        recorded = case / "erwartet" / "RCOOP.TXT"
-        if emulator is not None:
-            compare("fall160 RCOOP original output", (alternate / "RESULT.TXT").read_bytes(), recorded.read_bytes())
-            compare("fall160 REICOM/RCOOP DOS screens", (alternate / "MENUS.BIN").read_bytes(),
-                    (reference / "MENUS.BIN").read_bytes())
-        other_work = work / "rcoop"
-        other_work.mkdir()
-        check_execution(other_work, bytecode, alternate, "fall160 RCOOP", expected_result=recorded,
-                        environment={"PLYPPER_LIBRARY_PROFILE": "rcoop"}, input_bytes=input_bytes)
-        compare("fall160 RCOOP screens", (other_work / "MENUS.BIN").read_bytes(), (alternate / "MENUS.BIN").read_bytes())
     if case.name == "fall143":
         disk_label = (diskette_label(reference / "WORK.IMG") if emulator is not None
                       else (reference / "FATLABEL.BIN").read_bytes())
@@ -665,15 +429,6 @@ def check_program(work, case, reference, emulator=None):
         compare(f"{case.name} DBF-Felder und Datensätze in {name}", dbf_layout(work / name), dbf_layout(reference / name))
     for name in OUTPUT_FILES.get(case.name, ()):
         compare(f"{case.name} Datei {name}", (work / name).read_bytes(), (reference / name).read_bytes())
-    if case.name == "fall159":
-        # The DOS clock supplies the timestamp. Compare all remaining bytes, including stack lines.
-        stamp = rb"(?m)^(Error: )\d{2}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}\r$"
-        logs = []
-        for directory in (work, reference):
-            data, count = re.subn(stamp, rb"\1<clock>\r", (directory / "ERRFILE.LOG").read_bytes())
-            compare("fall159 error timestamp", count, 1)
-            logs.append(data)
-        compare("fall159 error log", *logs)
     for name in MEM_FILES.get(case.name, ()):
         compare(f"{case.name} Variablen in {name}", mem_variables(work / name), mem_variables(reference / name))
     for name in FPT_HEADERS.get(case.name, ()):
@@ -693,10 +448,7 @@ def check_exchange(work, case, reference, emulator):
         reader = work / name
         bytecode = compile_plypper(reader, case / "READ.PRG", original_reader)
         copy_data_files(case, data, reader)
-        profile = None
-        if case.name in RCOOP_CASES or case.name in REICOM_CASES:
-            profile = {"PLYPPER_LIBRARY_PROFILE": "reicom" if case.name in REICOM_CASES else "rcoop"}
-        check_execution(reader, bytecode, original_reader, name, environment=profile)
+        check_execution(reader, bytecode, original_reader, name)
         if case.name in WRITABLE_EXCHANGES:
             for table in TABLES[case.name]:
                 compare(f"{name}: DBF nach Update", dbf_layout(reader / table), dbf_layout(original_reader / table))
@@ -715,7 +467,7 @@ def check_exchange(work, case, reference, emulator):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cases", nargs="*", choices=(*SOURCES, *DIO_SOURCE_CASES))
+    parser.add_argument("cases", nargs="*", choices=tuple(SOURCES))
     parser.add_argument("--dos", action="store_true", help="Original mit Clipper und Blinker neu ausführen")
     parser.add_argument("--emulator", type=Path, default=os.environ.get("DOSBOX_X", PORTABLE))
     args = parser.parse_args()

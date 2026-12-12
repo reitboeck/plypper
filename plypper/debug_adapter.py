@@ -6,10 +6,11 @@ from pathlib import Path
 from queue import Empty, Queue
 from threading import Lock, Thread
 
-from .compiler import LinkError, compile_module, link
+from .build import compile_program
+from .compiler import LinkError
 from .debugger import Debugger, DebugStopped
 from .project import load_project
-from .runtime import BUILTIN_NAMES, Runtime
+from .runtime import Runtime
 from .syntax import CompileError
 from .terminal import TEXT_MODES
 from .text_panel import NO_KEY, TextPanelClosed, TextPanelTerminal
@@ -154,10 +155,9 @@ class DebugAdapter:
         project = load_project(Path(args["project"]))
         build = project.build
         os.chdir(build.working_directory)
-        diagnostics, routines = [], []
-        for path in build.sources:
-            routines.extend(compile_module(path, build.include_directories, diagnostics, build.warnings))
-        program = link(routines, BUILTIN_NAMES, debug=True)
+        diagnostics = []
+        program = compile_program(build.sources, build.include_directories, diagnostics, build.warnings,
+                                  profile=build.library_profile, library_sources=build.library_sources, debug=True)
         for item in diagnostics:
             self.diagnostic(item)
         self.debugger = Debugger(program, self.on_stop, stop_on_entry=args.get("stopOnEntry", False),
