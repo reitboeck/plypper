@@ -1,0 +1,16 @@
+opened|1/2/2
+upper selected|83:78/69:78/67:78/79:78/78:78/68:78
+select lower|1
+lower visible|70:23/73:23/82:23/83:23/84:23/46:7
+lower focus|1/2/4
+accept|X  /13
+lower after GET|88:23/32:23/32:23
+select upper|2
+overlap|46:7/46:7/46:7/46:7/46:7/46:7
+upper focus|2/2/4
+cancel|DEF/27
+upper after GET|68:71/69:71/70:71
+close upper|1/1
+lower uncovered|70:23/73:23/82:23/83:23/84:23/46:7
+close remaining|0/0
+base uncovered|66:7/65:7/83:7/69:7

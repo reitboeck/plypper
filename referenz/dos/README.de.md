@@ -225,6 +225,7 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 326 · Datensatzauswahl beim Indexaufbau](fall326/README.de.md)
 - [Fall 327 · Berichte, Gruppen und Etikettenmuster](fall327/README.de.md)
 - [Fall 328 · Flipper · Rastervergleich](fall328/README.de.md)
+- [Fall 331 · Tools · Überlappende Fenster und GET-Fokus](fall331/README.de.md)
 
 ## Originalbeispiele der Tools
 

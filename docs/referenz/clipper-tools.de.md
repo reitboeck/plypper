@@ -257,6 +257,8 @@ Messungen der XT-Prozessorgeschwindigkeit mit `SPEED()` und Zugriffe auf segment
 Die direkte Druckausgabe verwendet das Host-Druckprofil. Bei `GETSHARE()` und `SETSHARE()` ist der numerische Tools-Schalter geprüft, die gegenseitige Sperrwirkung mehrerer DOS-Prozesse auf einer Netzfreigabe bleibt unbestätigt. Die Fälle für BIOS-Eingabe und Headerzuordnungen verwenden auch `CTKBD.CH` und `CTSCAN.CH`.
 
 - [Fensterbewegung mit Rollen · 136](../../referenz/dos/fall136/README.de.md)
+
+Fall 331 prüft Auswahl, Überlappung und Schließen zweier Fenster sowie Enter und Escape in den jeweils ausgewählten GETs. Zeichen, Attribute und Rückgaben stimmen in den erfassten Zellen mit DOS überein. [Fall 331](../../referenz/dos/fall331/README.de.md)
 - [VGA-Seiten, Palette und Schriften · 137](../../referenz/dos/fall137/README.de.md)
 - [BIOS-Tastatur und Eingabefelder · 138](../../referenz/dos/fall138/README.de.md)
 - [Druckausgabe, Spooler und Systemschalter · 139](../../referenz/dos/fall139/README.de.md)

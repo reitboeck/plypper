@@ -257,6 +257,8 @@ The XT processor-speed benchmark `SPEED()` and segmented DOS memory reads with `
 Direct printer output uses the host printer profile. The comparison for `GETSHARE()` and `SETSHARE()` covers the numeric setting. Sharing enforcement between DOS processes on a network drive remains unverified. The BIOS input and header binding cases also use `CTKBD.CH` and `CTSCAN.CH`.
 
 - [Scroll Lock window movement · 136](../../referenz/dos/fall136/README.md)
+
+Case 331 checks window selection, overlap, closing, and Enter or Escape in the active GET. The measured cells, attributes and results match the DOS reference. [Case 331](../../referenz/dos/fall331/README.md)
 - [VGA pages, palettes and fonts · 137](../../referenz/dos/fall137/README.md)
 - [BIOS keyboard and input fields · 138](../../referenz/dos/fall138/README.md)
 - [Printing, spooling and system switches · 139](../../referenz/dos/fall139/README.md)
