@@ -5,9 +5,11 @@ import argparse
 import os
 from pathlib import Path
 from shutil import copyfile
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
-from abnahme import compare, dos_status, plypper
+from abnahme import ROOT as PROJECT, compare, dos_status, plypper
 from dos.omf import exports
 from dos.lauf import LOCAL, PORTABLE, ROOT, copy_sources, diagnostics, require_dos_pass, run_directory, run_dos
 from programm import dbf_layout
@@ -15,6 +17,8 @@ from programm import dbf_layout
 
 READ = ROOT / "fall209"
 UPDATE = ROOT / "fall210"
+RECOVERY = ROOT / "fall325"
+RECOVERY_FILES = ("ITEMS.DBF", "BYCODE.NDX", "BYQTY.NDX", "ITEMS.DBT")
 FILES = ("ITEMS.DBF", "BYCODE.NDX", "BYQTY.NDX", "BYDATE.NDX", "BYINIT.NDX", "BYWIDE.NDX")
 MEMOS = ("NOTES.DBF", "NOTES.DBT", "MEMOKEY.NDX")
 LIBRARIES = ("DBFNDX.LIB", "LLIBCE.LIB")
@@ -124,6 +128,69 @@ def check_memos(library_dir, emulator, fresh):
     print("DBT- und NDX-Dateiaustausch bestanden.", flush=True)
 
 
+def interrupt_commit(work):
+    from unittest.mock import patch
+
+    from plypper.database import Database
+    from plypper.storage import atomic_write
+
+    dbf, code, quantity, _ = [work / name for name in RECOVERY_FILES]
+    area = Database()
+    area.use("DBFNDX", dbf, "ITEMS", False)
+    area.set_indexes(code, quantity)
+    area.go_top()
+    area.field_put(1, "ZEBRA")
+    area.field_put(2, 45)
+    area.field_put(3, "Interrupted replacement")
+
+    def fail_before_table(path, contents):
+        if path == dbf:
+            os._exit(91)
+        atomic_write(path, contents)
+
+    with patch("plypper.storage.atomic_write", side_effect=fail_before_table):
+        area.flush()
+
+
+def check_recovery(library_dir, emulator, fresh):
+    expected = RECOVERY / "erwartet"
+    expected_result = (expected / "RESULT.TXT").read_bytes()
+    with TemporaryDirectory(prefix="plypper-ndx-recovery-") as directory:
+        root = Path(directory).resolve()
+        writer = root / "writer"
+        writer.mkdir()
+        port(RECOVERY, writer, expected)
+        compare("Plypper creates DBF, DBT and two NDX indexes",
+                (writer / "RESULT.TXT").read_bytes(), expected_result)
+        seeds = {"Plypper": writer}
+        if fresh:
+            seeds["DOS"] = original(library_dir, emulator, RECOVERY)
+        for label, seed in seeds.items():
+            work = root / label
+            work.mkdir()
+            copy_files(seed, work, RECOVERY_FILES)
+            program = "from dbfndx import interrupt_commit; from pathlib import Path; interrupt_commit(Path.cwd())"
+            process = subprocess.run([sys.executable, "-c", program], cwd=work, capture_output=True, timeout=15,
+                                     env={**os.environ, "PYTHONPATH": os.pathsep.join(map(str, (PROJECT, ROOT.parent)))})
+            compare(f"{label}: interrupted commit status", (process.returncode, process.stderr), (91, b""))
+            journal = work / ".ITEMS.DBF.plypper-journal"
+            compare(f"{label}: pending journal", journal.is_file(), True)
+            for name in RECOVERY_FILES[1:]:
+                compare(f"{label}: {name} changed before interruption",
+                        (work / name).read_bytes() != (seed / name).read_bytes(), True)
+            port(RECOVERY, work, expected)
+            compare(f"{label}: Plypper searches both recovered indexes and reads memos",
+                    (work / "RESULT.TXT").read_bytes(), expected_result)
+            compare(f"{label}: recovery removed journal", journal.exists(), False)
+            for name in RECOVERY_FILES:
+                compare(f"{label}: restored {name}", (work / name).read_bytes(), (seed / name).read_bytes())
+            if fresh:
+                readback = original(library_dir, emulator, RECOVERY, inputs=work, files=RECOVERY_FILES)
+                compare(f"{label}: DOS searches both recovered indexes and reads memos",
+                        (readback / "RESULT.TXT").read_bytes(), expected_result)
+    print("Fall 325 bestanden.", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dos", action="store_true", help="repeat the original DOS comparisons")
@@ -136,6 +203,7 @@ def main():
     seed = check_read(library_dir, args.emulator, args.dos)
     check_update(library_dir, args.emulator, args.dos, seed)
     check_memos(library_dir, args.emulator, args.dos)
+    check_recovery(library_dir, args.emulator, args.dos)
 
 
 if __name__ == "__main__":

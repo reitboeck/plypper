@@ -221,6 +221,7 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 322 · CA-Clipper · Preprocessor output and errors](fall322/README.md)
 - [Case 323 · Flipper · Minimum and maximum](fall323/README.md)
 - [Case 324 · DBXStore · Free payload blocks](fall324/README.md)
+- [Case 325 · DBFNDX · Recovery with two indexes](fall325/README.md)
 
 ## Original Tools examples
 

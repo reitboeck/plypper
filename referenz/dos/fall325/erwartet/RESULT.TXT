@@ -1,0 +1,3 @@
+code|T|ALFA|Before the interrupted commit
+qty|T|ALFA|Before the interrupted commit
+second qty|T|BETA|Second record

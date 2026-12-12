@@ -22,3 +22,5 @@ python3 referenz/dbfndx.py --dos
 ```
 
 Für den frischen Vergleich verweist `DBFNDX_ROOT` auf die lokale Installation mit `LIB/DBFNDX.LIB` und `LIB/LLIBCE.LIB`. Der Lauf verwendet CA-Clipper 5.3, Blinker und DOSBox-X. [DOS-Einrichtung](../../referenz/dos/README.de.md)
+
+Fall 325 unterbricht einen Commit nach dem Schreiben beider NDX-Dateien und der DBT. Nach dem Wiederanlauf sind beide Indizes und die Memos in DOS und Plypper lesbar, unabhängig vom Ersteller. [Fall 325](../../referenz/dos/fall325/README.de.md)
