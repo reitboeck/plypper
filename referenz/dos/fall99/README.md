@@ -6,6 +6,8 @@ Two instances keep independent field values. Internal methods can modify protect
 
 The test also covers protected and private methods on the same concrete class, field access across classes, class handles, `SuperBlock()` with and without a fallback value, and the error from a direct `ChyDone()` call. [Abort on a disallowed method call](../fall114/README.md)
 
+When two bases define a member with the same name, the last inherited base supplies the field visibility and the method implementation. A base method selected with `SuperBlock()` modifies the supplied `@n` argument when invoked on the child instance.
+
 ```sh
 python referenz/programm.py fall99
 SUPERCLASS_ROOT=/pfad/zur/installation python referenz/programm.py --dos fall99

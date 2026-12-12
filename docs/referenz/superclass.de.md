@@ -46,3 +46,5 @@ Eine Methode kann auf geschützte und schreibgeschützte Felder einer anderen In
 Ein unzulässiger Aufruf einer geschützten oder privaten Methode ruft den Fehlerblock auf und beendet das Programm mit Status 1. Das gilt auch zwischen Instanzen einer Basis- und einer abgeleiteten Klasse. `SuperBlock()` kann den Block einer geschützten oder privaten Methode für einen ausdrücklichen Aufruf über `Eval()` abrufen. [DOS-Abbruchtest](../../referenz/dos/fall114/README.de.md)
 
 `ChyDone` ist ein interner DOS-Einstieg von `NewClassDef()`. Ein direkter Aufruf `ChyDone()` meldet im verglichenen Profil `BASE/1133` bei `array assign`. [DOS-Vergleich](../../referenz/dos/fall99/README.de.md)
+
+Namenskonflikte mit beiden Vererbungsreihenfolgen und Referenzübergabe mit `Eval(SuperBlock(…), oKind, @n)` sind in Fall 99 geprüft. [Konflikte und Referenzen](../../referenz/dos/fall99/README.de.md)

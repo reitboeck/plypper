@@ -16,6 +16,8 @@ konkreten Klasse, Feldzugriffe über Klassengrenzen, Klassenkennungen,
 `SuperBlock()` mit und ohne Rückfallwert und den Fehler eines direkten
 `ChyDone()`-Aufrufs. [Abbruch bei unzulässigem Methodenaufruf](../fall114/README.de.md)
 
+Bei gleichnamigen Feldern und Methoden bestimmt die zuletzt übernommene Basisklasse die Sichtbarkeit beziehungsweise die Implementierung. Eine über `SuperBlock()` ausgewählte Basismethode ändert ein per `@n` übergebenes Argument auch bei einem Aufruf auf der Kindinstanz.
+
 ```sh
 python referenz/programm.py fall99
 SUPERCLASS_ROOT=/pfad/zur/installation python referenz/programm.py --dos fall99

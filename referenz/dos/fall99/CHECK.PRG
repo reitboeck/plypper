@@ -57,6 +57,12 @@ PROCEDURE Main()
    WriteLine(h, "removed-field", MissingMessage({|| removed:third}))
    WriteLine(h, "removed-method", MissingMessage({|| removed:Bump(@n)}))
    WriteLine(h, "inheritance-precedence", Number(CombinedSc():Priority()))
+   WriteLine(h, "inheritance-reversed", Number(CombinedReverseSc():Priority()))
+   WriteLine(h, "inherited-field-parent-first", CombinedSc():first)
+   WriteLine(h, "inherited-field-parent-last", ValType(CombinedReverseSc():first))
+   n := 40
+   Eval(SuperBlock("ParentSc","BUMP"), child, @n)
+   WriteLine(h, "base-method-reference", Number(n))
    WriteLine(h, "direct-chydone", MissingMessage({|| ChyDone()}))
    FINISH SC TEST all output has been written
 RETURN
@@ -136,6 +142,8 @@ STATIC FUNCTION OtherSc()
       ChyClassDef("OtherSc")
       ChyInstName("DUMMY")
       ChyMethod("READ", {|self, peer| peer:guarded})
+      ChyVarType("P")
+      ChyInstName("FIRST")
       ChyMethod("PRIORITY", {|self| 2})
       definition := NewClassDef("OtherSc")
    ENDIF
@@ -148,6 +156,16 @@ STATIC FUNCTION CombinedSc()
       ChyInherit(ParentSc())
       ChyInherit(OtherSc())
       definition := NewClassDef("CombinedSc")
+   ENDIF
+RETURN NewObject(definition)
+
+STATIC FUNCTION CombinedReverseSc()
+   STATIC definition
+   IF definition == NIL
+      ChyClassDef("CombinedReverseSc")
+      ChyInherit(OtherSc())
+      ChyInherit(ParentSc())
+      definition := NewClassDef("CombinedReverseSc")
    ENDIF
 RETURN NewObject(definition)
 

@@ -46,3 +46,5 @@ A method can access protected and read-only fields on another instance of the sa
 A disallowed call to a protected or private method invokes the error block and exits with status 1. This also applies between instances of a base and a derived class. `SuperBlock()` can retrieve a protected or private method's block for an explicit `Eval()` call. [DOS abort test](../../referenz/dos/fall114/README.md)
 
 `ChyDone` is an internal DOS entry point of `NewClassDef()`. A direct `ChyDone()` call reports `BASE/1133` for `array assign` in the verified profile. [DOS comparison](../../referenz/dos/fall99/README.md)
+
+Case 99 checks name collisions in both inheritance orders and passes a reference with `Eval(SuperBlock(…), oChild, @n)`. [Collisions and reference arguments](../../referenz/dos/fall99/README.md)
