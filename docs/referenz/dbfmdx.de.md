@@ -15,7 +15,7 @@ ENDIF
 
 MDX-Tags können Zeichen-, Zahlen- und Datumsschlüssel, Ausdrücke, `UNIQUE`, `DESCENDING` und `FOR` verwenden. Plypper übernimmt die beobachteten Seek-Regeln des DOS-Treibers. Bei einem absteigenden Zahlentag kann ein ganzzahliger Suchwert als Fehltreffer gelten, während derselbe Wert mit Dezimalstellen gefunden wird. Die DOS-Tests prüfen Trefferstatus und Datensatznummer.
 
-Die Vergleiche decken das Öffnen, Anlegen und Löschen von Tags, Änderungen in geöffneten Indexdateien, `REINDEX`, `PACK` und den Austausch von dBASE-IV-DBT-Memos ab. Wenn eine MDX-Datei beim Ändern der DBF abgehängt war, baut `REINDEX` ihre Tags nach dem erneuten Öffnen wieder auf. Die lokalen Tests prüfen parallele Zugriffe und die Wiederherstellung nach einem unterbrochenen Commit. [Sortierung und Suche](../../referenz/dos/fall211/README.de.md) · [Änderungen und Dateiaustausch](../../referenz/dos/fall212/README.de.md) · [Wiederanlauftest](../../tests/test_database_commit.py)
+Die Vergleiche decken das Öffnen, Anlegen und Löschen von Tags, Änderungen in geöffneten Indexdateien, `REINDEX`, `PACK` und den Austausch von dBASE-IV-DBT-Memos ab. Wenn eine MDX-Datei beim Ändern der DBF abgehängt war, baut `REINDEX` ihre Tags nach dem erneuten Öffnen wieder auf. Die lokalen Tests prüfen parallele Zugriffe und die Wiederherstellung nach einem unterbrochenen Commit mit einer DBF, einer DBT und zwei gleichzeitig geöffneten MDX-Dateien. [Sortierung und Suche](../../referenz/dos/fall211/README.de.md) · [Änderungen und Dateiaustausch](../../referenz/dos/fall212/README.de.md) · [Wiederanlauftest](../../tests/test_database_commit.py)
 
 ```sh
 python3 referenz/dbfmdx.py
