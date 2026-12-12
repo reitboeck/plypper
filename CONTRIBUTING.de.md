@@ -28,7 +28,7 @@ python -m unittest discover -s tests -v
 python referenz/plattform.py
 ```
 
-Der Paketierungstest verwendet optional PyInstaller. Die portablen Referenztests verwenden gespeicherte DOS-Sollwerte. Ein einzelner Fall lässt sich etwa mit `python referenz/programm.py fall99` prüfen. Bei Fall 56 kann das Host-Dateisystem eine andere Reihenfolge als DOS liefern. Für frische Vergleiche bleiben die Originalwerkzeuge in deiner lokalen Installation. [DOS-Tests und Einrichtung](referenz/dos/README.de.md) · [Tools-Dateisuche](docs/referenz/clipper-tools.de.md#dateien-und-verzeichnisse)
+Der Paketierungstest verwendet optional PyInstaller. Die portablen Referenztests verwenden gespeicherte DOS-Sollwerte. Ein einzelner Fall lässt sich etwa mit `python referenz/programm.py fall99` prüfen. Fall 56 vergleicht Start, Fortsetzung und Wiederherstellung in der jeweiligen Aufzählungsreihenfolge des Hostdateisystems. Für frische Vergleiche bleiben die Originalwerkzeuge in deiner lokalen Installation. [DOS-Tests und Einrichtung](referenz/dos/README.de.md) · [Tools-Dateisuche](docs/referenz/clipper-tools.de.md#dateien-und-verzeichnisse)
 
 Baue und starte geänderte Beispielprogramme zusätzlich über den im How-to dokumentierten Einstieg. Für Änderungen an der IDE stehen die Build-Schritte im [README](README.de.md#desktop-ide).
 

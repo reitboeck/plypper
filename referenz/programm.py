@@ -342,6 +342,27 @@ def compile_plypper(work, source, reference, *, case=None):
     return bytecode
 
 
+def file_seek_expectation(work, result):
+    sizes = {"AA1.DAT": 1, "AA2.DAT": 2}
+    names = [entry.name.upper() for entry in work.iterdir() if entry.name.upper() in sizes]
+    compare("fall56 Suchdateien", sorted(names), sorted(sizes))
+    first, second = names
+    # The DOS fixture records its own first and second entries. The host case
+    # instead checks the same cursor steps in the host's directory order.
+    expected = {
+        b"started": f"C:{first}",
+        b"name restored": f"C:{first}",
+        b"size restored": f"N:{sizes[first]}",
+        b"continues restored cursor": f"C:{second}",
+    }
+    lines = result.split(b"\r\n")
+    for number, line in enumerate(lines):
+        label, _, _ = line.partition(b"=")
+        if label in expected:
+            lines[number] = label + b"=" + expected[label].encode("ascii")
+    return b"\r\n".join(lines)
+
+
 def check_execution(work, bytecode, reference, label, *, expected_result=None, expected_stderr=b"",
                     panel=None, input_bytes=None, environment=None, pointer_steps=None):
     if label == "fall319":
@@ -365,6 +386,8 @@ def check_execution(work, bytecode, reference, label, *, expected_result=None, e
     else:
         compare(f"{label} Standardausgabe", execution.stdout, (reference / "RUN.LOG").read_bytes())
     result = (expected_result or reference / "RESULT.TXT").read_bytes()
+    if label == "fall56":
+        result = file_seek_expectation(work, result)
     compare(f"{label} Ausgabe", (work / "RESULT.TXT").read_bytes(), result)
     return result
 
@@ -466,6 +489,8 @@ def check_program(work, case, reference, emulator=None):
     for name in FPT_HEADERS.get(case.name, ()):
         compare(f"{case.name} Blockgröße und Zeiger in {name}", (work / name).read_bytes()[:8], (reference / name).read_bytes()[:8])
     output = "Ausgabezeilen gemäß getrennten Sollwerten" if known_difference else "Ausgabezeilen bytegleich"
+    if case.name == "fall56":
+        output = "Ausgabezeilen in der geprüften Host-Reihenfolge"
     print(f"Fall {case.name.removeprefix('fall')} bestanden. {len(result.splitlines())} {output}, Diagnosen und Status identisch.")
     if case.name in EXCHANGES:
         check_exchange(work, case, reference, emulator)

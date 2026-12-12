@@ -4,12 +4,7 @@
 
 Der Ablauf speichert und reaktiviert die laufende Token- und Dateisuche.
 Er prüft die unmittelbar angrenzenden Trenner von `TOKEN()` sowie
-`STRSWAP()` mit einem oder zwei Referenzparametern. Alle 42
-Ausgabezeilen stimmen mit CA-Clipper 5.3 Intl. und Tools 3.0 US/Canada
-überein, sofern das Host-Dateisystem dieselbe Suchreihenfolge liefert.
-`FILESEEK()` übernimmt die Aufzählungsreihenfolge des Hosts. Auf einem
-anderen Dateisystem kann dieser Vergleich daher bei den Dateinamen und
-deren Metadaten abweichen.
+`STRSWAP()` mit einem oder zwei Referenzparametern.
 
 `SAVETOKEN()` liefert 15 Byte und `SAVEFSEEK()` 45 Byte. Die
 Schnappschüsse enthalten in Clipper laufzeitgebundene Informationen.
@@ -18,6 +13,8 @@ jeweilige Programm während desselben Laufs wiederherstellen kann. Eine
 wiederhergestellte Dateisuche setzt denselben DOS-Suchcursor fort. Wurde
 dieser Cursor bereits weitergeschaltet, beginnt er auch nach einer
 zweiten Wiederherstellung an seiner aktuellen Position.
+
+Der portable Prüflauf vergleicht den ersten und zweiten Treffer sowie die Metadaten nach dem Wiederherstellen anhand der Reihenfolge des Hostdateisystems. DOS liefert im aufgezeichneten Lauf `AA1.DAT` und dann `AA2.DAT`. Eine erneut wiederhergestellte Suche setzt den bereits weitergeschalteten Cursor fort und liefert am Ende eine leere Zeichenkette.
 
 ```sh
 python3 referenz/programm.py fall56

@@ -28,7 +28,7 @@ python -m unittest discover -s tests -v
 python referenz/plattform.py
 ```
 
-The optional packaging test uses PyInstaller. The portable reference tests use recorded DOS results. To run a single case, use a command such as `python referenz/programm.py fall99`. In case 56, the host file system may return a different order from DOS. Fresh comparisons use the original tools in your local installation. [DOS tests and setup](referenz/dos/README.md) · [Tools file search](docs/referenz/clipper-tools.md#files-and-directories)
+The optional packaging test uses PyInstaller. The portable reference tests use recorded DOS results. To run a single case, use a command such as `python referenz/programm.py fall99`. Case 56 checks starting, continuing and restoring the search in the host file system's enumeration order. Fresh comparisons use the original tools in your local installation. [DOS tests and setup](referenz/dos/README.md) · [Tools file search](docs/referenz/clipper-tools.md#files-and-directories)
 
 Build and run modified examples through the entry point described in the how-to. For IDE changes, see the build steps in the [README](README.md#desktop-ide).
 
