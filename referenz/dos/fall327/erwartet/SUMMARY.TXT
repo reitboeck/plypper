@@ -1,0 +1,43 @@
+
+                      Orders
+                      Weekly
+  
+  Name               Units
+  Customer                
+  
+  
+  
+  ** State CA
+  
+  * City Oak       
+  * Subsubtotal *
+                         5
+  
+  * City Pine      
+  * Subsubtotal *
+                         4
+  ** Subtotal **
+                         9
+  
+  ** State NY
+  
+  * City Birch     
+  * Subsubtotal *
+                        11
+  
+  * City Elm       
+  * Subsubtotal *
+                         7
+  ** Subtotal **
+                        18
+  
+  ** State WA
+  
+  * City Key       
+  * Subsubtotal *
+                         8
+  ** Subtotal **
+                         8
+  *** Total ***
+                        35
+

@@ -28,11 +28,11 @@ class LabelLayout:
                             for start in range(73, 73 + height * 60, 60))
         return cls(height, width, margin, spacing, gap, across, expressions)
 
-    def band(self, labels, *, full):
+    def band(self, labels, *, full, sample=False):
         lines = []
         for row in range(self.height):
             text = " " * self.margin + "".join(label[row].ljust(self.width) + " " * self.gap for label in labels)
-            lines.append(text.rstrip() if full else text)
+            lines.append(text.rstrip() if full and not sample else text)
         if full:
             lines.extend([""] * self.spacing)
         return lines
@@ -103,20 +103,33 @@ class ReportLayout:
         lines = []
         if not plain:
             label = f"Page No.{page:6d}"
-            lines.extend([label + (" " + heading.center(max(1, width - 15)) if heading else ""), date])
-        lines.extend(title.center(width).rstrip() for title in self.headings)
+            heading_width = max(1, self.width - 31)
+            segments = wrap(heading, heading_width)
+            if segments:
+                for segment in segments:
+                    left = (heading_width - len(segment) + 1) // 2
+                    lines.append(label + (" " * left + segment).ljust(heading_width))
+                    label = " " * len(label)
+            else:
+                lines.append(label)
+            lines.append(date)
+        lines.extend(" " * max(0, (width - len(title)) // 2) + title for title in self.headings)
         lines.append("")
         for n in range(max(len(column.headings) for column in self.columns)):
-            lines.append(" ".join((column.headings[n] if n < len(column.headings) else "")[:column.width].ljust(column.width)
-                                  for column in self.columns))
+            headings = []
+            for column in self.columns:
+                title = column.headings[n][:column.width] if n < len(column.headings) else ""
+                headings.append(title.rjust(column.width) if column.total or column.decimals
+                                else title.ljust(column.width))
+            lines.append(" ".join(headings))
         return [" " * self.left + line for line in [*lines, "", ""]]
 
-    def row(self, values, display):
+    def row(self, values, display, *, spaced=True):
         rows = [wrap(column.format_value(value, display).rstrip(" "), column.width, replace_whitespace=False,
                      drop_whitespace=type(value) not in NUMERIC_TYPES) or [""]
                 for column, value in zip(self.columns, values)]
         for page_row in range(max(map(len, rows))):
             yield " " * self.left + " ".join((parts[page_row] if page_row < len(parts) else "").ljust(column.width)
                                               for column, parts in zip(self.columns, rows))
-        if self.double_space:
-            yield " " * self.left
+        if self.double_space and spaced:
+            yield ""

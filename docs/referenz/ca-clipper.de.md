@@ -73,6 +73,10 @@ python3 referenz/programm.py --dos fall219 fall220 fall221 fall222 fall223 fall2
 
 Der Abgleich der lokalen `CLIPPER.LIB` ordnet alle 75 öffentlichen PRG-Symbole der neun geprüften RDD- und Order-Module Plypper-Funktionen zu. Native C-Treibertabellen und interne `__DB…`-Hilfssymbole haben einen eigenen ABI- und Dateiformatkontext. [CA-Clipper-Funktionsreferenz](https://harbour.github.io/ng/c53g01c/ng797cd.html)
 
+### Berichte und Etiketten
+
+Die Dateiausgabe von `REPORT FORM` unterstützt im geprüften Layout Seitenkopf, feste Seitenlänge, doppelte Zeilenabstände, Haupt- und Untergruppen sowie `PLAIN SUMMARY`. `LABEL FORM` übernimmt Leerzeilen und Spaltenabstände. `SAMPLE` gibt auf Wunsch wiederholt eine Musterreihe aus. [Bytevergleich in Fall 327](../../referenz/dos/fall327/README.de.md)
+
 ### Prüflauf für LLIBG.LIB
 
 Die Fälle 297–313 vergleichen Text- und VGA-Modus, Pixeldaten, Palette, Clipping und grafische GETs mit dem DOS-Original. Der Referenzlauf verwendet Light Lib 4.22. Bei einem älteren Build meldet `GMODE()` in Fall 297 auch eine andere Bibliotheksversion. Mit der gespeicherten Referenz lässt sich der gesamte Prüflauf lokal wiederholen. Für einen frischen DOS-Lauf steht zusätzlich `--dos` zur Verfügung.

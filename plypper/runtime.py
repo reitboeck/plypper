@@ -2824,23 +2824,20 @@ class Runtime:
             self.console_output = previous
 
     def label_lines(self, layout, scope, sample):
-        expressions = [Block([], compile_macro(expression), {}) for expression in layout.expressions if expression]
+        expressions = [Block([], compile_macro(expression), {}) if expression else None
+                       for expression in layout.expressions]
         lines, labels = [], []
         if sample:
             examples = [["*" * layout.width] * layout.height] * layout.across
             while True:
-                lines.extend(layout.band(examples, full=True))
+                lines.extend(layout.band(examples, full=True, sample=True))
                 self.terminal.output("Do you want more samples? (Y/N)")
                 if self.inkey(0) in (ord("N"), ord("n"), 27):
                     break
 
         def append_label():
-            label = []
-            for expression in expressions:
-                value = self.display_value(self.eval(expression)).rstrip()
-                if value:
-                    label.append(value[:layout.width])
-            labels.append(label + [""] * (layout.height - len(label)))
+            labels.append([self.display_value(self.eval(expression)).rstrip()[:layout.width] if expression else ""
+                           for expression in expressions])
             if len(labels) == layout.across:
                 lines.extend(layout.band(labels, full=True))
                 labels.clear()
@@ -2862,27 +2859,35 @@ class Runtime:
         totals = [0 if column.total else "" for column in layout.columns]
         subtotals = [totals.copy() for _ in groups]
 
-        def emit(row):
+        def emit(rows):
             nonlocal page, page_start
-            if len(lines) - page_start >= layout.page_lines and not plain:
+            if len(lines) - page_start + len(rows) > layout.page_lines and not plain:
                 page += 1
                 page_start = len(lines)
                 lines.extend(layout.header(page, date, heading, plain))
-            lines.append(row)
+            lines.extend(rows)
+
+        def amount_rows(values, marker):
+            return [" " * layout.left + marker, *layout.row(values, self.display_value, spaced=False)]
 
         def record_row():
             nonlocal group_values
             current_groups = [self.eval(block) for block in groups]
             if current_groups != group_values:
                 first = 0 if group_values is None else next(i for i, (new, old) in enumerate(zip(current_groups, group_values)) if new != old)
+                group_lines = []
                 for i in reversed(range(first, len(groups))):
                     if group_values is not None and any(column.total for column in layout.columns):
-                        emit(" " * layout.left + "** Subtotal **")
-                        for row in layout.row(subtotals[i], self.display_value):
-                            emit(row)
+                        marker = "** Subtotal **" if i == 0 else "* Subsubtotal *"
+                        group_lines.extend(amount_rows(subtotals[i], marker))
                     subtotals[i] = [0 if column.total else "" for column in layout.columns]
                 for i in range(first, len(groups)):
-                    emit(" " * layout.left + layout.groups[i][1] + " " + self.display_value(current_groups[i]).strip())
+                    stars = "**" if i == 0 else "*"
+                    value = self.display_value(current_groups[i])
+                    group_lines.extend((" " * layout.left,
+                                        f"{' ' * layout.left}{stars} {layout.groups[i][1]} {value}"))
+                if group_lines:
+                    emit(group_lines)
                 group_values = current_groups
             values = [self.eval(block) for block in expressions]
             for index, (column, value) in enumerate(zip(layout.columns, values)):
@@ -2891,18 +2896,15 @@ class Runtime:
                     for subtotal in subtotals:
                         subtotal[index] += value
             if not summary:
-                for row in layout.row(values, self.display_value):
-                    emit(row)
+                emit(list(layout.row(values, self.display_value)))
 
         self.work_areas.current.evaluate_records(record_row, *scope)
         if any(column.total for column in layout.columns):
-            for subtotal in reversed(subtotals):
-                emit(" " * layout.left + "** Subtotal **")
-                for row in layout.row(subtotal, self.display_value):
-                    emit(row)
-            emit(" " * layout.left + "*** Total ***")
-            for row in layout.row(totals, self.display_value):
-                emit(row)
+            if group_values is not None:
+                for i in reversed(range(len(groups))):
+                    marker = "** Subtotal **" if i == 0 else "* Subsubtotal *"
+                    lines.extend(amount_rows(subtotals[i], marker))
+            lines.extend(amount_rows(totals, "*** Total ***"))
         if printer and "NOEJECT" not in flags and layout.options & 2:
             lines.append("\x0c")
         return lines

@@ -1,0 +1,86 @@
+
+  Page No.     1     Inventory     
+  12/10/1997
+                      Orders
+                      Weekly
+  
+  Name               Units
+  Customer                
+  
+  
+  
+  ** State CA
+  
+  * City Oak       
+  Ada                    2
+
+  Ben                    3
+
+  * Subsubtotal *
+                         5
+  
+  * City Pine      
+  Page No.     2     Inventory     
+  12/10/1997
+                      Orders
+                      Weekly
+  
+  Name               Units
+  Customer                
+  
+  
+  Cam                    4
+
+  * Subsubtotal *
+                         4
+  ** Subtotal **
+                         9
+  
+  ** State NY
+  
+  * City Birch     
+  Dan                    5
+
+  Page No.     3     Inventory     
+  12/10/1997
+                      Orders
+                      Weekly
+  
+  Name               Units
+  Customer                
+  
+  
+  Eve                    6
+
+  * Subsubtotal *
+                        11
+  
+  * City Elm       
+  Fox                    7
+
+  Page No.     4     Inventory     
+  12/10/1997
+                      Orders
+                      Weekly
+  
+  Name               Units
+  Customer                
+  
+  
+  * Subsubtotal *
+                         7
+  ** Subtotal **
+                        18
+  
+  ** State WA
+  
+  * City Key       
+  Gus                    8
+
+  * Subsubtotal *
+                         8
+  ** Subtotal **
+                         8
+  *** Total ***
+                        35
+

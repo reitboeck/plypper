@@ -222,6 +222,7 @@ Die Läufe kompilieren `CHECK.PRG` mit `CLIPPER CHECK.PRG /N /W` und verwenden d
 - [Fall 323 · Flipper · Minimum und Maximum](fall323/README.de.md)
 - [Fall 324 · DBXStore · Freie Nutzdatenblöcke](fall324/README.de.md)
 - [Fall 325 · DBFNDX · Wiederanlauf mit zwei Indizes](fall325/README.de.md)
+- [Fall 327 · Berichte, Gruppen und Etikettenmuster](fall327/README.de.md)
 
 ## Originalbeispiele der Tools
 

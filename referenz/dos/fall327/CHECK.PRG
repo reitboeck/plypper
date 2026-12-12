@@ -1,0 +1,28 @@
+PROCEDURE Main()
+LOCAL rows := {{"Ada","CA","Oak",2},{"Ben","CA","Oak",3}, ;
+               {"Cam","CA","Pine",4},{"Dan","NY","Birch",5}, ;
+               {"Eve","NY","Birch",6},{"Fox","NY","Elm",7},{"Gus","WA","Key",8}}, entry, i
+FIELD FIRST, STATE, CITY, QTY
+SET DATE AMERICAN
+SET CENTURY ON
+SetDate(CToD("12/10/1997"))
+DbCreate("TEST",{{"FIRST","C",8,0},{"STATE","C",2,0},{"CITY","C",10,0},{"QTY","N",4,0}})
+USE TEST EXCLUSIVE
+FOR i := 1 TO Len(rows)
+   entry := rows[i]
+   APPEND BLANK
+   REPLACE FIRST WITH entry[1], STATE WITH entry[2], CITY WITH entry[3], QTY WITH entry[4]
+NEXT
+GO TOP
+REPORT FORM TEST HEADING "Inventory" NOCONSOLE TO FILE PAGES.TXT
+GO TOP
+REPORT FORM TEST PLAIN SUMMARY NOEJECT NOCONSOLE TO FILE SUMMARY.TXT
+GO TOP
+LABEL FORM TEST NOCONSOLE TO FILE LABELS.TXT
+GO TOP
+KEYBOARD "YN"
+LABEL FORM TEST SAMPLE NOCONSOLE TO FILE SAMPLE.TXT NEXT 2
+CLOSE DATABASES
+FClose(FCreate("RESULT.TXT"))
+ErrorLevel(7)
+RETURN

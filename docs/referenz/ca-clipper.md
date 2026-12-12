@@ -73,6 +73,10 @@ python3 referenz/programm.py --dos fall219 fall220 fall221 fall222 fall223 fall2
 
 All 75 public PRG symbols in the nine examined RDD and order modules of the local `CLIPPER.LIB` map to Plypper functions. The native C driver tables and internal `__DB…` helpers belong to the native runtime ABI. [CA-Clipper function reference](https://harbour.github.io/ng/c53g01c/ng797cd.html)
 
+### Reports and labels
+
+For the tested layouts, `REPORT FORM` file output supports page headers, fixed page length, double spacing, two levels of grouping, and `PLAIN SUMMARY`. `LABEL FORM` preserves blank rows and column gaps. `SAMPLE` prints a test row and can repeat it on request. [Case 327 byte comparison](../../referenz/dos/fall327/README.md)
+
 ### LLIBG.LIB verification
 
 Cases 297–313 compare text and VGA modes, pixels, palettes, clipping, and graphical GETs with the DOS original. The reference run uses Light Lib 4.22. An older build reports a different library version in `GMODE()` in case 297. The entire suite can be run locally against the recorded reference. Add `--dos` to run a fresh DOS comparison.

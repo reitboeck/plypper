@@ -57,7 +57,7 @@ SOURCES = {
     "fall299": (), "fall300": (), "fall301": (), "fall302": (), "fall303": (), "fall304": (), "fall305": (), "fall306": (), "fall307": (), "fall308": (),
     "fall309": (), "fall310": (), "fall311": (), "fall312": (), "fall313": (),
     "fall314": ("EXTRA.PRG",), "fall315": ("EXTRA.PRG",),
-    "fall316": (), "fall317": (), "fall318": (), "fall319": (), "fall320": (), "fall321": (), "fall322": (), "fall323": (),
+    "fall316": (), "fall317": (), "fall318": (), "fall319": (), "fall320": (), "fall321": (), "fall322": (), "fall323": (), "fall327": (),
 }
 # Reuse sources for the two compiler modes.
 SHARED_PROGRAMS = {"fall315": "fall314"}
@@ -91,6 +91,7 @@ TABLES = {
     "fall104": ("MAIN.DBF", "TOTALS.DBF", "JOINED.DBF"), "fall106": ("NOTES.DBF",), "fall111": ("T.DBF",),
 }
 INPUT_FILES = {
+    "fall327": ("TEST.FRM", "TEST.LBL"),
     "fall303": ("ON.BMP", "OFF.BMP", "CHECK.BML", "ICON.ICO"),
     "fall304": ("RAW4.BMP",),
     "fall301": ("PAL8.BMP", "RGB24.BMP", "SHORT8.BMP"),
@@ -102,6 +103,7 @@ INPUT_FILES = {
     "fall131": ("FROMDOS.CAD", "FROMHOST.CAD"),
 }
 OUTPUT_FILES = {
+    "fall327": ("PAGES.TXT", "SUMMARY.TXT", "LABELS.TXT", "SAMPLE.TXT"),
     "fall301": ("PAL.BIN", "RGB.BIN", "SHORT.BIN"),
     "fall299": ("PART.BIN", "SINGLE.BIN", "FULL.BIN"),
     "fall253": ("PAYLOAD.BIN",),
