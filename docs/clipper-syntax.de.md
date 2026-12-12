@@ -23,9 +23,9 @@ Das [Einstiegsprojekt](../beispiele/einstieg/main.prg) zeigt einen Funktionsaufr
 
 | Bereich | Offen oder abweichend |
 | --- | --- |
-| CA-Clipper 5.3 | `APPEND FROM` und `COPY TO` unterstützen DBF, `SDF` und `DELIMITED` in den geprüften Varianten. Für die Datensatzauswahl beim Indexaufbau, die Grafik- und Objektklauseln der GET-Steuerelemente, `DBRLOCKLIST()` sowie die Direktiven `#error` und `#stdout` bestehen weiterhin Lücken. Die geprüfte `LISTBOX` ist eine ständig sichtbare Textliste mit Tastaturnavigation. |
-| Clipper Tools 3 | Unter anderem fehlen `WSETMOVE()`, `WSTEP()`, `DSETNOLINE()` und `SETBELL()`. Direkter DOS-Hardwarezugriff und historische Netzwerk-APIs liegen außerhalb des Umfangs. |
-| Class(y) 2.4b | Varianten wie `MESSAGE ... IS` und die Vererbung von `Get` sind eingeschränkt. `SHARED` verwendet bei Plypper einen gemeinsamen Wert. Der gemessene DOS-Lauf liefert nach der Zuweisung weiter `NIL`. [Fall 63](../referenz/dos/fall63/README.de.md) |
+| CA-Clipper 5.3 | Plypper wertet Filter zeilenweise aus. Der Abgleich für `SET OPTIMIZE` und `NOOPTIMIZE` deckt die sichtbaren Ergebnisse in NTX und CDX ab. [Fall 326](../referenz/dos/fall326/README.de.md) |
+| Clipper Tools 3 | Direkter DOS-Hardwarezugriff und historische Netzwerk-APIs liegen außerhalb des Umfangs. `FILESEEK()` übernimmt die Aufzählungsreihenfolge des Hostdateisystems. [Tools-Referenz](referenz/clipper-tools.de.md) |
+| Class(y) 2.4b | Bei neu übersetztem Bytecode liefert eine `SHARED`-Klassenvariable im geprüften Profil auch nach einer Zuweisung `NIL`. Programme mit Bytecode-Version 4 behalten den gemeinsamen Speicherwert. [Fall 63](../referenz/dos/fall63/README.de.md) |
 
 `CALL` bindet ein in Plypper verfügbares Ziel ein. Für Aufrufe von DOS-Assembler wird dessen Funktionalität als Plypper-Routine oder Laufzeitfunktion bereitgestellt. `RUN` verwendet die Shell des Hostsystems. `SET VIDEOMODE` schaltet die IDE-Ausgabe zwischen Textmodus 3 und der Grafikfläche für Modus 18 um. Die Grafikfläche stellt vorhandenen Text mit der IDE-Schrift dar.
 
@@ -51,9 +51,7 @@ umfasst getrennte Klassenvariablen pro Unterklasse, die Reihenfolge
 der Methodensuche und den Zugriff über den Namen einer Oberklasse.
 Ein Zusatz wie `, (Argumente)` an einer `METHOD`-Definition ruft die
 Oberklassenmethode vor dem Methodenrumpf auf. [Oberklassenaufrufe](../referenz/dos/fall85/README.de.md)
-`SHARED`-Klassenvariablen halten einen Wert für die deklarierende Klasse
-und ihre Unterklassen. Im getesteten Class(y)-DOS-Lauf blieben sie nach
-Zuweisungen `NIL`. `METACLASS` unterstützt benutzerdefinierte Eigenschaften
+Bei neu kompiliertem Bytecode entspricht `SHARED` dem Ergebnis im getesteten DOS-Lauf. Die Klasse liefert auch nach einer Zuweisung `NIL`. Mit Bytecode-Version 4 greifen die deklarierende Klasse und ihre Unterklassen auf denselben Speicherwert zu. `METACLASS` unterstützt benutzerdefinierte Eigenschaften
 und Methoden auf dem Klassenobjekt. [SHARED-Klassenvariablen](../referenz/dos/fall63/README.de.md) · [Metaklassen](../referenz/dos/fall65/README.de.md)
 
 [Instanzen und Nachrichten](../referenz/dos/fall60/README.de.md) · [Klassenvariablen](../referenz/dos/fall61/README.de.md) · [Mehrfachvererbung](../referenz/dos/fall62/README.de.md) · [READONLY](../referenz/dos/fall84/README.de.md) · [Class(y)-Referenz](referenz/classy.de.md) · [Zähler-How-to](howtos/classy-zaehler.de.md)
@@ -74,22 +72,6 @@ Der optionale DOS-Vergleich verwendet eine lokal bereitgestellte
 SuperClass-Installation. Fall 114 prüft den Programmabbruch beim unzulässigen
 Aufruf einer geschützten Methode. [SuperClass-Referenz](referenz/superclass.de.md) · [Konto-How-to](howtos/superclass-konto.de.md) · [DOS-Vergleich](../referenz/dos/fall99/README.de.md) · [Methodenschutz](../referenz/dos/fall114/README.de.md)
 
-### OOP-Textoberfläche
-
-Für Projekte mit dem lokal bereitgestellten `OOP.CH` kann Plypper den Textdesktop,
-Popup-Menüs und die Ja/Nein-Entscheidung im 80×25-Raster ausführen. Die
-Kompatibilität umfasst die Menüauswahl per Tastatur, die Anzeige des Filterdialogs
-und die Rückkehr aus der Artikelliste zum Hauptmenü. `TBrowse`
-unterstützt dafür auch numerische DBF-Spalten, `ColorSpec`, `DefColor` und
-horizontales Verschieben. Der Abgleich verwendet CP437-Zeichen und VGA-Farbattribute.
-Bearbeitungsmasken können Dezimalpreise direkt in DBF-Feldern ändern. OOP
-aktiviert beim Start `SET CONFIRM`. Strg+Ende übernimmt die Eingabe im aktiven
-Feld und beendet `READ`. Esc verwirft die Eingabe im aktiven Feld.
-`TBrowse:RefreshAll()` behält nach dem Anlegen eines Artikels oder nach
-`DELETE` und `PACK` die markierte Bildschirmzeile bei, soweit die verbleibenden
-Datensätze sie füllen.
-Dateiauswahl und die Druck- und Protokollbefehle sind außerhalb dieses Profils.
-
 ### CA-Clipper 5.3
 
 Der Compiler unterstützt einen impliziten Programmeinstieg sowie explizite `PROCEDURE`- und `FUNCTION`-Definitionen, modulinterne Routinen und datei- oder routinenbezogene Variablen mit `STATIC`. Dazu kommen `LOCAL`, `PUBLIC`, `PRIVATE` und `MEMVAR`. Eine Routine kann Parameter in ihrer Signatur oder mit `PARAMETERS` deklarieren. Argumente lassen sich mit `@Variable` und in `DO … WITH` per Referenz übergeben. Zur Ablaufsteuerung gehören `IF … ELSEIF … ELSE … ENDIF`, `DO CASE`, `DO WHILE`, `FOR … NEXT`, `LOOP`, `EXIT` und `IIF()`. `BEGIN SEQUENCE`, `BREAK` und `RECOVER USING` fangen auch Abbrüche aus aufgerufenen Routinen und Codeblöcken ab. Bei einer Division durch null kann `ERRORBLOCK()` das Fehlerobjekt an `RECOVER` weitergeben oder einen Ersatzwert zurückgeben.
@@ -97,6 +79,8 @@ Der Compiler unterstützt einen impliziten Programmeinstieg sowie explizite `PRO
 Ausdrücke können mehrdimensionale Arrays mit einsbasiertem Zugriff, Zeichenketten, Ganz- und Dezimalzahlen, Datumswerte, logische Werte und `NIL` verwenden. Arithmetik, Kurzschlussauswertung von `.AND.` und `.OR.`, Zeichenkettenvergleiche mit `SET EXACT`, Zuweisungsketten und Operatoren wie `+=` und `++` sind implementiert. `STR()`, `STRZERO()`, `VAL()`, `ROUND()` und `SET DECIMALS` unterstützen die getesteten Clipper-Zahlenformate. Codeblöcke können mehrere Ausdrücke auswerten und lokale Variablen aus ihrem Erzeugungskontext verwenden. Der Laufzeit-Makrooperator `&` wertet Ausdrücke aus und löst dynamische Variablen- und Feldnamen auf. Arrayfunktionen wie `ASCAN()`, `AEVAL()` und `ASORT()` nehmen Codeblöcke an. Parameterlisten und Ausdrücke in einem Block können mit einem Semikolon am Zeilenende fortgesetzt werden. [Mehrzeilige Codeblöcke](../referenz/dos/fall46/README.de.md)
 
 Der Präprozessor verarbeitet `#include`, objekt- und funktionsartige `#define`-Makros mit Beachtung der Groß- und Kleinschreibung, `#undef`, `#ifdef`, `#ifndef`, `#else`, `#endif`, `#command`, `#xcommand`, `#translate` und `#xtranslate` mit einfachen Ausdrucks- und Listenmarkern sowie optionalen Klauseln. plypper lädt den eigenen Header `STD.CH` automatisch. Er übersetzt unter anderem `APPEND BLANK`, `GO`, `SKIP`, `SELECT`, `?` und `??` in Funktionsaufrufe. Der Compiler verarbeitet die Optionen von `USE` und mehrere Feldzuweisungen in einem `REPLACE`. Zusätzliche Include-Verzeichnisse lassen sich mit `-I` angeben. Quellen, Dateiausgabe und Diagnosen verwenden CP437. `-w` aktiviert die Warnungen. [plypper-Header](../plypper/include/STD.CH) · [CA-Clipper 5.3 zum Präprozessor](https://harbour.github.io/ng/c53g01c/ng12000b.html)
+
+`#stdout` schreibt Compiler-Text und `#error` beendet die Übersetzung mit einer Diagnose. Beide Direktiven gelten in aktiven Präprozessorzweigen. [Fall 322](../referenz/dos/fall322/README.de.md)
 
 Die Runtime unterstützt mehrere DBF-Arbeitsbereiche, `FIELD`-Deklarationen, `alias->feld`, `alias->(Ausdruck)` und Tabellenrelationen. OEM-DBF-Tabellen können Zeichenfelder, logische Felder, Dezimal- und Ganzzahlfelder, Datum und Memos im DBT-Begleitformat enthalten. Mehrere aufsteigende oder absteigende NTX-Indizes über Felder oder zusammengesetzte Zeichen-, Zahlen- und Datumsausdrücke können gleichzeitig offen sein. `INDEX ON … TO … DESCENDING` legt einen absteigenden Index an und lässt sich mit `UNIQUE` kombinieren. `SET ORDER` wählt den aktiven Index aus. Anfügen und Änderungen aktualisieren alle geöffneten NTX-Dateien. `SEEK`, `SET SOFTSEEK`, `SET FILTER`, `LOCATE`, `CONTINUE`, `DELETE`, `RECALL`, `SET DELETED`, `PACK`, `REINDEX` und `ZAP` sind in den dokumentierten Profilen abgenommen. [Absteigende NTX-Indizes](../referenz/dos/fall39/README.de.md)
 
@@ -122,7 +106,11 @@ Bei `USE … SHARED` koordinieren sich plypper-Prozesse über das Verzeichnis `.
 
 `DBEVAL()` unterstützt Aktionen und Bedingungen mit `FOR`, `WHILE`, `NEXT`, `RECORD` und `REST`. `COUNT`, `SUM`, `AVERAGE` und `REPLACE ALL` decken die geprüften Auswertungen und Sammeländerungen ab.
 
+`DBRLOCKLIST()` meldet einzeln gesperrte Datensätze in der Reihenfolge der Sperrung. `DBRUNLOCK(n)` gibt einen Datensatz separat frei. [Fall 220](../referenz/dos/fall220/README.de.md)
+
 Die Textmaske unterstützt `CLS`, `@ … SAY`, `GET`, `READ SAVE`, `VALID` und `WHEN`. GETs binden lokale und dynamische Variablen, Arrayelemente oder DBF-Felder. Bearbeitbar sind Zeichenketten, Ganzzahlen, Dezimalwerte, logische Werte und Datumswerte im dokumentierten Maskenprofil. Dazu kommen `SET CONFIRM`, `SET ESCAPE`, `LASTKEY()`, `UPDATED()` und `SAVESCREEN()`. `SETCOLOR()`, `SET COLOR TO` und `SAY … COLOR` setzen VGA-Attribute, einschließlich blinkender Zeichen im Tk-Textfenster. CA Tools kann überlappende Textfenster mit `WOPEN()`, `WSELECT()`, `WCLOSE()` und `WACLOSE()` verwalten. `WROW()`, `WCOL()`, `WLASTROW()`, `WLASTCOL()` und `SCREENSIZE()` fragen die Fensterabmessungen ab. `WBOX()` und `WFORMAT()` begrenzen den beschreibbaren Bereich. `WSETSHADOW()` färbt die Schatten neuer Fenster. `WMOVE()` und `WCENTER()` verschieben Fenster innerhalb der mit `WBOARD()` und `WMODE()` festgelegten Grenzen. `GETINPUT()` und `GETSECRET()` öffnen einzelne Textfelder mit optionaler Eingabeaufforderung. `GETSECRET()` zeigt Sternchen an. `READINSERT()`, `SET(_SET_INSERT)` und Einfg schalten zwischen Einfügen und Überschreiben um. [Fall 81](../referenz/dos/fall81)
+
+`WSETMOVE()` und `WSTEP()` steuern das Verschieben per Tastatur. `DSETNOLINE()` und `SETBELL()` ändern die geprüften Ausgabe- und Toneinstellungen. [Fensterbewegung](../referenz/dos/fall136/README.de.md) · [Ausgabe und Ton](../referenz/dos/fall138/README.de.md)
 
 `@ … PROMPT` und `MENU TO` bilden Textmenüs mit Pfeiltasten, Auswahl per Anfangsbuchstabe und optionalem Umlauf mit `SET WRAP`. `@ Zeile, Spalte` setzt die Cursorposition. `WAIT` zeigt einen Text und wartet auf eine Taste. [Fall 83](../referenz/dos/fall83/README.de.md)
 
@@ -133,6 +121,8 @@ Die Textmaske unterstützt `CLS`, `@ … SAY`, `GET`, `READ SAVE`, `VALID` und `
 `MEMOEDIT()` bearbeitet Zeichenketten und DBF-Memofelder. Strg+W gibt den bearbeiteten Text zurück. Esc gibt den ursprünglichen Text zurück. Der Lesemodus erlaubt das Scrollen. Das Programm kann Fenster, Startposition, Umbruchbreite und Tabulatorgröße vorgeben und über eine Benutzerfunktion Tasten umbelegen. Die Konstanten dafür stehen in `MEMOEDIT.CH`. [Fall 92](../referenz/dos/fall92/README.de.md)
 
 `@ nTop, nLeft, nBottom, nRight GET xAuswahl LISTBOX aEintraege` fügt einem `READ`-Formular eine sichtbare Textliste hinzu. Pfeil hoch und runter sowie Anfangsbuchstaben verschieben die Markierung. Die Liste bindet eine numerische Listenposition oder einen Zeichenwert. Einträge können aus Text oder aus Paaren von Anzeigetext und Auswahlwert bestehen. Im geprüften Profil unterstützt die Liste `WHEN`- und `VALID`-Ausdrücke, `CAPTION` als Beschriftung und `COLOR` mit sieben Farbangaben. [Fall 93](../referenz/dos/fall93/README.de.md)
+
+`LISTBOX` unterstützt Dropdown, Bildlaufleiste, Rückrufe sowie Maus und Tastatur im geprüften `READ`-Ablauf. [Textliste](../referenz/dos/fall93/README.de.md) · [Dropdown](../referenz/dos/fall291/README.de.md) · [Mausbedienung](../referenz/dos/fall292/README.de.md)
 
 `@ … BOX` zeichnet Rahmen mit optionaler Füllung und Farbe. `@ … CLEAR TO` löscht einen Bildschirmbereich in der aktuellen Textfarbe. [Fall 86](../referenz/dos/fall86/README.de.md)
 

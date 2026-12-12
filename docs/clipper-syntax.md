@@ -23,9 +23,9 @@ The [starter project](../beispiele/einstieg/main.prg) shows a function call acro
 
 | Area | Open or different behavior |
 | --- | --- |
-| CA-Clipper 5.3 | `APPEND FROM` and `COPY TO` support DBF, `SDF`, and `DELIMITED` in the verified variants. Record selection when building indexes, graphics and object clauses for GET controls, `DBRLOCKLIST()`, and the `#error` and `#stdout` directives have gaps. The verified `LISTBOX` is a continuously visible text list with keyboard navigation. |
-| Clipper Tools 3 | Missing calls include `WSETMOVE()`, `WSTEP()`, `DSETNOLINE()`, and `SETBELL()`. Direct DOS hardware access and historical network APIs are out of scope. |
-| Class(y) 2.4b | Forms such as `MESSAGE ... IS` and inheriting from `Get` are limited. Plypper uses one common value for `SHARED`. The DOS run still returned `NIL` after assignment. [Case 63](../referenz/dos/fall63/README.md) |
+| CA-Clipper 5.3 | Plypper evaluates filters record by record. The comparison for `SET OPTIMIZE` and `NOOPTIMIZE` covers the visible results in NTX and CDX. [Case 326](../referenz/dos/fall326/README.md) |
+| Clipper Tools 3 | Direct DOS hardware access and historical network APIs are out of scope. `FILESEEK()` follows the host file system's enumeration order. [Tools reference](referenz/clipper-tools.md) |
+| Class(y) 2.4b | With newly compiled bytecode, a `SHARED` class variable still returns `NIL` after assignment in the verified profile. Bytecode version 4 keeps the shared stored value. [Case 63](../referenz/dos/fall63/README.md) |
 
 `CALL` binds to a target available to Plypper. To call the equivalent of a DOS assembly routine, supply its functionality as a Plypper routine or runtime function. `RUN` uses the host shell. `SET VIDEOMODE` switches IDE output between text mode 3 and the graphics surface for mode 18. That surface renders existing text with the IDE font.
 
@@ -39,7 +39,7 @@ Use at most one class profile per module. When a module includes both `SUPERCLS.
 
 The verified profile covers instance and class variables, class methods, `InitClass()`, `New()`, `BasicNew()`, single and multiple inheritance, `Super`, `EXPORT:`, `PROTECTED:`, `HIDDEN:`, reference arguments, `Class`, `ClassName`, `IsKindOf()`, and `Perform()`. `READONLY` and `RO` restrict writes to instance and class variables. Tests cover separate class variable values per subclass, method lookup order, and access through a named base class. A clause such as `, (Arguments)` on a `METHOD` definition calls the base method before the method body. [Base method calls](../referenz/dos/fall85/README.md)
 
-`SHARED` class variables maintain one value for the declaring class and its subclasses. In the DOS test with Class(y), they remained `NIL` after assignment. `METACLASS` supports custom properties and methods on the class object. [SHARED class variables](../referenz/dos/fall63/README.md) · [Metaclasses](../referenz/dos/fall65/README.md)
+New bytecode matches the tested DOS result for `SHARED`. The class returns `NIL` after an assignment. With bytecode version 4, the declaring class and its subclasses access the same stored value. `METACLASS` supports custom properties and methods on the class object. [SHARED class variables](../referenz/dos/fall63/README.md) · [Metaclasses](../referenz/dos/fall65/README.md)
 
 [Instances and messages](../referenz/dos/fall60/README.md) · [Class variables](../referenz/dos/fall61/README.md) · [Multiple inheritance](../referenz/dos/fall62/README.md) · [READONLY](../referenz/dos/fall84/README.md) · [Class(y) reference](referenz/classy.md) · [Counter how-to](howtos/classy-zaehler.md)
 
@@ -49,12 +49,6 @@ Sources with `#include "SUPERCLS.CH"` load the existing SuperClass header from a
 
 The optional DOS comparison uses a local SuperClass installation. Case 114 verifies the program abort after a disallowed call to a protected method. [SuperClass reference](referenz/superclass.md) · [Account how-to](howtos/superclass-konto.md) · [DOS comparison](../referenz/dos/fall99/README.md) · [Method protection](../referenz/dos/fall114/README.md)
 
-### OOP text interface
-
-For projects with a local copy of `OOP.CH`, Plypper supports a text desktop, pop-up menus, and a yes/no dialog on an 80 × 25 grid. The compatibility profile covers keyboard menu navigation, displaying the filter dialog, and returning from the item list to the main menu. `TBrowse` supports numeric DBF columns, `ColorSpec`, `DefColor`, and horizontal scrolling. The comparison uses CP437 characters and VGA color attributes.
-
-Editing forms can update decimal prices directly in DBF fields. OOP enables `SET CONFIRM` at startup. Ctrl+End accepts the active field and ends `READ`. Esc discards input in the active field. After an item is added or after `DELETE` and `PACK`, `TBrowse:RefreshAll()` preserves the selected screen row if there are enough remaining records. File selection, printing, and logging commands are outside this profile.
-
 ### CA-Clipper 5.3
 
 The compiler supports an implicit entry point, explicit `PROCEDURE` and `FUNCTION` definitions, module-local routines, and file- or routine-scoped `STATIC` variables. It also supports `LOCAL`, `PUBLIC`, `PRIVATE`, and `MEMVAR`. Routines can declare parameters in the signature or with `PARAMETERS`. Pass arguments by reference with `@Variable`, including in `DO … WITH`. Control flow includes `IF … ELSEIF … ELSE … ENDIF`, `DO CASE`, `DO WHILE`, `FOR … NEXT`, `LOOP`, `EXIT`, and `IIF()`. `BEGIN SEQUENCE`, `BREAK`, and `RECOVER USING` also catch breaks from called routines and code blocks. On division by zero, `ERRORBLOCK()` can pass the error object to `RECOVER` or supply a replacement value.
@@ -62,6 +56,8 @@ The compiler supports an implicit entry point, explicit `PROCEDURE` and `FUNCTIO
 Expressions support multidimensional arrays with one-based indexing, strings, integers, decimals, dates, logical values, and `NIL`. The runtime implements arithmetic, short-circuit evaluation of `.AND.` and `.OR.`, string comparisons with `SET EXACT`, chained assignments, and operators such as `+=` and `++`. `STR()`, `STRZERO()`, `VAL()`, `ROUND()`, and `SET DECIMALS` support the tested Clipper numeric formats. A code block can evaluate several expressions and use local variables captured when the block was created. The runtime macro operator `&` evaluates expressions and resolves dynamic variable and field names. Array functions such as `ASCAN()`, `AEVAL()`, and `ASORT()` accept code blocks. Use a semicolon at the end of a line to continue a block's parameter list or expressions. [Multiline code blocks](../referenz/dos/fall46/README.md)
 
 The preprocessor handles `#include`, case-sensitive object-like and function-like `#define` macros, `#undef`, `#ifdef`, `#ifndef`, `#else`, `#endif`, `#command`, `#xcommand`, `#translate`, and `#xtranslate` with simple expression and list markers and optional clauses. Plypper loads its own `STD.CH` automatically. The header converts commands such as `APPEND BLANK`, `GO`, `SKIP`, `SELECT`, `?`, and `??` into function calls. The compiler handles `USE` options and multiple field assignments in one `REPLACE`. Use `-I` to add include directories and `-w` to enable warnings. Sources, file output, and text diagnostics use CP437. [Plypper header](../plypper/include/STD.CH) · [CA-Clipper 5.3 preprocessor](https://harbour.github.io/ng/c53g01c/ng12000b.html)
+
+`#stdout` writes compiler output and `#error` stops compilation with a diagnostic. Both directives apply in active preprocessor branches. [Case 322](../referenz/dos/fall322/README.md)
 
 The runtime supports multiple DBF work areas, `FIELD` declarations, `alias->field`, `alias->(Expression)`, and table relations. OEM DBF tables can contain character, logical, decimal, integer, date, and memo fields with DBT companion files. Several ascending or descending NTX indexes on fields or compound character, numeric, and date expressions can be open at once. `INDEX ON … TO … DESCENDING` creates a descending index and can be combined with `UNIQUE`. `SET ORDER` selects the active index. Appending and updating records maintains all open NTX indexes. The documented profiles verify `SEEK`, `SET SOFTSEEK`, `SET FILTER`, `LOCATE`, `CONTINUE`, `DELETE`, `RECALL`, `SET DELETED`, `PACK`, `REINDEX`, and `ZAP`. [Descending NTX indexes](../referenz/dos/fall39/README.md)
 
@@ -77,7 +73,11 @@ With `USE … SHARED`, Plypper processes coordinate through the `.<filename>.ply
 
 `DBEVAL()` supports actions and conditions with `FOR`, `WHILE`, `NEXT`, `RECORD`, and `REST`. `COUNT`, `SUM`, `AVERAGE`, and `REPLACE ALL` cover the verified calculations and bulk updates.
 
+`DBRLOCKLIST()` reports individual record locks in the order they were taken. `DBRUNLOCK(n)` releases one record separately. [Case 220](../referenz/dos/fall220/README.md)
+
 Text forms support `CLS`, `@ … SAY`, `GET`, `READ SAVE`, `VALID`, and `WHEN`. GETs bind local variables, dynamic variables, array elements, or DBF fields. The documented form profile supports editing strings, integers, decimals, logical values, and dates. It also covers `SET CONFIRM`, `SET ESCAPE`, `LASTKEY()`, `UPDATED()`, and `SAVESCREEN()`. `SETCOLOR()`, `SET COLOR TO`, and `SAY … COLOR` set VGA attributes, including blinking text in the Tk window. CA Tools calls `WOPEN()`, `WSELECT()`, `WCLOSE()`, and `WACLOSE()` manage overlapping text windows. `WROW()`, `WCOL()`, `WLASTROW()`, `WLASTCOL()`, and `SCREENSIZE()` query window dimensions. `WBOX()` and `WFORMAT()` delimit the writable area. `WSETSHADOW()` sets the shadow color for new windows. `WMOVE()` and `WCENTER()` position windows inside the bounds set by `WBOARD()` and `WMODE()`. `GETINPUT()` and `GETSECRET()` open individual text fields with an optional prompt. `GETSECRET()` displays asterisks. `READINSERT()`, `SET(_SET_INSERT)`, and Insert switch between insert and overwrite modes. [Case 81](../referenz/dos/fall81)
+
+`WSETMOVE()` and `WSTEP()` control keyboard window movement. `DSETNOLINE()` and `SETBELL()` change the tested display and bell settings. [Window movement](../referenz/dos/fall136/README.md) · [Display and bell](../referenz/dos/fall138/README.md)
 
 `@ … PROMPT` and `MENU TO` build text menus with arrow-key navigation, initial-letter selection, and optional wrapping through `SET WRAP`. `@ Row, Column` positions the cursor. `WAIT` displays a message and waits for a key. [Case 83](../referenz/dos/fall83/README.md)
 
@@ -88,6 +88,8 @@ Text forms support `CLS`, `@ … SAY`, `GET`, `READ SAVE`, `VALID`, and `WHEN`. 
 `MEMOEDIT()` edits strings and DBF memo fields. Ctrl+W returns the edited text. Esc returns the original. Read-only mode allows scrolling. The program can set the window, starting position, wrap width, and tab size and use a callback to reassign keys. See `MEMOEDIT.CH` for the constants. [Case 92](../referenz/dos/fall92/README.md)
 
 `@ nTop, nLeft, nBottom, nRight GET xSelection LISTBOX aItems` adds a visible text list to a `READ` form. Up, Down, and initial letters move the selection. The list binds a numeric list position or a character value. Entries can be plain text or pairs of display text and selection value. The verified profile supports `WHEN` and `VALID` expressions, a `CAPTION` label, and `COLOR` with seven color specifications. [Case 93](../referenz/dos/fall93/README.md)
+
+`LISTBOX` also supports a drop-down, scroll bar, callbacks, and mouse or keyboard input in the tested `READ` sequence. [Text list](../referenz/dos/fall93/README.md) · [Drop-down](../referenz/dos/fall291/README.md) · [Mouse input](../referenz/dos/fall292/README.md)
 
 `@ … BOX` draws a frame with optional fill and color. `@ … CLEAR TO` clears an area using the current text color. [Case 86](../referenz/dos/fall86/README.md)
 
