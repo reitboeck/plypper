@@ -8,3 +8,5 @@ Der Vergleich nutzt [dieselbe SDL2-Wiedergabe wie Fall 290](../fall290/README.de
 python3 referenz/programm.py fall292
 python3 referenz/programm.py --dos fall292
 ```
+
+Ein frischer Mauslauf mit DOSBox-X 2026.12.01 kann bei den Zwischenständen von der aufgezeichneten Referenz abweichen. Die portable Abnahme prüft gegen die aufgezeichnete Sequenz.

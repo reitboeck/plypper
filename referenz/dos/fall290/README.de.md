@@ -10,3 +10,5 @@ python3 referenz/programm.py --dos fall290
 ```
 
 Ein frischer Referenzlauf braucht die CA-Clipper-5.3-Toolchain, einen SDL2-Build von DOSBox-X unter macOS oder Linux, einen C-Compiler und `sdl2-config`. Die Zeilen- und Seitensprünge deckt [Fall 289](../fall289/README.de.md) ab.
+
+Ein frischer Mauslauf mit DOSBox-X 2026.12.01 kann bei den Zwischenständen von der aufgezeichneten Referenz abweichen. Die portable Abnahme prüft gegen die aufgezeichnete Sequenz.

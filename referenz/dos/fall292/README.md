@@ -8,3 +8,5 @@ The comparison uses the [same SDL2 replay as case 290](../fall290/README.md). A 
 python3 referenz/programm.py fall292
 python3 referenz/programm.py --dos fall292
 ```
+
+A fresh mouse run with DOSBox-X 2026.12.01 can differ from the recording at intermediate steps. The portable check uses the recorded sequence.

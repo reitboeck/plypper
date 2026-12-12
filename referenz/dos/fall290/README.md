@@ -10,3 +10,5 @@ python3 referenz/programm.py --dos fall290
 ```
 
 A fresh reference run needs the CA-Clipper 5.3 toolchain, an SDL2 build of DOSBox-X on macOS or Linux, a C compiler and `sdl2-config`. See [case 289](../fall289/README.md) for line and page scrolling.
+
+A fresh mouse run with DOSBox-X 2026.12.01 can differ from the recording at intermediate steps. The portable check uses the recorded sequence.
