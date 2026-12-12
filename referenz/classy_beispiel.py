@@ -67,7 +67,31 @@ def run_original(work, emulator, keys, selected_row):
     return screen
 
 
-def check_plypper(work, keys, original, wait_text):
+def capture_scalar_screen(work, emulator, keys, selected_row):
+    # Keep the ordinary sample run unchanged. A second copy records the screen
+    # immediately before WAIT clears the bottom row for its prompt.
+    capture = work / "capture"
+    capture.mkdir()
+    for name in SOURCES:
+        (capture / name).write_bytes((work / name).read_bytes())
+    source = capture / "HERITEST.PRG"
+    original = source.read_bytes()
+    marker = b"            WAIT\r\n"
+    if original.count(marker) != 1:
+        raise SystemExit("Das erwartete WAIT im HERITEST-Beispiel wurde nicht gefunden.")
+    hook = (b"            IF opt == 8\r\n"
+            b"                SaveScalarScreen()\r\n"
+            b"            ENDIF\r\n")
+    helper = (b"\r\nSTATIC PROCEDURE SaveScalarScreen()\r\n"
+              b'    LOCAL out := FCreate("WAIT.BIN")\r\n'
+              b"    FWrite(out, SaveScreen(0, 0, MaxRow(), MaxCol()))\r\n"
+              b"    FClose(out)\r\nRETURN\r\n")
+    source.write_bytes(original.replace(marker, hook + marker) + helper)
+    run_original(capture, emulator, keys, selected_row)
+    return (capture / "WAIT.BIN").read_bytes()
+
+
+def check_plypper(work, keys, original, wait_text, *, scalar_screen=None):
     bytecode = work / "heritest.ply"
     build = plypper(work, "compile", "-w", "-o", bytecode, *(work / name for name in SOURCES))
     (work / "PLYBUILD.LOG").write_bytes(build.stderr)
@@ -98,6 +122,13 @@ def check_plypper(work, keys, original, wait_text):
         text = b" ".join(waiting[::2].split())
         for expected in (*wait_text, b"Press any key to continue..."):
             compare(f"Ausgabe vor WAIT: {expected.decode('ascii')}", expected in text, True)
+    if scalar_screen is not None:
+        compare("Größe der DOS-Aufzeichnung vor WAIT", len(scalar_screen), WIDTH * HEIGHT * 2)
+        # WAIT writes the prompt on a new line, scrolling the old bottom row up.
+        row_bytes = WIDTH * 2
+        for offset in range(0, len(waiting) - row_bytes, row_bytes):
+            compare(f"VGA-Text und Attribute vor WAIT, Zeile {offset // row_bytes + 1}",
+                    waiting[offset:offset + row_bytes], scalar_screen[offset + row_bytes:offset + 2 * row_bytes])
     actual = terminal.save(0, 0, HEIGHT - 1, WIDTH - 1).encode("cp437")
     (work / "PLYPPER.BIN").write_bytes(actual)
     for offset in range(0, len(original), 2):
@@ -109,6 +140,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emulator", type=Path, default=os.environ.get("DOSBOX_X", PORTABLE))
     parser.add_argument("--archive", type=Path, default=LOCAL / "class24b.zip")
+    parser.add_argument("--scenario", choices=SCENARIOS, help="nur diesen Menüpfad prüfen")
     parser.add_argument("--dos-only", action="store_true", help="nur das DOS-Original ausführen")
     args = parser.parse_args()
     if not args.archive.is_file():
@@ -117,6 +149,8 @@ def main():
     work = run_directory(CASE.name)
     print(f"Referenzlauf {work}", flush=True)
     for scenario, (keys, selected_row, wait_text) in SCENARIOS.items():
+        if args.scenario and scenario != args.scenario:
+            continue
         case_work = work / scenario
         case_work.mkdir()
         copy_original_sources(args.archive, case_work)
@@ -124,7 +158,9 @@ def main():
         if args.dos_only:
             print(f"{scenario}: CA-Clipper beendet das Programm mit Status 0.")
         else:
-            check_plypper(case_work, keys, original, wait_text)
+            scalar_screen = (capture_scalar_screen(case_work, args.emulator, keys, selected_row)
+                             if scenario == "scalar-classes" else None)
+            check_plypper(case_work, keys, original, wait_text, scalar_screen=scalar_screen)
             print(f"{scenario}: {WIDTH * HEIGHT} VGA-Textzellen stimmen bytegleich überein. Programmstatus 0.")
 
 

@@ -7,8 +7,11 @@ The runner reads `HERITEST.PRG` and `HTBOX.PRG` from the local Class(y) 2.4b arc
 ```sh
 python3 referenz/classy_beispiel.py --dos-only
 python3 referenz/classy_beispiel.py
+python3 referenz/classy_beispiel.py --scenario scalar-classes
 ```
 
 DOSBox-X builds both modules. Five key sequences check exiting with `Esc` and choosing **Self in block**, **Scalar classes**, **Class variables**, or **Class objects**. In the menu runs, `Enter` selects the entry, an arrow key ends `WAIT`, and `Esc` exits the menu. The highlighted entry confirms that the arrow key reached `WAIT`. Before sending that key, Plypper checks the displayed result for the selected test.
 
 In all five sequences, all 2,000 VGA text cells match at program exit, including characters and color attributes. Compiler diagnostics and exit code 0 also match. Diagnostics, status, and screen recordings are written to the displayed run directory. Supply `--archive` to use a different path to the original archive. Frame and clear commands are also covered in [case 86](../fall86/README.md).
+
+Use `--scenario scalar-classes` to check this menu path on its own. A second DOS build records the text cells immediately before `WAIT`. The runner compares characters and color attributes after accounting for the scroll caused by the prompt. It checks block, NIL, numeric, logical, character, array, and date values. The unmodified run verifies the return to the menu.

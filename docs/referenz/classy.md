@@ -71,6 +71,6 @@ Expand a Class(y) object in **Variables** to see its fields and results from met
 
 ## Scalar values, symbols, and system classes
 
-Arrays, blocks, strings, dates, numbers, logical values, and `NIL` respond to `:Class`, `:ClassName`, and `:ClassH`. Strings and arrays return their length through `:Size()`. Use `:Eval()` to execute a block. `Symbol():New(cName)` and `Symbol():Name` create a symbol object. `oSymbol:Exec(…)` calls the named function and `oSymbol:IsEqual(oOther)` compares names. [DOS comparison](../../referenz/dos/fall116/README.md)
+Arrays, blocks, strings, dates, numbers, logical values, and `NIL` respond to `:Class`, `:ClassName`, and `:ClassH`. Strings and arrays return their length through `:Size()`. Use `:Eval()` to execute a block. `Symbol():New(cName)` and `Symbol():Name` create a symbol object. `oSymbol:Exec(…)` calls the named function and `oSymbol:IsEqual(oOther)` compares names. [DOS comparison](../../referenz/dos/fall116/README.md) · [HERITEST screen comparison](../../referenz/dos/fall82/README.md)
 
 `Error()`, `TBColumn()`, `TBrowse()`, and `Get()` return class objects for `:New(…)` or use as base classes. The GET comparison checks focus, buffer, insertion, assignment, and `ReadModal()` with a subclass. The browse comparison uses subclasses, a heading, width and footing, `SkipBlock`, `GoTopBlock`, `GoBottomBlock`, and `ForceStable()`. The `SkipBlock` returns the actual signed row movement. [Construction](../../referenz/dos/fall117/README.md) · [Interactive system classes](../../referenz/dos/fall123/README.md)

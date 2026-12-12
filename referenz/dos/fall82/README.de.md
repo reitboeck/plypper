@@ -10,6 +10,7 @@ CA-Clipper 5.3 Intl., Class(y) 2.4b und Blinker 6 entspricht [Fall 60](../fall60
 ```sh
 python3 referenz/classy_beispiel.py --dos-only
 python3 referenz/classy_beispiel.py
+python3 referenz/classy_beispiel.py --scenario scalar-classes
 ```
 
 DOSBox-X kompiliert und linkt beide Module. Fünf Tastensequenzen prüfen
@@ -28,3 +29,5 @@ Farbattributen beim Programmende sowie Compilerdiagnosen und Status 0
 angezeigten Laufordner. `--archive` akzeptiert einen anderen Pfad zum
 Originalarchiv. Die Rahmen- und Löschbefehle sind zusätzlich in
 [Fall 86](../fall86/README.de.md) geprüft.
+
+Mit `--scenario scalar-classes` lässt sich dieser Menüpfad einzeln prüfen. Eine zweite, nur für die Bildschirmaufnahme erstellte DOS-Kopie speichert die Textzellen unmittelbar vor `WAIT`. Der Prüflauf vergleicht Zeichen und Farbattribute nach der Bildschirmverschiebung durch die Warteaufforderung. Er prüft Block, NIL, Zahl, logischen Wert, Text, Array und Datum. Der unveränderte Ablauf prüft die Rückkehr ins Menü.
