@@ -35,3 +35,5 @@ With the default printer target, `FILE` uses the ordinary text GET for the filen
 The original examples `C_EXAM07.PRG`, `C_EXAM7A.PRG` and `C_EXAM7B.PRG` produced a raster page, a PostScript chart and a LaserJet HP-GL file through their print menus. Ghostscript rendered both PostScript files.
 
 The DOS comparison checks the PostScript and HP-GL endpoints, pen number, rotation, current output route, printer description read from a synthetic table, shading pattern round-trip and swath dimensions. The host tests also cover multipage output, LaserJet wrapping, band assembly and Ghostscript rendering when installed. [Case 133](../../referenz/dos/fall133/README.md) · [Host tests](../../tests/test_flipper_output.py)
+
+Case 133 records the complete PostScript and HP-GL files and compares the device coordinates. [Case 133](../../referenz/dos/fall133/README.md)

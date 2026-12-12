@@ -95,3 +95,11 @@ Plypper registers 367 of the 375 Norton Guide calls. One more entry, `ENTER_PNT(
 DOS cases 125–135 cover CGA and VGA images, CAD files in both directions, input, chart values and printer settings. With the original distribution, run `python3 referenz/flipper_demo.py /path/to/extracted/distribution` to draw and save a box in the unmodified `C_DEMO.PRG`. The same run edits an ordinary Clipper GET field in graphics mode in `G_EXAM28.PRG`. Fonts, outlines and charts can rasterize differently from DOS. Direct serial hardware and vendor-specific BIOS modes are outside the host profile. [DOS reference cases](../../referenz/dos/README.md) · [Demo check](../../referenz/flipper_demo.py) · [Host tests](../../tests/test_flipper.py)
 
 Case 328 compares complete raster regions. The 8-pixel font matches after correcting its baseline. For larger fonts, outline pixels and charts, the runner records the observed differences. [Raster comparison](../../referenz/dos/fall328/README.md)
+
+With `--dos`, the runner draws and saves a box in `C_DEMO.PRG`. A second DOS session loads the drawing and saves it again byte for byte. For `G_EXAM28.PRG`, a test copy records the accepted value `Xhis is a get!!` in VGA mode 18 after `READ`. The CAD test copy exits immediately after saving.
+
+Use `--clipper50-root` or `FLIPPER_CLIPPER_ROOT` for the 5.x toolchain described in case 125. Use `--summer87-root` or `CLIPPER87_ROOT` for Nantucket Clipper Summer ’87 with `CLIPPER.EXE`, `CLIPPER.LIB`, and `EXTEND.LIB`. The DOS mouse replay uses DOSBox-X with SDL2, `cc`, and `sdl2-config` on macOS or Linux.
+
+```sh
+python3 referenz/flipper_demo.py /path/to/Flipper-distribution --dos --summer87-root /path/to/summer87
+```

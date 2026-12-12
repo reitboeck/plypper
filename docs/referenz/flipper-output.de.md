@@ -35,3 +35,5 @@ Beim Standarddruckziel öffnet `FILE` in einer interaktiven Sitzung ein GET-Feld
 Die unveränderten Beispiele `C_EXAM07.PRG`, `C_EXAM7A.PRG` und `C_EXAM7B.PRG` erzeugten über ihre Druckmenüs eine Rasterseite, ein PostScript-Diagramm und eine HP-GL-Datei für den LaserJet. Ghostscript verarbeitete beide PostScript-Dateien.
 
 Der DOS-Vergleich prüft Linienendpunkte in PostScript und HP-GL, Stiftnummer, Ausrichtung, Ausgabegerät, Druckerprofil aus einer synthetischen Tabelle, Schreiben und Lesen einer Schraffur sowie die Streifenmaße. Die Host-Tests prüfen außerdem mehrseitige Ausgabe, LaserJet-Moduswechsel, das Zusammensetzen der Druckstreifen und bei installiertem Ghostscript die Verarbeitung der PostScript-Datei. [Fall 133](../../referenz/dos/fall133/README.de.md) · [Host-Tests](../../tests/test_flipper_output.py)
+
+Siehe Fall 133 für die vollständigen PostScript- und HP-GL-Dateien sowie den Vergleich der Gerätekoordinaten. [Fall 133](../../referenz/dos/fall133/README.de.md)

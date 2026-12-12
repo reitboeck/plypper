@@ -95,3 +95,11 @@ Plypper registriert 367 der 375 Aufrufe aus dem Norton Guide. Ein weiterer Eintr
 Die DOS-Fälle 125 bis 135 prüfen unter anderem CGA- und VGA-Bilder, CAD-Dateien in beiden Richtungen, Eingabe, Diagrammwerte und Druckereinstellungen. Mit den Originaldateien lässt sich außerdem das Zeichnen und Speichern eines Rechtecks im unveränderten `C_DEMO.PRG` nachspielen. Der Aufruf lautet `python3 referenz/flipper_demo.py /pfad/zur/ausgepackten/Flipper-Distribution`. Derselbe Lauf prüft in `G_EXAM28.PRG` ein reguläres Clipper-GET im Grafikmodus. Die Rasterung von Schriften, Konturen und Diagrammen kann vom DOS-Original abweichen. Direkte serielle Hardware und herstellerspezifische BIOS-Modi liegen außerhalb des Hostprofils. [DOS-Referenzfälle](../../referenz/dos/README.de.md) · [Demo-Prüfung](../../referenz/flipper_demo.py) · [Host-Tests](../../tests/test_flipper.py)
 
 Fall 328 vergleicht vollständige Ausschnitte. Die 8-Pixel-Schrift stimmt nach der Korrektur der Grundlinie exakt überein. Für die größeren Schriften, Konturpixel und Diagramme speichert der Prüflauf die beobachteten Abweichungen. [Rastervergleich](../../referenz/dos/fall328/README.de.md)
+
+Mit `--dos` zeichnet und speichert der Prüflauf ein Rechteck in `C_DEMO.PRG`. Eine zweite DOS-Sitzung lädt die Zeichnung und speichert sie bytegleich erneut. Bei `G_EXAM28.PRG` erfasst eine Testkopie nach `READ` den angenommenen Wert `Xhis is a get!!` im VGA-Modus 18. Die CAD-Testkopie beendet sich direkt nach dem Speichern.
+
+`--clipper50-root` oder `FLIPPER_CLIPPER_ROOT` verweist auf die 5.x-Toolchain wie in Fall 125. `--summer87-root` oder `CLIPPER87_ROOT` verweist auf Nantucket Clipper Summer ’87 mit `CLIPPER.EXE`, `CLIPPER.LIB` und `EXTEND.LIB`. Der DOS-Mauslauf verwendet DOSBox-X mit SDL2, `cc` und `sdl2-config` auf macOS oder Linux.
+
+```sh
+python3 referenz/flipper_demo.py /pfad/zur/Flipper-Distribution --dos --summer87-root /pfad/zu/summer87
+```

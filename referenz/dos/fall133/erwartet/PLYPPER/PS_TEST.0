@@ -1,0 +1,16 @@
+%!PS-Adobe-3.0
+%%Pages: 1
+%%LanguageLevel: 2
+%%EndComments
+%%Page: 1 1
+<< /PageSize [612 792] >> setpagedevice
+gsave
+1 setlinecap
+0 setgray 1 setlinewidth
+[] 0 setdash
+46 730 moveto
+66 710 lineto
+stroke
+grestore
+showpage
+%%EOF

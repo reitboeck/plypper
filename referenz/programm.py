@@ -392,6 +392,18 @@ def check_execution(work, bytecode, reference, label, *, expected_result=None, e
     return result
 
 
+def check_flipper_output(work, case, reference):
+    def normalized(contents):
+        return re.sub(rb"(?m)^(%%CreationDate:)[^\r\n]+", rb"\1 <date>", contents)
+
+    expected = case / "erwartet"
+    for name in ("PS_TEST.0", "HP_TEST.0"):
+        compare(f"{name} DOS document", normalized((reference / name).read_bytes()),
+                normalized((expected / name).read_bytes()))
+        compare(f"{name} Plypper document", normalized((work / name).read_bytes()),
+                normalized((expected / "PLYPPER" / name).read_bytes()))
+
+
 def check_flipper_raster(work, case, reference):
     from hashlib import sha256
 
@@ -466,6 +478,8 @@ def check_program(work, case, reference, emulator=None):
                              expected_stderr=stderr,
                              expected_result=expected if known_difference else None,
                              panel=PANEL_CASES.get(case.name), input_bytes=input_bytes, pointer_steps=pointer_steps)
+    if case.name == "fall133":
+        check_flipper_output(work, case, reference)
     if case.name == "fall328":
         check_flipper_raster(work, case, reference)
     if case.name == "fall63":

@@ -16,7 +16,7 @@ def phase_files(work):
         (work / name).write_bytes(b" 0")
 
 
-def mouse_dos(work, emulator, steps):
+def mouse_dos(work, emulator, steps, *, batch="PROGRAMM.BAT", drive_c=None, absolute=False):
     phase_files(work)
     if sys.platform == "darwin":
         shim, load_option, link_args = work / "replay.dylib", "DYLD_INSERT_LIBRARIES", ["-dynamiclib"]
@@ -24,7 +24,7 @@ def mouse_dos(work, emulator, steps):
         shim, load_option, link_args = work / "replay.so", "LD_PRELOAD", ["-shared", "-fPIC", "-ldl"]
     else:
         raise SystemExit("The fresh mouse comparison uses an SDL2 build on macOS or Linux.")
-    source = ROOT / "fall207/replay_sdl.c"
+    source = ROOT / "replay_sdl.c"
     try:
         headers = split(subprocess.check_output(["sdl2-config", "--cflags"], text=True))
         subprocess.run(["cc", *headers, str(source), "-o", str(shim), "-pthread", *link_args],
@@ -38,7 +38,9 @@ def mouse_dos(work, emulator, steps):
         "DOS_POINTER_GO": str(work / "MOUSE.GO"), "DOS_POINTER_ACK": str(work / "MOUSE.OK"),
         "DOS_POINTER_STEPS": str(sequence),
     }
-    run_dos(work, emulator, "PROGRAMM.BAT", timeout=30, environment=environment,
+    if absolute:
+        environment.update(DOS_POINTER_ABSOLUTE="1", DOS_POINTER_INTERVAL="350000")
+    run_dos(work, emulator, batch, timeout=30, drive_c=drive_c, read_only=True, environment=environment,
             extra_args=("-set", "sdl middle_unlock=none", "-set", "keyboard auxdevice=3button"))
 
 def read_steps(case):
