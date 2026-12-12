@@ -65,6 +65,8 @@ Bei neu übersetztem Bytecode liefert eine `SHARED`-Klassenvariable im geprüfte
 
 Bei `VAR Feld IN Basis` beginnt der qualifizierte Eintrag im gemessenen Profil mit einem eigenen `NIL`-Wert. Ein Zugriff auf den mit `VAR Alias IS Feld IN Basis` deklarierten Alias meldet im archivierten DOS-Profil `CLASS(Y)/20`. Plypper bildet diese Ergebnisse für neu kompilierten Bytecode ab. [Qualifizierte Felder](../../referenz/dos/fall122/README.de.md) · [Mehrfachvererbung bei Nachrichten](../../referenz/dos/fall119/README.de.md)
 
+Eine Zuweisung von außen auf `sealed READONLY` meldet `CLASS(Y)/42`. Das Feld bleibt beim intern gesetzten Wert 28. Für die Weiterleitung an eine fehlende Methode meldet der Fehlerblock `CLASS(Y)/20` samt Name der Zielnachricht. [Fall 120](../../referenz/dos/fall120/README.de.md)
+
 ## Objektinspektion im Debugger
 
 Im Bereich **Variablen** zeigt ein aufgeklapptes Class(y)-Objekt seine Felder und die Ergebnisse von Methoden mit `ACCESS`. `VAR … INTERNAL` blendet das Feld dort aus. Ein eigenes `AsString()` liefert die Kurzbeschreibung. `MESSAGE AsString METHOD CsyNameStr` verbindet Klassenname und den Wert von `:Name`. Markiere für `ACCESS` Methoden, die ohne Argumente ausgewertet werden können und den Programmzustand beim Lesen unverändert lassen. [Objektbeschreibungen](../../referenz/dos/fall124/README.de.md)

@@ -421,6 +421,14 @@ def check_program(work, case, reference, emulator=None):
                              expected_stderr=stderr,
                              expected_result=expected if known_difference else None,
                              panel=PANEL_CASES.get(case.name), input_bytes=input_bytes, pointer_steps=pointer_steps)
+    if case.name == "fall63":
+        program = json.loads(bytecode.read_bytes())
+        # The SHARED field instructions are identical in versions 4 and 5.
+        program["version"] = 4
+        legacy = work / "version4.ply"
+        legacy.write_text(json.dumps(program), encoding="utf-8")
+        check_execution(work, legacy, reference, "fall63 bytecode version 4",
+                        expected_result=case / "erwartet" / "VERSION4.TXT")
     if case.name == "fall143":
         disk_label = (diskette_label(reference / "WORK.IMG") if emulator is not None
                       else (reference / "FATLABEL.BIN").read_bytes())

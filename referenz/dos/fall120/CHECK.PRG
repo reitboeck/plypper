@@ -10,6 +10,10 @@ PROCEDURE Main
    o:token := 1
    o:guard := 1
    o:Missing := 1
+   o:Armed()
+   o:sealed := 99
+   FWrite(h,"readonly="+LTrim(Str(o:sealed))+Chr(13)+Chr(10))
+   o:ForwardMissing()
    Eval({|| klass:nHid})
    klass:nHid := 1
    Eval({|| (1):Absent()})
@@ -21,6 +25,11 @@ STATIC PROCEDURE Failed(h,e)
    FWrite(h,e:subsystem+"/"+LTrim(Str(e:subCode))+"/"+e:operation+"/"+e:description+"/"+LTrim(Str(e:genCode))+"/"+LTrim(Str(e:severity))+IIf(e:canSubstitute,"/T","/F")+Chr(13)+Chr(10))
 RETURN
 CREATE CLASS Locker
+EXPORT:
+   VAR sealed READONLY
+   VAR target
+   METHOD Armed
+   MESSAGE ForwardMissing IS Absent TO target
 HIDDEN:
    VAR token
    CLASS VAR nHid
@@ -33,3 +42,8 @@ METHOD Secret
 RETURN 1
 METHOD Protect
 RETURN 2
+
+METHOD Armed
+   ::sealed := 28
+   ::target := Locker():New()
+RETURN NIL

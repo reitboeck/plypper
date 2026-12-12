@@ -14,6 +14,8 @@ weiterhin `NIL`. Neu übersetzter Plypper-Bytecode verwendet denselben
 Sollwert `RESULT.TXT`. Bereits mit Bytecode-Version 4 übersetzte
 Programme behalten ihre gemeinsame Speicherbelegung.
 
+Der Prüflauf kompiliert den Fall und führt dieselben SHARED-Instruktionen zusätzlich mit der Bytecode-Versionskennung 4 aus. `VERSION4.TXT` erfasst die gemeinsam sichtbaren Zuweisungen und die getrennten normalen Klassenvariablen.
+
 ```sh
 python3 referenz/programm.py fall63
 python3 referenz/programm.py --dos fall63

@@ -65,6 +65,8 @@ In newly compiled bytecode, a `SHARED` class variable reads as `NIL` after assig
 
 In the verified profile, `VAR Field IN Base` starts with its own `NIL` value. Accessing an alias declared with `VAR Alias IS Field IN Base` reports `CLASS(Y)/20` in the archived DOS profile. Plypper reproduces these results in newly compiled bytecode. [Qualified fields](../../referenz/dos/fall122/README.md) · [Message selection in multiple inheritance](../../referenz/dos/fall119/README.md)
 
+An external assignment to `sealed READONLY` reports `CLASS(Y)/42`. The field retains the internally assigned value 28. When a forwarded method is missing, the error block reports `CLASS(Y)/20` with the target message name. [Case 120](../../referenz/dos/fall120/README.md)
+
 ## Inspect objects in the debugger
 
 Expand a Class(y) object in **Variables** to see its fields and results from methods marked `ACCESS`. `VAR … INTERNAL` hides the field in that view. An `AsString()` implementation supplies the object summary. `MESSAGE AsString METHOD CsyNameStr` combines the class name with the value of `:Name`. Mark methods as `ACCESS` when they can run without arguments and leave program state unchanged. [Object summaries](../../referenz/dos/fall124/README.md)
