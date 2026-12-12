@@ -182,7 +182,7 @@ def order_list_rebuild(vm):
 
 def order_condition_set(vm, text=None, predicate=None, all_records=False, stop=None, progress=None, every=None,
                         start=None, count=None, record=None, rest=False, descending=False, additive=False,
-                        current=False, custom=False, no_optimize=False):
+                        current=False, custom=False, no_optimize=False, *, from_index=False):
     area = vm.work_areas.current
     if area.table is None:
         return None
@@ -192,7 +192,7 @@ def order_condition_set(vm, text=None, predicate=None, all_records=False, stop=N
         start=int(start) if type(start) in NUMERIC_TYPES and start > 0 else None,
         count=int(count) if type(count) in NUMERIC_TYPES and count > 0 else None,
         record=int(record) if type(record) in NUMERIC_TYPES and record > 0 else None,
-        rest=rest is True, descending=descending is True, additive=additive is True, current=current is True,
+        rest=rest is True, descending=descending is True, additive=additive is True, current=current is True, custom=from_index and custom is True,
     )
 
 
@@ -202,6 +202,10 @@ def order_create(vm, bag=None, tag=None, expression=None, block=None, unique=Non
         return None
     if not isinstance(expression, str) or not expression or not (bag or tag):
         return argument_error(vm, "ORDCREATE", 1003)
+    if area.driver == "DBFNDX" and area.pending_order_condition.descending:
+        area.take_order_condition()
+        return vm.signal_error("", 0, description="Operation not supported", gencode=30,
+                               subsystem=area.driver, substitute=False)
     if area.driver in ("DBFCDX", "DBFMDX") and not tag:
         tag = area.paths.location(bag, area.index_extension()).stem
     return area.create_order(bag, tag, expression, block, unique)
@@ -214,6 +218,7 @@ ORDER_FUNCTIONS = {
     "ORDBAGEXT": order_extension,
     "ORDBAGNAME": order_bag,
     "ORDCONDSET": order_condition_set,
+    "_PLYPPER_INDEX_CONDITION": lambda vm, *args: order_condition_set(vm, *args, from_index=True),
     "ORDCREATE": order_create,
     "ORDFOR": lambda vm, order=None, bag=None: db_order_info(vm, 1, bag, order),
     "ORDISUNIQUE": lambda vm, order=None, bag=None: db_order_info(vm, 13, bag, order),

@@ -1,0 +1,28 @@
+ntx-next|4:20 1:30
+ntx-rest|4:20 1:30 5:40 3:50
+ntx-while|1:30
+ntx-while-rest|4:20 1:30
+ntx-record|1:30
+ntx-current|2:10 4:20 1:30 5:40 3:50
+ntx-all|2:10 4:20 1:30 5:40 3:50
+ntx-add|TADD/TADD/
+ntx-current-filtered|2:10 4:20 1:30 5:40 3:50
+ntx-next-zero|2:10 4:20 1:30 5:40 3:50
+cdx-next|4:20 1:30
+cdx-rest|4:20 1:30 5:40 3:50
+cdx-while|4:20 1:30
+cdx-record|1:30
+cdx-current|2:10 4:20 1:30 5:40 3:50
+cdx-all|2:10 4:20 1:30 5:40 3:50
+cdx-add|BASE/CADD
+cdx-custom-empty|
+cdx-custom|T
+cdx-custom-add|T
+cdx-custom-added|4:20
+cdx-current-filtered|4:20 1:30 5:40 3:50
+optimized-index|1:30 5:40 3:50
+nooptimize-index|1:30 5:40 3:50
+optimize-on|T/2
+filter-on|1:30 5:40 3:50
+optimize-off|F/2
+filter-off|1:30 5:40 3:50

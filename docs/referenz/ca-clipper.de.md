@@ -73,6 +73,10 @@ python3 referenz/programm.py --dos fall219 fall220 fall221 fall222 fall223 fall2
 
 Der Abgleich der lokalen `CLIPPER.LIB` ordnet alle 75 öffentlichen PRG-Symbole der neun geprüften RDD- und Order-Module Plypper-Funktionen zu. Native C-Treibertabellen und interne `__DB…`-Hilfssymbole haben einen eigenen ABI- und Dateiformatkontext. [CA-Clipper-Funktionsreferenz](https://harbour.github.io/ng/c53g01c/ng797cd.html)
 
+### Indexaufbau
+
+Für `INDEX` sind Datensatzauswahl, aktuelle Suchreihenfolge und benutzerdefinierte CDX-Tags mit NTX und CDX verglichen. `SET OPTIMIZE` speichert die Einstellung. Fall 326 prüft die Schlüssel mit und ohne `NOOPTIMIZE`. Plypper wertet Filter zeilenweise aus. [Fall 326](../../referenz/dos/fall326/README.de.md)
+
 ### Berichte und Etiketten
 
 Die Dateiausgabe von `REPORT FORM` unterstützt im geprüften Layout Seitenkopf, feste Seitenlänge, doppelte Zeilenabstände, Haupt- und Untergruppen sowie `PLAIN SUMMARY`. `LABEL FORM` übernimmt Leerzeilen und Spaltenabstände. `SAMPLE` gibt auf Wunsch wiederholt eine Musterreihe aus. [Bytevergleich in Fall 327](../../referenz/dos/fall327/README.de.md)

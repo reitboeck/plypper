@@ -674,16 +674,17 @@ class RoutineCompiler:
     def index_statement(self, tokens):
         tokens.expect("ON")
         expression, block = self.index_expression(tokens)
-        cdx = tokens.accept("TAG")
-        if not cdx:
+        tagged = tokens.accept("TAG")
+        if not tagged:
             tokens.expect("TO")
-        flags = {"UNIQUE", "ASCENDING", "DESCENDING", "EVAL", "EVERY", "NOOPTIMIZE", "FOR"}
-        if cdx:
+        flags = {"UNIQUE", "ASCENDING", "DESCENDING", "EVAL", "EVERY", "NOOPTIMIZE", "FOR",
+                 "WHILE", "NEXT", "RECORD", "REST", "ALL", "USECURRENT", "ADDITIVE", "CUSTOM"}
+        if tagged:
             flags.add("TO")
-        self.file_argument(tokens, self.code, flags)
-        bag = [["CONST", None]]
+        name, bag = [], []
+        self.file_argument(tokens, name, flags)
         condition = [["CONST", ""], ["CONST", None]]
-        progress, every = [["CONST", None]], [["CONST", None]]
+        values = {clause: [["CONST", None]] for clause in ("WHILE", "EVAL", "EVERY", "NEXT", "RECORD")}
         options = set()
         while tokens.peek().kind != "end":
             option = tokens.take("name")
@@ -691,28 +692,30 @@ class RoutineCompiler:
                 raise CompileError(tokens.location)
             options.add(option)
             if option == "TO":
-                bag = []
                 self.file_argument(tokens, bag, flags)
             elif option == "FOR":
                 expr, predicate = self.index_expression(tokens)
                 condition = [["CONST", expr], ["CLOSURE", [], predicate]]
-            elif option == "EVAL":
+            elif option in ("WHILE", "EVAL"):
                 _, callback = self.index_expression(tokens)
-                progress = [["CLOSURE", [], callback]]
-            elif option == "EVERY":
-                every = []
-                self.expression(tokens, every, self.locals)
+                values[option] = [["CLOSURE", [], callback]]
+            elif option in ("EVERY", "NEXT", "RECORD"):
+                values[option] = []
+                self.expression(tokens, values[option], self.locals)
+        self.code.extend(condition)
+        self.code.append(["CONST", "ALL" in options])
+        for clause in ("WHILE", "EVAL", "EVERY"):
+            self.extend_expression(values[clause])
+        self.code.append(["CONST", None])  # ORDCONDSET's explicit starting record
+        for clause in ("NEXT", "RECORD"):
+            self.extend_expression(values[clause])
+        for clause in ("REST", "DESCENDING", "ADDITIVE", "USECURRENT", "CUSTOM", "NOOPTIMIZE"):
+            self.code.append(["CONST", clause in options])
+        self.code.extend((["CALL", "_PLYPPER_INDEX_CONDITION", 15], ["POP"]))
+        self.extend_expression((bag or [["CONST", None]]) if tagged else name)
+        self.extend_expression(name if tagged else [["CONST", None]])
         self.code.extend((["CONST", expression], ["CLOSURE", [], block], ["CONST", True if "UNIQUE" in options else None],
-                          ["CONST", "DESCENDING" in options]))
-        if cdx:
-            self.extend_expression(bag)
-            self.code.extend(condition)
-        self.code.extend(progress)
-        self.extend_expression(every)
-        if not cdx and "FOR" in options:
-            self.extend_expression(condition)
-        count = 10 if cdx else 9 if "FOR" in options else 7
-        self.code.extend((["CALL", "_PLYPPER_CREATE_TAG" if cdx else "DBCREATEINDEX", count], ["POP"]))
+                          ["CALL", "ORDCREATE", 5], ["POP"]))
 
     def reindex_statement(self, tokens):
         clauses = self.get_clauses(tokens, ("EVAL", "EVERY"))

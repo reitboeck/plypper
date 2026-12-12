@@ -73,6 +73,10 @@ python3 referenz/programm.py --dos fall219 fall220 fall221 fall222 fall223 fall2
 
 All 75 public PRG symbols in the nine examined RDD and order modules of the local `CLIPPER.LIB` map to Plypper functions. The native C driver tables and internal `__DB…` helpers belong to the native runtime ABI. [CA-Clipper function reference](https://harbour.github.io/ng/c53g01c/ng797cd.html)
 
+### Building indexes
+
+The `INDEX` comparison covers record selection, controlling order, and custom CDX tags against the original NTX and CDX drivers. `SET OPTIMIZE` stores the setting. Case 326 verifies keys with and without `NOOPTIMIZE`. Plypper applies filters record by record. [Case 326](../../referenz/dos/fall326/README.md)
+
 ### Reports and labels
 
 For the tested layouts, `REPORT FORM` file output supports page headers, fixed page length, double spacing, two levels of grouping, and `PLAIN SUMMARY`. `LABEL FORM` preserves blank rows and column gaps. `SAMPLE` prints a test row and can repeat it on request. [Case 327 byte comparison](../../referenz/dos/fall327/README.md)

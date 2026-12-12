@@ -57,7 +57,7 @@ SOURCES = {
     "fall299": (), "fall300": (), "fall301": (), "fall302": (), "fall303": (), "fall304": (), "fall305": (), "fall306": (), "fall307": (), "fall308": (),
     "fall309": (), "fall310": (), "fall311": (), "fall312": (), "fall313": (),
     "fall314": ("EXTRA.PRG",), "fall315": ("EXTRA.PRG",),
-    "fall316": (), "fall317": (), "fall318": (), "fall319": (), "fall320": (), "fall321": (), "fall322": (), "fall323": (), "fall327": (),
+    "fall316": (), "fall317": (), "fall318": (), "fall319": (), "fall320": (), "fall321": (), "fall322": (), "fall323": (), "fall326": (), "fall327": (),
 }
 # Reuse sources for the two compiler modes.
 SHARED_PROGRAMS = {"fall315": "fall314"}

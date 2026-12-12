@@ -57,6 +57,7 @@ class OrderCondition:
     descending: bool = False
     additive: bool = False
     current: bool = False
+    custom: bool = False
 
     @property
     def partial(self):
@@ -64,15 +65,21 @@ class OrderCondition:
                                          or any(value is not None for value in (self.start, self.count, self.record)))
 
     def records(self, area, table):
-        if self.record is not None and not self.all_records:
+        scoped = not self.all_records
+        bounded = scoped and (self.rest or self.count is not None or self.stop is not None)
+        current = scoped and self.current and area.driver == "DBFCDX"
+        if scoped and self.record is not None:
             candidates = (self.record,)
-        elif self.current:
+        elif current or bounded and area.index is not None:
             candidates = (area.record_number(position) for position in area.visible_positions())
         else:
             candidates = range(1, len(table.records) + 1)
         start = self.start
-        if start is None and (self.rest or self.stop is not None or self.count is not None):
-            start = area.recno()
+        if start is None and bounded:
+            # In CA-Clipper's NTX driver a lone WHILE begins at record 1,
+            # even if the current order places record 1 in the middle.
+            implicit_ntx_while = area.driver == "DBFNTX" and not self.rest and self.count is None
+            start = 1 if implicit_ntx_while else area.recno()
         started = self.all_records or start is None or self.record is not None
         remaining = None if self.all_records else self.count
         predicate = area.compile_key("", self.stop) if self.stop is not None else None
@@ -805,7 +812,7 @@ class Database:
             index = index_type(path, key, [], unique, descending, partial=bool(state and state.partial))
         fill_index(index, table, state.records(self, table) if state else None, self.index_progress(progress, every))
         index.write()
-        indexes = [item for item in self.indexes if item.path != path] if state and state.additive else []
+        indexes = [item for item in self.indexes if item.path != path] if state and state.additive and self.driver != "DBFNTX" else []
         self.replace_indexes([*indexes, index])
         self.order = len(self.indexes)
         self.go_top()
@@ -829,11 +836,13 @@ class Database:
         unique = self.default_unique if unique is None else bool(unique)
         predicate = self.compile_key(condition, condition_block) if condition else None
         tag = tag_type(path, key, [], unique, descending, name, condition, predicate)
+        if self.driver == "DBFCDX" and order_condition is not None and order_condition.custom:
+            tag.custom = True
         callback = self.index_progress(progress, every, counted=self.driver == "DBFCDX")
-        if self.driver == "DBFCDX":
+        if self.driver == "DBFCDX" and not tag.custom:
             tag = tag.rebuild(table, callback, record_numbers=order_condition.records(self, table)
                               if order_condition is not None else None)
-        else:
+        elif self.driver == "DBFMDX":
             tag = tag.rebuild(table, callback)
         self.flush()
         attached = [item for item in self.indexes if item.path == path]
