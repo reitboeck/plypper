@@ -224,6 +224,7 @@ These runs build `CHECK.PRG` with `CLIPPER CHECK.PRG /N /W` and use the same [Bl
 - [Case 325 · DBFNDX · Recovery with two indexes](fall325/README.md)
 - [Case 326 · Select records when building indexes](fall326/README.md)
 - [Case 327 · Report pages, grouping and label samples](fall327/README.md)
+- [Case 328 · Flipper · Raster comparison](fall328/README.md)
 
 ## Original Tools examples
 

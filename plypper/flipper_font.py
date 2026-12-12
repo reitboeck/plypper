@@ -51,7 +51,8 @@ class FontStyle:
 def bios_font(height):
     source, stride = (FONT_8, 8) if height == 8 else (FONT_16, 16)
     skip = (stride - height) // 2
-    return Font(height, height - 2, 8, {
+    baseline = 7 if height == 8 else height - 2
+    return Font(height, baseline, 8, {
         index: Glyph(8, tuple(source[index * stride + skip:index * stride + skip + height]))
         for index in range(256)
     })

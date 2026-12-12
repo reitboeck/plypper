@@ -57,7 +57,7 @@ SOURCES = {
     "fall299": (), "fall300": (), "fall301": (), "fall302": (), "fall303": (), "fall304": (), "fall305": (), "fall306": (), "fall307": (), "fall308": (),
     "fall309": (), "fall310": (), "fall311": (), "fall312": (), "fall313": (),
     "fall314": ("EXTRA.PRG",), "fall315": ("EXTRA.PRG",),
-    "fall316": (), "fall317": (), "fall318": (), "fall319": (), "fall320": (), "fall321": (), "fall322": (), "fall323": (), "fall326": (), "fall327": (),
+    "fall316": (), "fall317": (), "fall318": (), "fall319": (), "fall320": (), "fall321": (), "fall322": (), "fall323": (), "fall326": (), "fall327": (), "fall328": (),
 }
 # Reuse sources for the two compiler modes.
 SHARED_PROGRAMS = {"fall315": "fall314"}
@@ -76,6 +76,7 @@ PANEL_CASES = dict.fromkeys(
     "graphics",
 )
 PANEL_CASES["fall254"] = "text"
+PANEL_CASES["fall328"] = "graphics"
 TABLES = {
     "fall07": ("STOCK.DBF", "FLAGS.DBF"), "fall08": ("ITEMS.DBF",), "fall09": ("ITEMS.DBF",),
     "fall10": ("DATES.DBF",), "fall11": ("NOTES.DBF",), "fall13": ("PEOPLE.DBF",),
@@ -368,6 +369,25 @@ def check_execution(work, bytecode, reference, label, *, expected_result=None, e
     return result
 
 
+def check_flipper_raster(work, case, reference):
+    from hashlib import sha256
+
+    expected = case / "erwartet"
+    for name in ("FONT.BIN", "FONT14.BIN", "FONT16.BIN", "CIRCLES.BIN", "ELLIPSES.BIN", "CHART.BIN"):
+        dos_pixels = (reference / name).read_bytes()
+        port_pixels = (work / name).read_bytes()
+        expected_port = expected / "PLYPPER" / name
+        if not expected_port.is_file():
+            expected_port = expected / name
+        compare(f"{name} DOS raster", sha256(dos_pixels).hexdigest(),
+                sha256((expected / name).read_bytes()).hexdigest())
+        compare(f"{name} Plypper raster", sha256(port_pixels).hexdigest(),
+                sha256(expected_port.read_bytes()).hexdigest())
+        compare(f"{name} raster size", len(port_pixels), len(dos_pixels))
+        differences = sum(left != right for left, right in zip(dos_pixels, port_pixels))
+        print(f"{name}: {differences} von {len(dos_pixels)} Pixeln weichen ab.")
+
+
 def check_program(work, case, reference, emulator=None):
     source = case.with_name(SHARED_PROGRAMS.get(case.name, case.name)) / "CHECK.PRG"
     bytecode = compile_plypper(work, source, reference, case=case.name)
@@ -423,6 +443,8 @@ def check_program(work, case, reference, emulator=None):
                              expected_stderr=stderr,
                              expected_result=expected if known_difference else None,
                              panel=PANEL_CASES.get(case.name), input_bytes=input_bytes, pointer_steps=pointer_steps)
+    if case.name == "fall328":
+        check_flipper_raster(work, case, reference)
     if case.name == "fall63":
         program = json.loads(bytecode.read_bytes())
         # The SHARED field instructions are identical in versions 4 and 5.
