@@ -2,6 +2,8 @@
 
 [Deutsch](clipper-befehle.de.md)
 
+`#stdout text` prints a message during compilation. `#error text` emits diagnostic `C2074` and produces compiler status 2. Both directives are evaluated only in active preprocessor branches. [DOS comparison](../../referenz/dos/fall322/README.md)
+
 These tables show common forms that Plypper handles. See the relevant compatibility profile and linked reference cases for additional clauses and driver-specific limits. The [standard header rules](../../plypper/include/STD.CH) also show forms expanded by the preprocessor. [Function reference](clipper-funktionen.md) · [Compatibility profiles](../clipper-syntax.md)
 
 ## Program structure, control flow, and variables

@@ -156,10 +156,12 @@ class DebugAdapter:
         build = project.build
         os.chdir(build.working_directory)
         diagnostics = []
-        program = compile_program(build.sources, build.include_directories, diagnostics, build.warnings,
-                                  profile=build.library_profile, library_sources=build.library_sources, debug=True)
-        for item in diagnostics:
-            self.diagnostic(item)
+        try:
+            program = compile_program(build.sources, build.include_directories, diagnostics, build.warnings,
+                                      profile=build.library_profile, library_sources=build.library_sources, debug=True)
+        finally:
+            for item in diagnostics:
+                self.diagnostic(item)
         self.debugger = Debugger(program, self.on_stop, stop_on_entry=args.get("stopOnEntry", False),
                                  enabled=not args.get("noDebug", False))
         self.program = program
@@ -167,7 +169,8 @@ class DebugAdapter:
         self.run_settings = project.run
 
     def diagnostic(self, item):
-        self.event("output", {"category": "stderr", "output": item.render() + "\n", "line": item.location.line,
+        category = "stdout" if item.severity == "Output" else "stderr"
+        self.event("output", {"category": category, "output": item.render() + "\n", "line": item.location.line,
                               "source": {"path": str(item.location.path), "name": item.location.path.name}})
 
     def on_stop(self, reason):

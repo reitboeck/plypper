@@ -1,0 +1,11 @@
+342K available
+Compiling ERROR.PRG
+early
+ERROR.PRG(6)   Error C2074  #error: 'stop "quoted" SAMPLE'
+Header
+MSG.CH(2)  Error C2074  #error: 'HeaderError'
+late
+ERROR.PRG(10)  Error C2074  #error: 'second  error'
+3 errors                  
+                                   
+No code generated

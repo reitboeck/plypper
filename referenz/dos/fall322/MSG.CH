@@ -1,0 +1,2 @@
+#stdout Header
+#error HeaderError

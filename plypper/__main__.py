@@ -36,6 +36,10 @@ def working_directory(directory):
 
 
 def write_diagnostics(diagnostics, failure, diagnostics_format):
+    for item in diagnostics:
+        if item.severity == "Output":
+            sys.stdout.buffer.write((item.message + "\r\n").encode("cp437", errors="replace"))
+    diagnostics = [item for item in diagnostics if item.severity != "Output"]
     if diagnostics_format == "json":
         entries = [
             {"file": str(item.location.path.resolve()), "line": item.location.line, "column": None,
@@ -83,7 +87,8 @@ def compile_command(args):
                 output.parent.mkdir(parents=True, exist_ok=True)
             write_program(output, program)
     except CompileError as error:
-        diagnostics.append(error.diagnostic)
+        if not error.reported:
+            diagnostics.append(error.diagnostic)
         status = 2
     except (LinkError, OSError, ValueError) as error:
         failure = str(error)

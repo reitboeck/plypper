@@ -57,7 +57,7 @@ SOURCES = {
     "fall299": (), "fall300": (), "fall301": (), "fall302": (), "fall303": (), "fall304": (), "fall305": (), "fall306": (), "fall307": (), "fall308": (),
     "fall309": (), "fall310": (), "fall311": (), "fall312": (), "fall313": (),
     "fall314": ("EXTRA.PRG",), "fall315": ("EXTRA.PRG",),
-    "fall316": (), "fall317": (), "fall318": (), "fall319": (), "fall320": (), "fall321": (),
+    "fall316": (), "fall317": (), "fall318": (), "fall319": (), "fall320": (), "fall321": (), "fall322": (),
 }
 # Reuse sources for the two compiler modes.
 SHARED_PROGRAMS = {"fall315": "fall314"}
@@ -476,6 +476,16 @@ def main():
             case = ROOT / name
             reference = run_original(case, args.emulator) if args.dos else case / "erwartet"
             check_program(Path(directory) / name, case, reference, args.emulator if args.dos else None)
+            if args.dos and name == "fall322":
+                failure = run_directory("fall322-error")
+                copy_sources(case, failure, ("ERROR.PRG", "MSG.CH", "ERROR.BAT"))
+                run_dos(failure, args.emulator, "ERROR.BAT", timeout=30)
+                expected = case / "erwartet"
+                compare("Fall 322 Fehlerstatus", (failure / "FAILSTAT.TXT").read_bytes(),
+                        (expected / "FAILSTAT.TXT").read_bytes())
+                # The DOS compiler reports available memory on the first line.
+                compare("Fall 322 Fehlerausgabe", (failure / "FAILURE.LOG").read_bytes().splitlines()[1:],
+                        (expected / "FAILURE.LOG").read_bytes().splitlines()[1:])
 
 
 if __name__ == "__main__":

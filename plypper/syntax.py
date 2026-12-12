@@ -19,16 +19,19 @@ class Diagnostic:
     message: str
 
     def render(self):
+        if self.severity == "Output":
+            return self.message
         label = f"{self.location.path.name.upper()}({self.location.line})"
         padding = " " * (4 - (len(label) + 1) % 4)
         return f"{label}{padding}{self.severity} {self.code}  {self.message}"
 
 
 class CompileError(Exception):
-    def __init__(self, location, message=None, code="C2002"):
+    def __init__(self, location, message=None, code="C2002", *, reported=False):
         if message is None:
             message = "Incomplete statement or unbalanced delimiters"
         self.diagnostic = Diagnostic(location, "Error", code, message)
+        self.reported = reported
         super().__init__(self.diagnostic.render())
 
 

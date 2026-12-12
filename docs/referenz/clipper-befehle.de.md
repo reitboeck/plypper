@@ -2,6 +2,8 @@
 
 [English](clipper-befehle.md)
 
+`#stdout Text` gibt beim Übersetzen Text aus. `#error Text` erzeugt die Diagnose `C2074` und führt zu Compilerstatus 2. Beide Direktiven werden nur in aktiven Präprozessorzweigen ausgewertet. [DOS-Vergleich](../../referenz/dos/fall322/README.de.md)
+
 Die Tabellen zeigen gebräuchliche Formen, die Plypper verarbeitet. Zusätzliche Klauseln und treiberspezifische Grenzen stehen bei den jeweiligen Profilen oder in den verlinkten Referenzfällen. Die [Standardregeln](../../plypper/include/STD.CH) zeigen auch Schreibweisen, die der Präprozessor umformt. [Funktionsreferenz](clipper-funktionen.de.md) · [Kompatibilitätsprofile](../clipper-syntax.de.md)
 
 ## Programmstruktur, Ablauf und Variablen

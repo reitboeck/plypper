@@ -48,6 +48,31 @@ class ProjectCliTest(unittest.TestCase):
             build = self.plypper(root, "compile", source, "-o", output)
             self.assertEqual(build.returncode, 0, build.stderr)
 
+    def test_preprocessor_messages_and_errors_match_clipper_recording(self):
+        fixture = PROJECT / "referenz/dos/fall322"
+        expected = fixture / "erwartet"
+        good_output = (expected / "COMPILE.LOG").read_bytes()
+        bad_output = (expected / "FAILURE.LOG").read_bytes()
+        errors = [line for line in bad_output.splitlines(keepends=True) if b" Error C2074 " in line]
+        expected_good = good_output[good_output.index(b'text "quoted"'):good_output.index(b"Code size")]
+        expected_bad = b"".join(line for line in bad_output.splitlines(keepends=True)
+                                if line.strip() in (b"early", b"Header", b"late"))
+        with TemporaryDirectory() as directory:
+            work = Path(directory)
+            artifact = work / "check.ply"
+            good = self.plypper(work, "compile", fixture / "CHECK.PRG", "-o", artifact)
+            self.assertEqual((good.returncode, good.stdout, good.stderr), (0, expected_good, b""))
+            self.assertTrue(artifact.is_file())
+            bad = self.plypper(work, "compile", fixture / "ERROR.PRG", "-o", work / "error.ply")
+            self.assertEqual((bad.returncode, bad.stdout, bad.stderr), (2, expected_bad, b"".join(errors)))
+            self.assertFalse((work / "error.ply").exists())
+            structured = self.plypper(work, "compile", fixture / "ERROR.PRG", "-o", work / "error.ply",
+                                      "--diagnostics-format=json")
+            self.assertEqual((structured.returncode, structured.stdout), (2, expected_bad))
+            self.assertEqual([(Path(item["file"]).name, item["line"], item["code"])
+                              for item in json.loads(structured.stderr)],
+                             [("ERROR.PRG", 6, "C2074"), ("MSG.CH", 2, "C2074"), ("ERROR.PRG", 10, "C2074")])
+
     def test_artifact_uses_matching_run_settings_without_loading_sources(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 
-from .syntax import CompileError, Location, Token, Tokens, tokenize
+from .syntax import CompileError, Diagnostic, Location, Token, Tokens, tokenize
 
 
 STANDARD_HEADER = Path(__file__).with_name("include") / "STD.CH"
@@ -236,8 +236,10 @@ class Rule:
 
 
 class Preprocessor:
-    def __init__(self, include_dirs):
+    def __init__(self, include_dirs, diagnostics=None):
         self.include_dirs = include_dirs
+        self.diagnostics = [] if diagnostics is None else diagnostics
+        self.error = None
         self.macros = {}
         self.commands = []
         self.translations = []
@@ -262,6 +264,9 @@ class Preprocessor:
                 directive = DIRECTIVE.match(line)
                 name = directive[1].upper() if directive else ""
                 if not enabled and name not in CONDITIONAL:
+                    continue
+                if name in ("STDOUT", "ERROR") and not continued:
+                    self.message_directive(name, original[directive.end():], location, lines)
                     continue
                 items = tokenize(line, location, asterisk_comment=not continued)
                 if not items and not continued:
@@ -302,6 +307,24 @@ class Preprocessor:
                 raise CompileError(location if text else Location(path, 1))
         finally:
             self.active.remove(path)
+
+    def message_directive(self, name, text, location, lines):
+        def clean(chunk):
+            return COMMENTS.sub(lambda match: match[0] if match[0][0] in ('"', "'") else "", chunk).rstrip()
+
+        message = clean(text).lstrip()
+        while message.endswith(";"):
+            continuation = next(lines, None)
+            if continuation is None:
+                raise CompileError(location)
+            number, (text, _) = continuation
+            location = Location(location.path, number)
+            message = message[:-1] + clean(text)
+        if name == "STDOUT":
+            self.diagnostics.append(Diagnostic(location, "Output", "", message))
+        else:
+            self.error = CompileError(location, f"#error: '{message}'", "C2074", reported=True)
+            self.diagnostics.append(self.error.diagnostic)
 
     def condition(self, name, tokens, branches, enabled):
         if name in ("IFDEF", "IFNDEF"):

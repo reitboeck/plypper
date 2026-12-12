@@ -1762,7 +1762,7 @@ def compile_module(path, include_dirs, diagnostics, warnings, *, headers=(), sho
     routines = []
     module = path.resolve()
     module_statics = set()
-    preprocessor = Preprocessor((*include_dirs, *library_support().include_directories))
+    preprocessor = Preprocessor((*include_dirs, *library_support().include_directories), diagnostics)
     classy = None
     announcement = None
     dependencies = []
@@ -1873,6 +1873,8 @@ def compile_module(path, include_dirs, diagnostics, warnings, *, headers=(), sho
             current.implicit_return = implicit_return
             current.modal_read = modal_read
             current.statement(line)
+    if preprocessor.error is not None:
+        raise preprocessor.error
     if current is not None:
         routines.append(current.finish())
     if classy is not None:
