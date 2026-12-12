@@ -1,0 +1,15 @@
+empty|14336
+initial keys|1/2
+initial|18560
+deleted|0
+deleted|18560
+new key|1
+after reuse|18560
+replace|0
+resize 1|18560
+replace|0
+resize 2|18560
+replace|0
+resize 3|18560
+small|C/64
+replaced|Y/384

@@ -15,6 +15,7 @@ from dos.lauf import LOCAL, PORTABLE, ROOT
 
 CREATE = ROOT / "fall217"
 UPDATE = ROOT / "fall218"
+FREE_PAYLOAD = ROOT / "fall324"
 CREATE_FILES = ("VALUES.DBX",)
 UPDATE_FILES = (*CREATE_FILES, "PAGES.DBX")
 INPUTS = {
@@ -92,6 +93,20 @@ def check_update(library_dir, emulator, fresh, seed, writer, work):
     print("Fall 218 bestanden.", flush=True)
 
 
+def check_free_payload(library_dir, emulator, fresh):
+    expected = FREE_PAYLOAD / "erwartet"
+    if fresh:
+        reference = original(library_dir, emulator, FREE_PAYLOAD)
+        compare("DOS DBX payload allocation", (reference / "RESULT.TXT").read_bytes(),
+                (expected / "RESULT.TXT").read_bytes())
+    with TemporaryDirectory(prefix="plypper-dbxstore-payload-") as directory:
+        work = Path(directory)
+        port(FREE_PAYLOAD, work, expected)
+        compare("Plypper DBX payload allocation", (work / "RESULT.TXT").read_bytes(),
+                (expected / "PLYPPER.TXT").read_bytes())
+    print("Fall 324 bestanden.", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dos", action="store_true", help="repeat the original DOS comparisons")
@@ -108,6 +123,7 @@ def main():
         work.mkdir()
         seed = check_create(library_dir, args.emulator, args.dos, writer)
         check_update(library_dir, args.emulator, args.dos, seed, writer, work)
+    check_free_payload(library_dir, args.emulator, args.dos)
 
 
 if __name__ == "__main__":
